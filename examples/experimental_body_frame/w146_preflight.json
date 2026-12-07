@@ -1,0 +1,240 @@
+{
+  "schema": "animcv_w146_preflight_result_v1",
+  "date": "2026-12-07",
+  "evidence_level": "agent_run_preflight",
+  "experiment_declaration_frozen": false,
+  "branch": {
+    "name": "Dual_Stage_Generator",
+    "starting_head": "f98367f192f628a672f1e9fa8791b9d2d9b9ca42",
+    "ending_head": "f98367f192f628a672f1e9fa8791b9d2d9b9ca42",
+    "origin_branch_head": "f98367f192f628a672f1e9fa8791b9d2d9b9ca42",
+    "origin_default_ref": "refs/heads/main",
+    "ahead": 0,
+    "behind": 0
+  },
+  "execution": {
+    "host": "LabServer69",
+    "scratch": "/home/nd/animcv-w146.ufm2KlwK",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpu_capacity_mib": 24576,
+    "driver": "550.54.15",
+    "gpu_used_for_w146": false,
+    "scratch_allocated_bytes_before_report": 328871936,
+    "primary_inference_seconds": 0,
+    "model_peak_gpu_mib": null,
+    "budget_primary_seconds": 7200,
+    "budget_new_scratch_bytes": 20000000000
+  },
+  "findings": {
+    "qualification": "QUALIFICATION_BLOCKED",
+    "selected_model": null,
+    "overall": "BLOCKED",
+    "H1": "BLOCKED",
+    "H2": "UNRESOLVED",
+    "H3": "BLOCKED"
+  },
+  "candidates": {
+    "WHAM": {
+      "revision": "2b54f7797391c94876848b905ed875b154c4a295",
+      "source_archive_sha256": "42767839aa13ce6c7b6f2338baa3772a2f76c93d75283ba0932fd9465c368476",
+      "source_license": "MIT",
+      "checkpoint": "wham_vit_bedlam_w_3dpw.pth.tar",
+      "checkpoint_sha256": null,
+      "checkpoint_http_head": {
+        "status": 200,
+        "content_type": "text/html"
+      },
+      "blocker": "Licensed SMPL v1 neutral binary with authenticated provenance was unavailable in the inspected environments."
+    },
+    "GVHMR": {
+      "revision": "ee960bb6e2ea2d381aa97f08e9b71ef320b624b1",
+      "source_archive_sha256": "06270b0d043401750511436fccebb08810165f67effa711ba168b76210b56073",
+      "source_license": "Zhejiang University educational, research and nonprofit terms",
+      "checkpoint": "gvhmr_siga24_release.ckpt",
+      "checkpoint_sha256": null,
+      "checkpoint_folder_http_head": {
+        "status": 200,
+        "content_type": "text/html"
+      },
+      "blocker": "Released demo requires licensed SMPL-X assets that were not available. Historical W97 SMPL v1 neutral is a different model."
+    }
+  },
+  "source_video": {
+    "sha256": "de8feb9d515daa2bfaeed7167fdcc62028dd3f6450872c4fd81f8fb03dd6359c",
+    "size_bytes": 7873703,
+    "decoder": "FFMPEG",
+    "fps": 30,
+    "width": 640,
+    "height": 480,
+    "container_reported_frames": 1633,
+    "frame_boundaries": {
+      "0": {
+        "nominal_seconds": 0,
+        "decoder_position_ms": 0,
+        "bgr_sha256": "8e488c53a54f4216fea3e8ea91a0c3886989efa8f46374c7b0d8088806040c19"
+      },
+      "79": {
+        "nominal_seconds": 2.6333333333333333,
+        "decoder_position_ms": 2633,
+        "bgr_sha256": "8373970613e98fd507da253369ac0a64fea11d95f56647da1be725faad37015b"
+      },
+      "318": {
+        "nominal_seconds": 10.6,
+        "decoder_position_ms": 10600,
+        "bgr_sha256": "8ddf25354b627ad751e4333377ea24e784689a34af118cbc02ecb117cde022a9"
+      }
+    },
+    "decoded_frames": 1631,
+    "scored_interval_decoded_frames": 240
+  },
+  "declarations": {
+    "examples/experimental_scene_anchored/w144_declaration.json": {
+      "sha256_lf": "58195e033b5439bc8e9ee1edb4ecda08a37d68376638e7ecf4be50aca63b9d54",
+      "sha256_crlf": "b21091a9e39debc0dd15f14d10a277352a2334415229219a6efe007a482e8c24",
+      "instruments": {
+        "src/app/experimental_scene_anchored_trace.py": {
+          "expected": "55ddd70a908d4076c7cd7e720f04d2028672d37d599b795aab1141917cc8f3f4",
+          "observed_lf": "55ddd70a908d4076c7cd7e720f04d2028672d37d599b795aab1141917cc8f3f4"
+        },
+        "scripts/w144_blender_trace.py": {
+          "expected": "52a3117c229e2555e3d765f6f6c79314606f39f275536f04d7d53ac64061ebdd",
+          "observed_lf": "52a3117c229e2555e3d765f6f6c79314606f39f275536f04d7d53ac64061ebdd"
+        },
+        "scripts/w144_harness.py": {
+          "expected": "75902c18ebd7b95f6c68be0d6b8d8da87146a0a0f001e85c6c488a063a514cc4",
+          "observed_lf": "75902c18ebd7b95f6c68be0d6b8d8da87146a0a0f001e85c6c488a063a514cc4"
+        },
+        "tests/test_w144_scene_anchored_trace.py": {
+          "expected": "ecea305facae85df7dad7aea689862f98476135316fc58f1e9cdfc312fabe022",
+          "observed_lf": "ecea305facae85df7dad7aea689862f98476135316fc58f1e9cdfc312fabe022"
+        }
+      }
+    },
+    "examples/experimental_body_frame/w145_declaration_v2.json": {
+      "sha256_lf": "c9a4907629ca8c9bbc03d4a81c119be0c45e5b3d635ef83d9b603543e8c70723",
+      "sha256_crlf": "a56771110ae15cc86c8cecf95f9a2e2a28835a80ea41e36f7e7f07c516618293",
+      "instruments": {
+        "scripts/w145_body_frame_core.py": {
+          "expected": "3885f64fc205f1a4a2a4af9e3c0a871cf1f86ac7bb30711e7c2c4e430171af94",
+          "observed_lf": "3885f64fc205f1a4a2a4af9e3c0a871cf1f86ac7bb30711e7c2c4e430171af94"
+        },
+        "scripts/w145_harness.py": {
+          "expected": "de2a00ebcd9034f9178848fc3648b1c0ae888be7f163a0e3b6a3bd71b4b10993",
+          "observed_lf": "de2a00ebcd9034f9178848fc3648b1c0ae888be7f163a0e3b6a3bd71b4b10993"
+        },
+        "tests/test_w145_body_frame_attribution.py": {
+          "expected": "c10bc97266ede308d5dcdedc811415250cc50f0e8ba7dc43a5e5d47f2eff7642",
+          "observed_lf": "c10bc97266ede308d5dcdedc811415250cc50f0e8ba7dc43a5e5d47f2eff7642"
+        }
+      }
+    },
+    "examples/experimental_body_frame/w145_execution_manifest.json": {
+      "sha256_lf": "a9f4ec9b9aab7d2df64e0ea9d31950cfd2ab5c833b870fa096bdda29a6f751ed",
+      "sha256_crlf": "8ab42ccc259ee72544e8d216a33ce4543a9d7d806d0d9049391aa609b363d7ef",
+      "instruments": {
+        "scripts/w145_measure.py": {
+          "expected": "564be36de0aa5ebbf4e4367420f68b43299405f10605bc1cd921b72394ab6eb3",
+          "observed_lf": "564be36de0aa5ebbf4e4367420f68b43299405f10605bc1cd921b72394ab6eb3"
+        },
+        "scripts/w145_synthetic.py": {
+          "expected": "f165ea207981ee4d310febf1f1c0c83f690465c46c876aff45b0fa60ac354c57",
+          "observed_lf": "f165ea207981ee4d310febf1f1c0c83f690465c46c876aff45b0fa60ac354c57"
+        },
+        "scripts/w145_blender_probe.py": {
+          "expected": "12437d0604496d26ded07572f5ce4652d4ba384bec6bfa2ae6a42adbb540a52d",
+          "observed_lf": "12437d0604496d26ded07572f5ce4652d4ba384bec6bfa2ae6a42adbb540a52d"
+        }
+      }
+    }
+  },
+  "python": "3.12.14",
+  "opencv": "4.10.0",
+  "numpy": "2.5.5",
+  "historical_payload_checks": {
+    "S0_3DPW_TEST": {
+      "status": "SHA256_MATCH",
+      "host": "LabServer63",
+      "sha256": "4357c7bdb46d81e7712269b08c45f39452d7a46e697a0c26fdb70d65fe1f4996"
+    },
+    "S0_3DPW_VALIDATION": {
+      "status": "SHA256_MATCH",
+      "host": "LabServer63",
+      "sha256": "402d70a2bed79ae31919ff86905e19c8972108ea988d6cfa5deac514562132b9"
+    },
+    "W97_HMR_predictions": {
+      "status": "NOT_AUTHENTICATED",
+      "expected_sha256": "fc5d330565205f4792cd3641671633decbab4e24d70522d4dd85f045d87a7003",
+      "observed_sha256": null
+    },
+    "W97_population": {
+      "status": "NOT_AUTHENTICATED",
+      "expected_sha256": "533895c980a080985444b703f43e0f64046391c76909dea5a2f305a26b34cdb9",
+      "observed_sha256": null
+    },
+    "S1_W126_A": {
+      "status": "NOT_AUTHENTICATED",
+      "expected_sha256": "0803ab2bf31210fbb729bc81b76931729fdc3e12cce27b9507a5b8caf1d12402",
+      "observed_sha256": null
+    },
+    "S1_M1_S0_cache": {
+      "status": "NOT_AUTHENTICATED",
+      "expected_sha256": "7988bf4da320d4def763c81b9d9210905f70b7854e54d71974482392c2510f51",
+      "observed_sha256": null
+    },
+    "S1_S0_checkpoint": {
+      "status": "NOT_AUTHENTICATED",
+      "expected_sha256": "6c12fea9f84ea0493fada8b9acc96cd5c70fdd5d9114603e954f9412f4247b44",
+      "observed_sha256": null
+    },
+    "S1_W126V": {
+      "status": "NOT_AUTHENTICATED",
+      "expected_sha256": "7e2ab16511f4cbe111171df9af0bc2e1f7d8c09a57bd5a4feff284d34e908f40",
+      "observed_sha256": null
+    },
+    "W144_manifest": {
+      "status": "NOT_AUTHENTICATED",
+      "expected_sha256": "94288096c4d7b99dd9d17bfb016bae22bcd73c34bd1e2189eab9fc8e60b4fffd",
+      "observed_sha256": null
+    },
+    "inspected_LabServer63_3DPW_raw_regular_files": {
+      "imageFiles": 0,
+      "sequenceFiles": 0
+    }
+  },
+  "tests": {
+    "final": {
+      "status": "PASS",
+      "passed": 53,
+      "failed": 0,
+      "errors": 0,
+      "wall_seconds_reported": 0.87,
+      "log_sha256": "77e15ed90195042003f313c570c0e481e2c7172f85dac465ad00ee667dc426e7",
+      "files": [
+        "tests/test_w145_body_frame_attribution.py",
+        "tests/test_w144_scene_anchored_trace.py",
+        "tests/test_external_orientation_handoff.py",
+        "tests/test_framepose_pelvis_torso_ownership.py"
+      ]
+    },
+    "setup_attempts": [
+      {
+        "passed": 39,
+        "failed": 0,
+        "errors": 14,
+        "cause": "OpenCV missing in reused base environment"
+      },
+      {
+        "passed": 49,
+        "failed": 1,
+        "errors": 3,
+        "cause": "Three tracked BaseRig JSON fixtures missing from the initial source snapshot"
+      }
+    ],
+    "pretrained_model_execution": "NOT_RUN",
+    "matched_benchmark_scoring": "NOT_RUN",
+    "temporal_appearance_interventions": "NOT_RUN",
+    "rendered_model_controls": "NOT_RUN",
+    "authentic_S1_model_inference": "NOT_RUN",
+    "actual_Blender_AB": "NOT_RUN"
+  }
+}

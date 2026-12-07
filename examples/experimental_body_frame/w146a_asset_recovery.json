@@ -1,0 +1,51 @@
+{
+  "schema": "animcv_w146a_asset_recovery_v1",
+  "date": "2026-12-07",
+  "source_revision": "868fcb7cb31e38c10c5cc84fe37845a91cca2857",
+  "body_model": {
+    "family": "SMPL v1 neutral",
+    "filename": "basicModel_neutral_lbs_10_207_0_v1.0.0.pkl",
+    "source": "https://smplify.is.tue.mpg.de/download.php",
+    "acquisition": "Licensee downloaded the official SMPLify package. Safari expanded it. The original ZIP was not available for archive-hash verification.",
+    "sha256": "98e65c74ad9b998783132f00880d1025a8d64b158e040e6ef13a557e5098bc42",
+    "matches_w97_recorded_sha256_prefix": true,
+    "bytes": 39001280,
+    "tested_on": ["macOS", "LabServer69"],
+    "structural_verdict": "accepted_smpl_v1",
+    "joint_count": 24,
+    "vertex_count": 6890,
+    "shape_blend_count": 10,
+    "pose_blend_count": 207,
+    "kinematic_tree_shape": [2, 24],
+    "joint_regressor_shape": [24, 6890],
+    "local_path_git_ignored": "result/w146a/assets/basicModel_neutral_lbs_10_207_0_v1.0.0.pkl",
+    "server_path_private": "/home/nd/animcv-w146a.AH3KSpVl/inbox/basicModel_neutral_lbs_10_207_0_v1.0.0.pkl",
+    "server_transfer": "User expressly authorized the transfer after an initial automatic approval rejection. Retry succeeded and the SHA-256 and W97 structural gate passed on the receiving host.",
+    "git_remote_visibility_observed": "PUBLIC",
+    "git_contains_model_binary": false
+  },
+  "recovered_historical_artifacts": {
+    "w97_hmr_predictions": "fc5d330565205f4792cd3641671633decbab4e24d70522d4dd85f045d87a7003",
+    "w97_population": "533895c980a080985444b703f43e0f64046391c76909dea5a2f305a26b34cdb9",
+    "frozen_s0_checkpoint": "6c12fea9f84ea0493fada8b9acc96cd5c70fdd5d9114603e954f9412f4247b44",
+    "w126_original_s1_action_a": "0803ab2bf31210fbb729bc81b76931729fdc3e12cce27b9507a5b8caf1d12402",
+    "s1_m1_s0_observation_cache": "7988bf4da320d4def763c81b9d9210905f70b7854e54d71974482392c2510f51",
+    "w126v_protected_action": "7e2ab16511f4cbe111171df9af0bc2e1f7d8c09a57bd5a4feff284d34e908f40",
+    "w102_3dpw_sampled_rgb_archive_on_windows": "d1470d1c6963e8d6b26ad13b37996f8afc2861b9b01babeac0b254feedb4ea69",
+    "w144_evidence_manifest_on_windows": "94288096c4d7b99dd9d17bfb016bae22bcd73c34bd1e2189eab9fc8e60b4fffd"
+  },
+  "s1_identity_check": {
+    "decoded_bgr_hashes_matched": 240,
+    "decoded_bgr_hashes_checked": 240,
+    "max_container_timestamp_difference_ms": 0.0,
+    "frame_and_action_mapping_verified": true,
+    "observation_time_verified": true
+  },
+  "wham_release_acquired": {
+    "source_revision": "2b54f7797391c94876848b905ed875b154c4a295",
+    "filename": "wham_vit_bedlam_w_3dpw.pth.tar",
+    "sha256": "91d250d2d298b00f200aa39df36253b55ca434188c2934d8e91e5e0777fb67fd",
+    "bytes": 527307587,
+    "evidence_scope": "Official distribution acquired. This record establishes file identity and asset recovery."
+  }
+}

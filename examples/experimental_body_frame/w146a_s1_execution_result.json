@@ -1,0 +1,212 @@
+{
+  "schema": "animcv_w146a_s1_execution_result_v1",
+  "date": "2026-12-07",
+  "host": "LabServer69",
+  "scratch": "/home/nd/animcv-w146a.AH3KSpVl",
+  "status": "PARTIAL_EVIDENCE",
+  "pretrained_execution": "TECHNICALLY_EXECUTABLE",
+  "source_comparison_hypotheses": {
+    "H1": "BLOCKED",
+    "H2": "UNRESOLVED",
+    "H3": "BLOCKED"
+  },
+  "tiers": {
+    "A": "PASS",
+    "B": "BLOCKED_NATIVE_RGB",
+    "C": "HISTORICAL_ACTION_RECOVERED_BLENDER_AB_NOT_RUN",
+    "D": "NOT_RUN"
+  },
+  "device": "NVIDIA GeForce RTX 3090",
+  "scratch_allocated_bytes_at_reporting": 14984007680,
+  "primary_seconds_smoke_plus_full": 689.0434424523264,
+  "declaration_sha256": "002932a98cfbebf207833ae76dfe7106ca05bd09d099ce9a24e5e56d3a455a57",
+  "smoke_and_full_instrument_sha256": "3f03a81e95f67fb7992310fe0478198cc66b8c9907a9de2eb39ce16be96c4a8c",
+  "state_review_instrument_sha256": "6e2664bdacf1b0781eb95f381f2c0502abc587c7fba156647ebfa55c168e4e31",
+  "historical_s1_identity_check_sha256": "ca63bfd37689ed8c15a3bfef213dcb5b77968c1a979d7943bdc62a59d0544e12",
+  "prior_cpu_checkpoint_and_neutral_fk_test_sha256": "f658abadc39196acf58950ba6f926d47678650a857b664d632a8a01100ae3850",
+  "known_pose_adapter_fixture": {
+    "status": "PASS",
+    "sha256": "eb846cbc9032207c07d19074ecb80dac9ecbedaea991fe311094671d576e378e",
+    "relative_thorax_change_deg": 14.665233097505904
+  },
+  "smoke": {
+    "device": "cpu",
+    "input_frames": 120,
+    "seconds": 353.4424035195261,
+    "peak_cuda_allocated_bytes": null,
+    "peak_cuda_reserved_bytes": null,
+    "loaded": [
+      "wham_vit_bedlam_w_3dpw.pth.tar",
+      "vitpose-h-multi-coco.pth",
+      "yolov8x.pt",
+      "hmr2a.ckpt"
+    ],
+    "tracks": [
+      {
+        "track_id": 0,
+        "first": 0,
+        "last": 119,
+        "features": 120,
+        "predicted_native_frames": 120
+      }
+    ],
+    "key_audit": [
+      {
+        "module": "Network",
+        "required": 83,
+        "missing_required": [],
+        "unexpected_by_prefix": {}
+      },
+      {
+        "module": "TopDown",
+        "required": 397,
+        "missing_required": [],
+        "unexpected_by_prefix": {}
+      },
+      {
+        "module": "HMR2",
+        "required": 500,
+        "missing_required": [],
+        "unexpected_by_prefix": {
+          "discriminator": 62,
+          "initialized": 1,
+          "smpl": 10
+        }
+      }
+    ],
+    "execution_record_sha256": "d9cdaf313767cdfe99fda0ef994ad7228ba94c6dcc5a72797dab7e6c8c78efa4"
+  },
+  "full": {
+    "device": "cuda",
+    "input_frames": 1631,
+    "seconds": 335.6010389328003,
+    "peak_cuda_allocated_bytes": 7814162944,
+    "peak_cuda_reserved_bytes": 8302624768,
+    "loaded": [
+      "wham_vit_bedlam_w_3dpw.pth.tar",
+      "vitpose-h-multi-coco.pth",
+      "yolov8x.pt",
+      "hmr2a.ckpt"
+    ],
+    "tracks": [
+      {
+        "track_id": 0,
+        "first": 0,
+        "last": 1630,
+        "features": 1631,
+        "predicted_native_frames": 1631
+      }
+    ],
+    "key_audit": [
+      {
+        "module": "Network",
+        "required": 83,
+        "missing_required": [],
+        "unexpected_by_prefix": {}
+      },
+      {
+        "module": "TopDown",
+        "required": 397,
+        "missing_required": [],
+        "unexpected_by_prefix": {}
+      },
+      {
+        "module": "HMR2",
+        "required": 500,
+        "missing_required": [],
+        "unexpected_by_prefix": {
+          "discriminator": 62,
+          "initialized": 1,
+          "smpl": 10
+        }
+      }
+    ],
+    "execution_record_sha256": "cef59a3b3ef4ab02dde6827cf3699cbe401d156090251e8f8efd50f38bfceca3"
+  },
+  "human_state_review": {
+    "evaluation_regime": "authentic S1 RGB, no independent anatomical reference",
+    "camera": "camera-local; nominal zero camera angular velocity",
+    "source_sha256": "de8feb9d515daa2bfaeed7167fdcc62028dd3f6450872c4fd81f8fb03dd6359c",
+    "reported_frames": 240,
+    "tracks": [
+      {
+        "upstream_track_id": 0,
+        "pelvis_covered": 240,
+        "thorax_covered": 240,
+        "missing_source_frames": [],
+        "steps": {
+          "pelvis": {
+            "adjacent_valid_edges": 239,
+            "median_deg": 0.14424995956548675,
+            "p95_deg": 1.1620113456868741,
+            "max_deg": 4.576302498722423
+          },
+          "thorax": {
+            "adjacent_valid_edges": 239,
+            "median_deg": 0.17581926596852418,
+            "p95_deg": 2.0037187515045445,
+            "max_deg": 8.222366429683378
+          },
+          "pelvis_relative_thorax": {
+            "adjacent_valid_edges": 239,
+            "median_deg": 0.09956884372473944,
+            "p95_deg": 1.4996897617099816,
+            "max_deg": 3.8292308633400496
+          }
+        },
+        "projected_wrist_elevation_vs_frozen_m1": {
+          "left": {
+            "paired_frames": 240,
+            "pearson_r": 0.9296528491297479
+          },
+          "right": {
+            "paired_frames": 214,
+            "pearson_r": 0.9505143327774518
+          }
+        }
+      }
+    ],
+    "coverage_order": [
+      0
+    ]
+  },
+  "human_state_review_sha256": "ac6dc2f890d665c09db9073383ed7b93c8143975db5c870276b8db3ee566f294",
+  "human_state_npz_sha256": "0ab5338b29e4df5088dfc71702f8015ce8ffe0c7fb02b722e5769f1839f15bd3",
+  "max_orientation_steps": {
+    "pelvis": {
+      "max_step_at_source_frames": [
+        83,
+        84
+      ],
+      "max_step_at_action_frames": [
+        5,
+        6
+      ]
+    },
+    "thorax": {
+      "max_step_at_source_frames": [
+        82,
+        83
+      ],
+      "max_step_at_action_frames": [
+        4,
+        5
+      ]
+    },
+    "pelvis_relative_thorax": {
+      "max_step_at_source_frames": [
+        82,
+        83
+      ],
+      "max_step_at_action_frames": [
+        4,
+        5
+      ]
+    }
+  },
+  "adapter_repeat_max_abs_rotation_element_difference": {
+    "pelvis": 0,
+    "thorax": 1.338382892394907e-7,
+    "pelvis_relative_thorax": 1.2967129220387008e-7
+  }
+}

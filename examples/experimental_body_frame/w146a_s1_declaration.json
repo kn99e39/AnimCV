@@ -1,0 +1,40 @@
+{
+  "schema": "animcv_w146a_s1_execution_declaration_v1",
+  "date": "2026-12-07",
+  "candidate": "WHAM CVPR 2024",
+  "source_revision": "2b54f7797391c94876848b905ed875b154c4a295",
+  "vitpose_revision": "d5216452796c90c6bc29f5c5ec0bdba94366768a",
+  "checkpoint": "wham_vit_bedlam_w_3dpw.pth.tar",
+  "checkpoint_sha256": "91d250d2d298b00f200aa39df36253b55ca434188c2934d8e91e5e0777fb67fd",
+  "source_sha256": "de8feb9d515daa2bfaeed7167fdcc62028dd3f6450872c4fd81f8fb03dd6359c",
+  "smpl_neutral_sha256": "98e65c74ad9b998783132f00880d1025a8d64b158e040e6ef13a557e5098bc42",
+  "upstream_camera_local_demo": {
+    "run_global": false,
+    "run_smplify": false,
+    "flip_eval": true,
+    "camera": "Nominal image-derived intrinsics and zero camera angular velocity by assumption. Report camera-relative outputs only.",
+    "evaluation_reference_inputs": []
+  },
+  "smoke": {
+    "source_frame_interval_inclusive": [0, 119],
+    "source_fps": 30,
+    "construction": "FFV1 from the authenticated native sequence. Each decoded BGR frame must match the source.",
+    "device": "CPU when the shared RTX 3090 has insufficient free VRAM. Execution verification only.",
+    "inspect": "Checkpoint-key completeness, native track/RGB feature identity, finite rotations, FK and coverage. No quality tuning."
+  },
+  "authentic_s1": {
+    "input_frame_interval_inclusive": [0, 1630],
+    "reported_source_frame_interval_inclusive": [79, 318],
+    "action_frame_interval_inclusive": [1, 240],
+    "timing": "Source frame = Action frame + 78. Nominal source fps is 30. Source timestamps are kept distinct from Action times.",
+    "track_rule": "Keep every track. Use the track with maximum reported-interval coverage as the S1 summary if the original video establishes target identity. Break ties by ascending upstream track ID, and report unresolved identity explicitly.",
+    "orientation_rule": "Direct camera-frame SMPL pelvis and W98 joint-frame thorax from candidate SMPL FK, with pelvis-relative product R_pelvis^T R_thorax. Missing output stays missing.",
+    "reference_status": "Authentic S1 has no independent 3D orientation reference."
+  },
+  "matched_benchmark": {
+    "status": "Not frozen for execution. The recovered RGB archive samples the original timeline and has not qualified as native temporal context.",
+    "metrics_and_acceptance": "Original W146 controls and gates remain in force."
+  },
+  "new_scratch_budget_bytes": 20000000000,
+  "primary_compute_budget_seconds": 7200
+}

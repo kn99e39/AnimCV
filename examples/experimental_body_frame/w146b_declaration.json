@@ -1,0 +1,108 @@
+{
+  "schema": "animcv.w146b.declaration.v1",
+  "frozen_before": "any W146B WHAM inference; no S0, HMR 2.0b or WHAM prediction of the W146B population had been read when this file was written",
+  "repository_head_at_freeze": "1a6aca006e3a439cdd0d3eb1e06c1eb35f8a9d0e (Dual_Stage_Generator); W146B instruments uncommitted at freeze",
+  "host": {
+    "execution_host": "vislab70, NVIDIA GeForce RTX 3080 Ti 12 GB (PCI bus order index 1, CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1)",
+    "host_change": "W146A ran on LabServer69 (RTX 3090). W146B runs on vislab70 by explicit human instruction (2026-12-13), because the native-rate 3DPW asset is on vislab70. The W146A self-contained environment (Python 3.9.25, torch 1.11+cu113, WHAM source 2b54f779, pinned weights) was copied byte-for-byte with rsync -aH to the identical absolute path and checked by an rsync checksum dry run.",
+    "runtime_comparability": "runtime and VRAM are measured on a different GPU model than W146A and are not compared with W146A numbers"
+  },
+  "original_w146_gate_text": "NOT FOUND in the accessible repository, worklogs or handoff records. The gates below are declared prospectively for W146B and frozen here; they are not presented as the original W146 text.",
+  "assets": {
+    "native_3dpw": "official 3DPW sequenceFiles (36 pickles hash-identical to the W101 transfer manifest) and imageFiles (every one of the 9,251 historical sampled images byte-identical to its native-rate counterpart)",
+    "population_source": "W97 population.json sha256 533895c980a080985444b703f43e0f64046391c76909dea5a2f305a26b34cdb9 TEST split rows only",
+    "historical_predictions": {
+      "S0": "prediction_test.npy sha256 4357c7bd (full hash pinned in scripts/w146b_evaluate.py)",
+      "HMR2.0b": "W97 pred_full.npz sha256 fc5d3305 (full hash pinned in scripts/w146b_evaluate.py)",
+      "bank": "W98 bank json 6fe13cdc91e1fdec8defd647b230cf688fa514a2799956ed40e7f805b13e0fe5, npz 909090f7aa78f3c25f56fbd335eb5b2521f87c06e92d59a28010b0b28ba6b79e"
+    },
+    "wham": "W146A frozen WHAM: source 2b54f779, checkpoint wham_vit_bedlam_w_3dpw.pth.tar sha256 91d250d2..., detector/pose/feature weights pinned in scripts/w146b_wham_infer.py",
+    "training_overlap": "WHAM trains on 3DPW train and evaluates on 3DPW validation during training; S0 trains on 3DPW train; HMR 2.0b has no 3DPW. The benchmark uses the 3DPW TEST split only."
+  },
+  "population": {
+    "file": "w146b_population.json",
+    "sha256": "0f69aabfd9e692723340952cedf00ab37da26f0f236dbef8073ce616b4dd7fce",
+    "inference_plan": "w146b_inference_plan.json",
+    "inference_plan_sha256": "da45a710bf0e48d9ac90caeaf17924987d41895b88df1e8cedc9a57e7892ef9c",
+    "summary": {"clips": 9, "scored_rows": 1374, "sequence_actors": 16, "native_input_frames": 4230,
+                "cohort_rows": {"rapid_turn": 111, "gradual_turn": 121, "side_facing": 299, "partial_occlusion": 205, "waist_bend": 113,
+                                "seated_crouched_other": 462, "independent_pelvis_torso": 223, "moving_camera": 414,
+                                "stable_orientation_limb_articulation": 32}},
+    "rules": "w146b_core.COHORT_RULES and w146b_core.SELECTION_RULE (recorded inside the population file)",
+    "declaration_amendments_before_inference": ["the first frozen copy (sha256 c1f5675d) stated that flip evaluation was off; the W146A configuration (configs/yamls/demo.yaml FLIP_EVAL: True) shows it is on. The text was corrected to the actual unchanged W146A policy before any W146B inference."],
+    "pre_inference_correction": "the first selection run labelled 1,336/1,374 rows partial_occlusion because 3DPW poses2d joints 14-17 (eyes/ears) carry zero confidence in every frame; the rule was restricted to body joints 0-13 and the selection rerun. Both runs were before any prediction was read.",
+    "scored_rows": "the W97 every-5th-native-frame TEST rows inside each clip's scored interval (the only rows with frozen S0 and HMR 2.0b predictions); WHAM receives every native frame of [scored start - 30, scored end]",
+    "cohort_conclusion_minimum": "a cohort-level comparison is reported as descriptive only when it has < 30 common rows or < 2 sequence-actors"
+  },
+  "inference": {
+    "input": "native 30 fps JPEG frames, decoded with OpenCV and written losslessly (FFV1) per clip; each decoded video frame checked equal to the JPEG decode; temporary video deleted after the clip",
+    "estimator_inputs_exclude": ["3DPW camera poses", "3DPW SMPL parameters or joints", "3DPW 2D poses", "population cohort labels", "historical predictions"],
+    "configuration": "W146A run_upstream unchanged: configs/yamls/demo.yaml, demo.run(run_global=False, save_pkl=True), run_smplify=False (no temporal SMPLify), FLIP_EVAL=True from demo.yaml (flip evaluation on, exactly as W146A), no SLAM (run_global=False), YOLOv8x detection and ViTPose tracking as shipped",
+    "freeze": "freeze_manifest.json with sha256 of every execution.json, wham_output.pkl and tracking_results.pth is written before any reference scoring; the evaluator refuses to run unless the manifest hash matches"
+  },
+  "association": "evaluation only: for each scored native frame, WHAM tracks are assigned one-to-one to 3DPW actors by COCO keypoint vs projected reference SMPL joint distance normalised by the reference box diagonal (keypoint confidence >= 0.3, >= 4 points, cost threshold 0.2, brute-force optimal assignment). Track switches and unmatched rows are counted; no reference value initialises or modifies inference.",
+  "metrics": {
+    "primary": ["pelvis geodesic error (deg, camera frame, W98 canonical pelvis R_p = CV_TO_CANON G SMPL_BODY)",
+                "W98 thorax geodesic error (torso_frames(j17)[0] for every source)",
+                "pelvis-relative thorax geodesic error (R_p^T R_t)",
+                "joint-defined pelvis frame geodesic error (torso_frames(j17)[1] for every source; the S0 trunk-up decoder is used only through this joint-defined frame)"],
+    "statistics": "mean, median, p90, p95 over all-model common reference-valid rows; paired differences with sequence-actor cluster bootstrap 95% intervals (2,000 resamples, seed 146); neighbouring frames are never treated as independent samples",
+    "temporal": {
+      "persistent_wrong_facing": "world facing error > 60 deg on consecutive rows (gap <= 10 native frames) spanning >= 25 native frames",
+      "false_large_rotation": "5-native-frame step: candidate rotates > 45 deg while the reference rotates < 15 deg",
+      "increment_error": "geodesic error of the 5-native-frame relative rotation",
+      "turn_events": "greedy reference spans with unwrapped world yaw change >= 60 deg within <= 60 native frames",
+      "turn_preserved": "candidate yaw change over the span within 0.75-1.25 of the reference change and end facing error < 30 deg",
+      "turn_timing": "half-turn crossing lag in native frames, searched up to 30 frames after the span end",
+      "occlusion_recovery": "pelvis/thorax error on partially occluded rows, rows within 30 native frames after occlusion, and other rows"
+    },
+    "world_facing": "candidate camera-frame pelvis rotated to 3DPW world with the reference camera rotation for evaluation only; reported as facing (yaw) error, not as world root motion",
+    "secondary": ["MPJPE and PA-MPJPE (mm, 17 joints, pelvis-centred)", "limb direction errors", "coverage", "identity switches", "runtime", "peak VRAM"],
+    "not_claimed": "WHAM camera-relative translation is not evaluated or presented as verified metric world root motion"
+  },
+  "gates": {
+    "min_common_rows": 600,
+    "not_evaluable_below_coverage": 0.5,
+    "coverage_min_fraction": 0.9,
+    "relative_thorax_non_inferiority_deg": 2.0,
+    "turn_preserved_min_fraction": 0.7,
+    "action_b_hmr_pelvis_non_inferiority_deg": 2.0,
+    "definitions": {
+      "G1_pelvis_improves": "paired WHAM - comparator pelvis geodesic cluster-bootstrap CI upper bound < 0 (vs S0 additionally the joint-defined pelvis frame CI upper < 0)",
+      "G2_thorax_improves": "paired thorax geodesic CI upper < 0",
+      "G3_relative_thorax": "IMPROVES if CI upper < 0, NON_INFERIOR if CI upper < 2.0 deg, otherwise WORSE_OR_UNRESOLVED (fails)",
+      "G4_tails": "WHAM pelvis p95 <= comparator p95, persistent wrong-facing rows <= comparator, false large pelvis rotations <= comparator",
+      "G5_turns": "WHAM preserved-turn fraction >= 0.7 and >= comparator fraction",
+      "G6_coverage": "WHAM rows with an associated prediction / reference-valid rows >= 0.9",
+      "verdict": "PASS if G1, G2, G4, G5, G6 pass and G3 is not WORSE_OR_UNRESOLVED; FAIL if the pelvis CI lower bound > 0 or G1 fails; otherwise PARTIAL; NOT EVALUABLE if common rows < 600 or WHAM coverage < 0.5",
+      "H1": "PASS only if both the S0 and the HMR 2.0b verdicts are PASS",
+      "action_b_eligible": "S0 verdict PASS and WHAM - HMR 2.0b pelvis CI upper < 2.0 deg; Blender A/B (phases 7-8) runs only if eligible"
+    }
+  },
+  "attribution_h2": {
+    "design": "bounded replay of the frozen WHAM network from the frozen tracking_results of each clip; no detector or tracker rerun",
+    "conditions": {
+      "full_context": "identical replay; must reproduce the frozen output (max abs pose difference reported)",
+      "truncated_context": "the network sees only the 30 native frames before the target segment plus the segment (target = second half of the scored interval)",
+      "feature_zero_stress": "image features zeroed over the target segment; labelled OUT-OF-DISTRIBUTION stress, not an in-distribution condition"
+    },
+    "reported_as": "pelvis/thorax error change on the target-segment rows; descriptive attribution, no gate"
+  },
+  "s1_review": {
+    "source": "W146A authentic S1 WHAM human state vs frozen S0 S1 observations",
+    "mandatory_windows_action": [[11, 22], [21, 27], [135, 146], [168, 180], [176, 177], [196, 203], [206, 217], [229, 240]],
+    "source_frame_mapping": "source = action + 78",
+    "reported_as": "qualitative review with plots; no reference exists for S1"
+  },
+  "budget": {
+    "scratch_ceiling_bytes": 20000000000,
+    "w146a_scratch_used_bytes": 14980000000,
+    "w146b_new_scratch_limit_bytes": 5000000000,
+    "primary_compute_limit_seconds": 7200,
+    "w146a_compute_used_seconds": 689.04,
+    "w146b_compute_remaining_seconds": 6510.96,
+    "scratch_note": "the W146A environment copy on vislab70 duplicates existing W146A scratch for the host change and is not new W146B scratch"
+  },
+  "frozen_policies": ["WHAM weights", "candidate selection", "flip evaluation as W146A (demo.yaml FLIP_EVAL=True)", "temporal SMPLify off", "camera assumptions as W146A",
+                      "input preprocessing", "anatomical frame conversion", "benchmark population", "evaluation gates", "rig parameters"]
+}

@@ -1,0 +1,75 @@
+{
+ "schema": "animcv_w147_declaration_v1",
+ "frozen_before": "any Stage 1 frozen evaluation output was produced; Stage 0 inspected only latency, token counts and parse validity on TRAIN/VAL_CHECK items",
+ "dataset": {
+  "manifest_sha256": "bd9afc1546204dc48e8ce7eb90b9d742b17cefe5c1cd694cd838f70e924cbf3f",
+  "geometry_sha256": "8e6ef7036a86ca728be61bc8731c448f5a22f3eca47c02a942b49b927c153532",
+  "items_test_sha256": "c9152516fe196bc5ef6f5ec8a5c40de9d202c3fa2992e0210bd4bbe65201341b",
+  "items_valcheck_sha256": "3a78d6deea453edb7c38d60ded3bcdc7240e03b11fff156a7954005879c01733",
+  "items_train_sha256": "6176755d6797eb68d40d4c1982301b38ea9b737535815add412446c81c32d8b0",
+  "builder_seed": 147,
+  "segments": {"TRAIN": 221, "VAL_ADAPT": 81, "VAL_CHECK": 76, "TEST": 104},
+  "split_rule": "split by official 3DPW sequence before any derived sample; TEST = the 9 preserved W146B clips only; VAL split into VAL_ADAPT/VAL_CHECK by seeded sequence permutation (seed 149); every perturbation, alternative motion, donor and order is generated inside its own split"
+ },
+ "model": {
+  "repository": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "license": "Apache-2.0",
+  "selection": "the only already-available authorized multi-image VLM with a validated local execution path (W67/W68/W92); no other model was evaluated",
+  "runtime": "docker image animcv-qwen3vl:cu124 (torch 2.4.1+cu124, transformers 4.57.6, bitsandbytes 0.45.5), LabServer63 RTX 3080 Ti",
+  "quantization": "bitsandbytes NF4 4-bit, bf16 compute, no double quantization (W67 contract)",
+  "decoding": "greedy, max_new_tokens 16 (pair) / 112 (fields), batch 4, left padding",
+  "inputs": "source strip 6 x 192 px crops (1152x192 JPEG q92); candidate render 6 x 2 cells of 160 px (960x320 PNG); images at stored size; numeric representation as text",
+  "output_contract": "exactly one JSON object; strict parse; anything else = INVALID (counted wrong, never repaired)"
+ },
+ "budgets": {
+  "stage0_items": 32,
+  "frozen_test_items": 2280,
+  "frozen_valcheck_items": 510,
+  "adapted_test_items": 2280,
+  "adapted_valcheck_items": 510,
+  "train_population_items": 1694,
+  "gpu_seconds_ceiling_total": 7200,
+  "planned_gpu_seconds": {"stage0": 120, "frozen": 2000, "train": 1500, "adapted": 2000},
+  "storage": "dataset 309 MB on vislab70 and LabServer63; outputs + probe states <= 600 MB; adapter <= 60 MB; no new model or dataset download"
+ },
+ "pilot": {
+  "eligibility": ["authorized training data (3DPW non-commercial scientific research grant; adapter is a private research artifact, never redistributed)", "sequence-level train/held-out isolation verified by test", "labels derived by the declared rules from the fitted SMPL reference", "frozen baseline outputs complete and reproducible", "fits the remaining GPU budget"],
+  "training_population": "all TRAIN + VAL_ADAPT items (A_source fields, C_source_candidates pairs incl. UNDETERMINED targets, D_source_swap reverse pairs)",
+  "validation_population": "VAL_CHECK A_source + C_source_candidates (reporting only; no checkpoint selection)",
+  "heldout_population": "items_test.json, identical to the frozen evaluation",
+  "objective": "token cross-entropy on the answer JSON only (pair decision incl. UNDETERMINED; source relation fields incl. UNDETERMINED)",
+  "trainable": "LoRA rank 16, alpha 32, dropout 0.05 on q_proj and v_proj of all 36 language-model layers; vision tower, merger and all base weights frozen",
+  "config": {"rank": 16, "alpha": 32, "dropout": 0.05, "targets": ["q_proj", "v_proj"], "seed": 147, "lr": 0.0001, "weight_decay": 0.0, "warmup": 10, "optimizer_steps": 250, "grad_accum": 4, "clip": 1.0, "max_train_seconds": 1500},
+  "checkpoint_rule": "final adapter at schedule end or at the 1500 s ceiling, whichever first; no selection"
+ },
+ "metrics": {
+  "fields": "per field on items whose reference label is determined: accuracy and balanced accuracy over the determined classes (UNDETERMINED/INVALID answers count wrong); coverage; on UNDETERMINED-label items the abstention rate",
+  "pair_family": "the two candidate orders of one pair form a family; decision = candidate chosen in both orders, 'abstain' if UNDETERMINED in both, otherwise 'inconsistent'; order-consistent accuracy = decision equals the correct candidate (uniform random answering = 0.25, any fixed-position policy = 0)",
+  "item_accuracy": "per item, answer equals target",
+  "swap_consistency": "alt_motion families decided correctly in C whose D (donor source) decision is the donor candidate",
+  "real_pair_baseline": "fixed source preference WHAM > HMR > S0 (evaluation-only reference for fingerprint-style shortcuts)",
+  "uncertainty": "cluster bootstrap over sequences, 2000 resamples, seed 147"
+ },
+ "gates": {
+  "H1": "frozen A_source on TEST: a field is grounded if its balanced-accuracy CI95 lower bound > 1/k + 0.10 (k = determined classes); SUPPORTED >= 4 of 6 fields, PARTIAL 1-3, NOT_SUPPORTED 0",
+  "H2": "frozen TEST perturbation + alt_motion families: SUPPORTED if C order-consistent accuracy CI95 lower > 0.50 AND C minus B (candidate-only) >= 0.15 AND swap_consistency >= 0.50; PARTIAL if C CI95 lower > 0.25; else NOT_SUPPORTED",
+  "H3": "adapted vs frozen on identical TEST items: SUPPORTED if C order-consistent accuracy gain >= 0.10 with paired cluster-bootstrap CI95 lower > 0 AND adapted C minus B >= 0.15 AND adapted swap_consistency >= frozen AND no A_source field balanced-accuracy drop > 0.10; PARTIAL if the gain CI95 lower > 0 but another condition fails; else NOT_SUPPORTED",
+  "H4": "TEST segments with S0, HMR and WHAM all available: VLM Copeland selector (C real pairs, both orders; ties at the top -> WHAM, counted as abstention). SUPPORTED if mean window pelvis error minus fixed WHAM has CI95 upper < 0 AND mean MPJPE difference <= 0; PARTIAL if better than the random-selection expectation (pelvis CI95 upper < 0) but not better than WHAM; else NOT_SUPPORTED. Judged separately for frozen and adapted."
+ },
+ "selectors": {
+  "fixed_wham": "always WHAM",
+  "geometry_only": "lowest mean second difference of the visible template skeleton over the window rows (smoothness plausibility)",
+  "vlm_frozen": "Copeland over C real-pair decisions (win = chosen in both orders = 1, otherwise 0.5 each)",
+  "vlm_adapted": "same rule with the adapter",
+  "vlm_candidate_only": "same rule on B (candidate-only) real-pair decisions (plausibility readout)",
+  "random": "expectation over available candidates (exact) plus one seeded draw (seed 147)",
+  "oracle": "evaluation-only: lowest window pelvis error (and separately lowest MPJPE); never an input to any selector"
+ },
+ "probe": {
+  "features": "prefill last-token hidden state at language layers 12, 24, 35 (captured in the same forward pass)",
+  "classifier": "ridge classifier on z-scored features, lambda 100, leave-one-clip-out over the 9 TEST clips",
+  "targets": ["C determined pairs: is X correct", "B determined pairs: is X correct", "A_source left_hand_side (determined)", "A_source closer_hand (determined)"],
+  "status": "probe recoverability is reported separately and never enters a decision"
+ }
+}

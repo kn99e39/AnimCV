@@ -1,0 +1,2159 @@
+{
+ "schema": "animcv_w150_result_v1",
+ "declaration_sha256": "04d15eafd0eca17d7b7c6a09852d3164f638a604e5fd3556841571068471b161",
+ "repository_head_at_evidence": "19a3178",
+ "preserved_judgments": {
+  "W149_H1": "SUPPORTED",
+  "W149_H2": "NOT SUPPORTED as declared (2.06e-6 C / 1.24e-5 C_full vs 1e-6)",
+  "W149_H3": "SUPPORTED",
+  "W149_H4": "SUPPORTED"
+ },
+ "group_A_s1_replay": {
+  "matched": {
+   "value_max_abs_diff_vs_W149": 0.0,
+   "blender_world_max_diff_vs_W149_m": 0.0,
+   "value_digest_equal_W149": true,
+   "data_paths_equal": true,
+   "channels_equal": true,
+   "frames_equal": true,
+   "frames": 240,
+   "blender_vs_python_fk_m": 1.363e-06,
+   "ownership": {
+    "action_assigned_to_object": "root",
+    "object_type": "ARMATURE",
+    "action_slot": "OBroot",
+    "objects_with_animation": [
+     "root"
+    ],
+    "object_level_paths": [
+     "rotation_quaternion"
+    ],
+    "pose_bone_paths": 7
+   }
+  },
+  "full": {
+   "value_max_abs_diff_vs_W149": 0.0,
+   "blender_world_max_diff_vs_W149_m": 0.0,
+   "value_digest_equal_W149": true,
+   "data_paths_equal": true,
+   "channels_equal": true,
+   "frames_equal": true,
+   "frames": 240,
+   "blender_vs_python_fk_m": 1.425e-06,
+   "ownership": {
+    "action_assigned_to_object": "root",
+    "object_type": "ARMATURE",
+    "action_slot": "OBroot",
+    "objects_with_animation": [
+     "root"
+    ],
+    "object_level_paths": [
+     "rotation_quaternion"
+    ],
+    "pose_bone_paths": 19
+   }
+  }
+ },
+ "group_A_criteria_hold": true,
+ "numerical_control": {
+  "rest": {
+   "orthonormality_error_none": 4.368e-07,
+   "orthonormality_error_polar": 1.665e-15,
+   "max_rest_frame_change_deg": 1.479e-05,
+   "column_y_change_deg_max": 1.471e-05
+  },
+  "matched": {
+   "none": {
+    "reproduction_max_abs": 2.064e-06,
+    "reproduction_from_unrounded_basis_max_abs": 3.151e-06,
+    "per_bone": {
+     "spine_01": 8.001e-08,
+     "thigh_l": 6.902e-08,
+     "calf_l": 1.632e-07,
+     "thigh_r": 2.942e-08,
+     "calf_r": 1.098e-07,
+     "upperarm_l": 8.915e-07,
+     "lowerarm_l": 2.064e-06
+    },
+    "by_depth": {
+     "0": 8.001e-08,
+     "1": 1.632e-07,
+     "6": 8.915e-07,
+     "7": 2.064e-06
+    }
+   },
+   "polar": {
+    "reproduction_max_abs": 8.132e-15,
+    "reproduction_from_unrounded_basis_max_abs": 2.531e-14,
+    "per_bone": {
+     "spine_01": 1.665e-15,
+     "thigh_l": 1.554e-15,
+     "calf_l": 1.776e-15,
+     "thigh_r": 1.887e-15,
+     "calf_r": 2.442e-15,
+     "upperarm_l": 6.55e-15,
+     "lowerarm_l": 8.132e-15
+    },
+    "by_depth": {
+     "0": 1.887e-15,
+     "1": 2.442e-15,
+     "6": 6.55e-15,
+     "7": 8.132e-15
+    }
+   },
+   "channel_change_none_to_polar_deg_max": 0.0001032,
+   "polar_blender_vs_python_fk_m": 1.552e-06,
+   "none_blender_vs_python_fk_m_W149": 1.363e-06,
+   "blender_world_change_none_to_polar_m": 6.514e-07
+  },
+  "full": {
+   "none": {
+    "reproduction_max_abs": 1.242e-05,
+    "reproduction_from_unrounded_basis_max_abs": 3.169e-05,
+    "per_bone": {
+     "spine_01": 6.693e-08,
+     "spine_03": 3.026e-07,
+     "spine_05": 3.87e-07,
+     "neck_01": 8.918e-07,
+     "neck_02": 1.373e-06,
+     "clavicle_l": 7.277e-07,
+     "clavicle_r": 1.022e-06,
+     "upperarm_l": 1.816e-06,
+     "lowerarm_l": 8.701e-06,
+     "hand_l": 1.242e-05,
+     "upperarm_r": 2.445e-06,
+     "lowerarm_r": 6.192e-06,
+     "hand_r": 9.47e-06,
+     "thigh_l": 6.902e-08,
+     "calf_l": 1.632e-07,
+     "foot_l": 2.024e-07,
+     "thigh_r": 2.942e-08,
+     "calf_r": 1.098e-07,
+     "foot_r": 1.005e-07
+    },
+    "by_depth": {
+     "0": 6.902e-08,
+     "1": 1.632e-07,
+     "2": 3.026e-07,
+     "4": 3.87e-07,
+     "5": 1.022e-06,
+     "6": 2.445e-06,
+     "7": 8.701e-06,
+     "8": 1.242e-05
+    }
+   },
+   "polar": {
+    "reproduction_max_abs": 9.302e-14,
+    "reproduction_from_unrounded_basis_max_abs": 3.936e-13,
+    "per_bone": {
+     "spine_01": 1.776e-15,
+     "spine_03": 2.776e-15,
+     "spine_05": 4.33e-15,
+     "neck_01": 5.329e-15,
+     "neck_02": 6.162e-15,
+     "clavicle_l": 1.199e-14,
+     "clavicle_r": 9.714e-15,
+     "upperarm_l": 1.654e-14,
+     "lowerarm_l": 2.431e-14,
+     "hand_l": 8.671e-14,
+     "upperarm_r": 2.348e-14,
+     "lowerarm_r": 6.639e-14,
+     "hand_r": 9.302e-14,
+     "thigh_l": 1.554e-15,
+     "calf_l": 1.776e-15,
+     "foot_l": 2.109e-15,
+     "thigh_r": 1.887e-15,
+     "calf_r": 2.442e-15,
+     "foot_r": 3.775e-15
+    },
+    "by_depth": {
+     "0": 1.887e-15,
+     "1": 2.442e-15,
+     "2": 3.775e-15,
+     "4": 4.33e-15,
+     "5": 1.199e-14,
+     "6": 2.348e-14,
+     "7": 6.639e-14,
+     "8": 9.302e-14
+    }
+   },
+   "channel_change_none_to_polar_deg_max": 0.0005524,
+   "polar_blender_vs_python_fk_m": 1.491e-06,
+   "none_blender_vs_python_fk_m_W149": 1.425e-06,
+   "blender_world_change_none_to_polar_m": 2.721e-06
+  },
+  "adoption_gate": {
+   "polar_reproduction_le_1e-6": true,
+   "polar_blender_le_1e-5_m": true,
+   "rest_change_le_1e-4_deg": true
+  },
+  "adopt_polar_default": true,
+  "W149_original_contract": {
+   "none_matched": 2.064e-06,
+   "none_full": 1.242e-05,
+   "still_unmet_with_none": true
+  }
+ },
+ "fresh_reconstruction": {
+  "command": "python -m hmr_native reconstruct --video <fresh.mkv> --backend wham --device cuda --out <run>",
+  "video_sha256": "1159cf293091549ac36b9856dd411a0049f0ce96e09244f2be155748cacb29ea",
+  "frames": 450,
+  "fps": 30.0,
+  "device": "NVIDIA GeForce RTX 3080 Ti",
+  "seconds": 106.4,
+  "peak_cuda_gb": 6.386,
+  "weights": {
+   "wham_vit_bedlam_w_3dpw.pth.tar": "91d250d2d298b00f200aa39df36253b55ca434188c2934d8e91e5e0777fb67fd",
+   "hmr2a.ckpt": "2dcf79638109781d1ae5f5c44fee5f55bc83291c210653feead9b7f04fa6f20e",
+   "vitpose-h-multi-coco.pth": "50e33f4077ef2a6bcfd7110c58742b24c5859b7798fb0eedd6d2215e0a8980bc",
+   "yolov8x.pt": "c4d5a3f000d771762f03fc8b57ebd0aae324aeaefdd6e68492a9c4470f2d1e8b"
+  },
+  "load_audits": [
+   {
+    "name": "Network",
+    "required": 83,
+    "missing_required": []
+   },
+   {
+    "name": "TopDown",
+    "required": 397,
+    "missing_required": []
+   },
+   {
+    "name": "HMR2",
+    "required": 500,
+    "missing_required": []
+   }
+  ],
+  "native_tracks": [
+   {
+    "track_id": 0,
+    "first": 0,
+    "last": 449,
+    "count": 450
+   }
+  ],
+  "subject": {
+   "upstream_track_id": 0,
+   "selection": "longest",
+   "identity": "TRACK_CONTINUITY_UNVERIFIED"
+  },
+  "state_arrays_sha256": "4804addec507eb108994ed22199a265f50a0b904dd18b5e58fd9e18900f202ad",
+  "numerical_validity": {
+   "all_finite": true,
+   "rotation_orthonormal_max_abs": 2.109e-15,
+   "rotation_det_minus_1_max_abs": 1.998e-15,
+   "native_fk_reproduces_joints_max_m": 4.553e-07,
+   "frames_numerically_valid": 450,
+   "meaning": "numerical validity only; NOT reliability, observability or calibrated confidence"
+  },
+  "unavailable_fields": {
+   "per_joint_confidence": "WHAM outputs none; not fabricated",
+   "per_frame_confidence": "WHAM outputs none; a constant validity flag is not confidence",
+   "visibility": "no per-joint visibility in WHAM output",
+   "observability": "no occlusion / truncation estimate in WHAM output",
+   "world_root_motion": "run_global=False; camera-relative only",
+   "calibrated_reliability": "no calibrated reliability exists for this backend"
+  }
+ },
+ "group_B": {
+  "c02_downtown_rampAndStairs_00": {
+   "sequence": "downtown_rampAndStairs_00",
+   "rows": 178,
+   "action_span": {
+    "track": 8,
+    "actor": 1,
+    "frames": [
+     139,
+     449
+    ],
+    "count": 311
+   },
+   "tracks": {
+    "actor0_track1": {
+     "rows": 27,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.475e-05,
+     "fidelity_g_max_deg": 2.652e-12,
+     "reversibility_max_deg": 3.818e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 8.921,
+      "dir": 5.965,
+      "twist": 4.79
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 5.392,
+      "spine_03": 26.32,
+      "spine_05": 8.965,
+      "neck_01": 15.53,
+      "neck_02": 12.04,
+      "clavicle_l": 17.14,
+      "clavicle_r": 12.58,
+      "upperarm_l": 13.19,
+      "lowerarm_l": 9.811,
+      "hand_l": 14.36,
+      "upperarm_r": 13.2,
+      "lowerarm_r": 9.602,
+      "hand_r": 17.9,
+      "thigh_l": 4.984,
+      "calf_l": 9.831,
+      "foot_l": 9.413,
+      "thigh_r": 4.378,
+      "calf_r": 10.06,
+      "foot_r": 12.95
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.83,
+      "right_elbow": 3.432,
+      "left_knee": 6.426,
+      "right_knee": 6.493
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 9.007,
+       "C": 4.984
+      },
+      "calf_l": {
+       "B": 15.31,
+       "C": 9.831
+      },
+      "thigh_r": {
+       "B": 9.643,
+       "C": 4.378
+      },
+      "calf_r": {
+       "B": 13.5,
+       "C": 10.06
+      },
+      "upperarm_l": {
+       "B": 20.88,
+       "C": 13.19
+      },
+      "lowerarm_l": {
+       "B": 18.85,
+       "C": 9.811
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 49.52,
+      "pa_mpjpe_mm_median": 31.4
+     }
+    },
+    "actor0_track11": {
+     "rows": 62,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.553e-05,
+     "fidelity_g_max_deg": 2.834e-12,
+     "reversibility_max_deg": 4.183e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 12.31,
+      "dir": 10.36,
+      "twist": 3.676
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 6.247,
+      "spine_03": 29.72,
+      "spine_05": 12.46,
+      "neck_01": 21.22,
+      "neck_02": 23.77,
+      "clavicle_l": 22.33,
+      "clavicle_r": 14.15,
+      "upperarm_l": 17.95,
+      "lowerarm_l": 11.29,
+      "hand_l": 13.85,
+      "upperarm_r": 13.78,
+      "lowerarm_r": 10.76,
+      "hand_r": 21.71,
+      "thigh_l": 11.41,
+      "calf_l": 12.89,
+      "foot_l": 8.802,
+      "thigh_r": 11.04,
+      "calf_r": 10.13,
+      "foot_r": 12.83
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.83,
+      "right_elbow": 3.432,
+      "left_knee": 6.426,
+      "right_knee": 6.493
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 13.35,
+       "C": 11.41
+      },
+      "calf_l": {
+       "B": 16.45,
+       "C": 12.89
+      },
+      "thigh_r": {
+       "B": 13.74,
+       "C": 11.04
+      },
+      "calf_r": {
+       "B": 14.52,
+       "C": 10.13
+      },
+      "upperarm_l": {
+       "B": 30.5,
+       "C": 17.95
+      },
+      "lowerarm_l": {
+       "B": 21.72,
+       "C": 11.29
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 45.76,
+      "pa_mpjpe_mm_median": 36.92
+     }
+    },
+    "actor1_track0": {
+     "rows": 26,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.299e-05,
+     "fidelity_g_max_deg": 2.312e-12,
+     "reversibility_max_deg": 4.353e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 9.165,
+      "dir": 5.409,
+      "twist": 5.197
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 5.606,
+      "spine_03": 27.6,
+      "spine_05": 8.114,
+      "neck_01": 10.46,
+      "neck_02": 12.48,
+      "clavicle_l": 12.22,
+      "clavicle_r": 10.5,
+      "upperarm_l": 11.33,
+      "lowerarm_l": 10.48,
+      "hand_l": 12.75,
+      "upperarm_r": 11.53,
+      "lowerarm_r": 12.62,
+      "hand_r": 21.62,
+      "thigh_l": 5.32,
+      "calf_l": 7.824,
+      "foot_l": 11.07,
+      "thigh_r": 5.707,
+      "calf_r": 6.027,
+      "foot_r": 10.86
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.082,
+      "right_elbow": 2.635,
+      "left_knee": 6.236,
+      "right_knee": 6.298
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 8.153,
+       "C": 5.32
+      },
+      "calf_l": {
+       "B": 10.73,
+       "C": 7.824
+      },
+      "thigh_r": {
+       "B": 10.71,
+       "C": 5.707
+      },
+      "calf_r": {
+       "B": 11.43,
+       "C": 6.027
+      },
+      "upperarm_l": {
+       "B": 23.35,
+       "C": 11.33
+      },
+      "lowerarm_l": {
+       "B": 20.06,
+       "C": 10.48
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 39.55,
+      "pa_mpjpe_mm_median": 27.64
+     }
+    },
+    "actor1_track8": {
+     "rows": 63,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.384e-05,
+     "fidelity_g_max_deg": 4.434e-12,
+     "reversibility_max_deg": 4.518e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 12.68,
+      "dir": 9.473,
+      "twist": 4.729
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 6.228,
+      "spine_03": 35.82,
+      "spine_05": 12.27,
+      "neck_01": 15.75,
+      "neck_02": 11.98,
+      "clavicle_l": 16.2,
+      "clavicle_r": 16.57,
+      "upperarm_l": 17.39,
+      "lowerarm_l": 19.98,
+      "hand_l": 25.73,
+      "upperarm_r": 19.2,
+      "lowerarm_r": 17.49,
+      "hand_r": 26.31,
+      "thigh_l": 8.446,
+      "calf_l": 9.115,
+      "foot_l": 14.73,
+      "thigh_r": 5.896,
+      "calf_r": 8.733,
+      "foot_r": 13.94
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.082,
+      "right_elbow": 2.635,
+      "left_knee": 6.236,
+      "right_knee": 6.298
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 10.47,
+       "C": 8.446
+      },
+      "calf_l": {
+       "B": 11.14,
+       "C": 9.115
+      },
+      "thigh_r": {
+       "B": 9.062,
+       "C": 5.896
+      },
+      "calf_r": {
+       "B": 11.9,
+       "C": 8.733
+      },
+      "upperarm_l": {
+       "B": 20.43,
+       "C": 17.39
+      },
+      "lowerarm_l": {
+       "B": 29.68,
+       "C": 19.98
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 58.25,
+      "pa_mpjpe_mm_median": 38.8
+     }
+    }
+   },
+   "consolidation_vs_W149_transfer_max_abs": 0.0,
+   "polar_vs_none_channel_max_deg": 0.0003865
+  },
+  "c03_downtown_runForBus_00": {
+   "sequence": "downtown_runForBus_00",
+   "rows": 145,
+   "action_span": {
+    "track": 83,
+    "actor": 0,
+    "frames": [
+     486,
+     727
+    ],
+    "count": 242
+   },
+   "tracks": {
+    "actor0_track0": {
+     "rows": 14,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.764e-05,
+     "fidelity_g_max_deg": 2.593e-12,
+     "reversibility_max_deg": 4.005e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 11.07,
+      "dir": 8.202,
+      "twist": 5.365
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 9.866,
+      "spine_03": 24.21,
+      "spine_05": 9.973,
+      "neck_01": 17.89,
+      "neck_02": 13.74,
+      "clavicle_l": 15.26,
+      "clavicle_r": 12.86,
+      "upperarm_l": 12.05,
+      "lowerarm_l": 19.01,
+      "hand_l": 22.11,
+      "upperarm_r": 13.2,
+      "lowerarm_r": 21.0,
+      "hand_r": 21.01,
+      "thigh_l": 9.602,
+      "calf_l": 7.235,
+      "foot_l": 7.415,
+      "thigh_r": 6.406,
+      "calf_r": 6.635,
+      "foot_r": 12.12
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.83,
+      "right_elbow": 3.432,
+      "left_knee": 6.426,
+      "right_knee": 6.493
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 11.66,
+       "C": 9.602
+      },
+      "calf_l": {
+       "B": 10.77,
+       "C": 7.235
+      },
+      "thigh_r": {
+       "B": 10.3,
+       "C": 6.406
+      },
+      "calf_r": {
+       "B": 12.46,
+       "C": 6.635
+      },
+      "upperarm_l": {
+       "B": 25.81,
+       "C": 12.05
+      },
+      "lowerarm_l": {
+       "B": 50.32,
+       "C": 19.01
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 61.05,
+      "pa_mpjpe_mm_median": 41.62
+     }
+    },
+    "actor0_track43": {
+     "rows": 11,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.29e-05,
+     "fidelity_g_max_deg": 1.608e-12,
+     "reversibility_max_deg": 3.415e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 14.1,
+      "dir": 9.669,
+      "twist": 6.842
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 13.92,
+      "spine_03": 19.03,
+      "spine_05": 13.32,
+      "neck_01": 13.39,
+      "neck_02": 17.66,
+      "clavicle_l": 21.12,
+      "clavicle_r": 21.69,
+      "upperarm_l": 17.77,
+      "lowerarm_l": 38.16,
+      "hand_l": 28.29,
+      "upperarm_r": 16.58,
+      "lowerarm_r": 21.1,
+      "hand_r": 26.87,
+      "thigh_l": 12.52,
+      "calf_l": 7.802,
+      "foot_l": 17.23,
+      "thigh_r": 11.2,
+      "calf_r": 11.93,
+      "foot_r": 17.31
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.83,
+      "right_elbow": 3.432,
+      "left_knee": 6.426,
+      "right_knee": 6.493
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 14.04,
+       "C": 12.52
+      },
+      "calf_l": {
+       "B": 10.04,
+       "C": 7.802
+      },
+      "thigh_r": {
+       "B": 13.15,
+       "C": 11.2
+      },
+      "calf_r": {
+       "B": 17.36,
+       "C": 11.93
+      },
+      "upperarm_l": {
+       "B": 28.49,
+       "C": 17.77
+      },
+      "lowerarm_l": {
+       "B": 42.85,
+       "C": 38.16
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 74.05,
+      "pa_mpjpe_mm_median": 60.82
+     }
+    },
+    "actor0_track83": {
+     "rows": 46,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.52e-05,
+     "fidelity_g_max_deg": 1.777e-12,
+     "reversibility_max_deg": 4.518e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 10.62,
+      "dir": 7.016,
+      "twist": 5.555
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 9.255,
+      "spine_03": 23.62,
+      "spine_05": 9.322,
+      "neck_01": 14.04,
+      "neck_02": 17.02,
+      "clavicle_l": 11.99,
+      "clavicle_r": 9.479,
+      "upperarm_l": 13.15,
+      "lowerarm_l": 20.99,
+      "hand_l": 19.27,
+      "upperarm_r": 12.09,
+      "lowerarm_r": 18.32,
+      "hand_r": 19.62,
+      "thigh_l": 6.77,
+      "calf_l": 8.56,
+      "foot_l": 10.54,
+      "thigh_r": 7.733,
+      "calf_r": 8.555,
+      "foot_r": 12.41
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.83,
+      "right_elbow": 3.432,
+      "left_knee": 6.426,
+      "right_knee": 6.493
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 8.566,
+       "C": 6.77
+      },
+      "calf_l": {
+       "B": 11.86,
+       "C": 8.56
+      },
+      "thigh_r": {
+       "B": 11.32,
+       "C": 7.733
+      },
+      "calf_r": {
+       "B": 14.09,
+       "C": 8.555
+      },
+      "upperarm_l": {
+       "B": 29.65,
+       "C": 13.15
+      },
+      "lowerarm_l": {
+       "B": 31.96,
+       "C": 20.99
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 54.94,
+      "pa_mpjpe_mm_median": 41.44
+     }
+    },
+    "actor1_track1": {
+     "rows": 19,
+     "all_finite": true,
+     "fidelity_w_max_deg": 3.402e-05,
+     "fidelity_g_max_deg": 2.738e-12,
+     "reversibility_max_deg": 3.622e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 16.55,
+      "dir": 10.52,
+      "twist": 9.271
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 9.007,
+      "spine_03": 28.94,
+      "spine_05": 11.48,
+      "neck_01": 20.3,
+      "neck_02": 13.67,
+      "clavicle_l": 14.94,
+      "clavicle_r": 17.44,
+      "upperarm_l": 13.14,
+      "lowerarm_l": 28.4,
+      "hand_l": 33.45,
+      "upperarm_r": 18.44,
+      "lowerarm_r": 23.14,
+      "hand_r": 32.1,
+      "thigh_l": 13.94,
+      "calf_l": 16.46,
+      "foot_l": 15.83,
+      "thigh_r": 11.97,
+      "calf_r": 14.22,
+      "foot_r": 16.57
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.082,
+      "right_elbow": 2.635,
+      "left_knee": 6.236,
+      "right_knee": 6.298
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 13.14,
+       "C": 13.94
+      },
+      "calf_l": {
+       "B": 14.18,
+       "C": 16.46
+      },
+      "thigh_r": {
+       "B": 13.11,
+       "C": 11.97
+      },
+      "calf_r": {
+       "B": 13.5,
+       "C": 14.22
+      },
+      "upperarm_l": {
+       "B": 15.76,
+       "C": 13.14
+      },
+      "lowerarm_l": {
+       "B": 41.67,
+       "C": 28.4
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 73.56,
+      "pa_mpjpe_mm_median": 56.32
+     }
+    },
+    "actor1_track60": {
+     "rows": 11,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.509e-05,
+     "fidelity_g_max_deg": 2.253e-12,
+     "reversibility_max_deg": 3.415e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 15.35,
+      "dir": 11.93,
+      "twist": 5.911
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 6.79,
+      "spine_03": 38.14,
+      "spine_05": 13.21,
+      "neck_01": 20.15,
+      "neck_02": 20.45,
+      "clavicle_l": 17.59,
+      "clavicle_r": 14.66,
+      "upperarm_l": 15.47,
+      "lowerarm_l": 29.81,
+      "hand_l": 34.39,
+      "upperarm_r": 16.76,
+      "lowerarm_r": 21.62,
+      "hand_r": 25.01,
+      "thigh_l": 8.77,
+      "calf_l": 17.01,
+      "foot_l": 19.55,
+      "thigh_r": 6.11,
+      "calf_r": 15.64,
+      "foot_r": 21.71
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.082,
+      "right_elbow": 2.635,
+      "left_knee": 6.236,
+      "right_knee": 6.298
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 9.866,
+       "C": 8.77
+      },
+      "calf_l": {
+       "B": 15.47,
+       "C": 17.01
+      },
+      "thigh_r": {
+       "B": 12.36,
+       "C": 6.11
+      },
+      "calf_r": {
+       "B": 17.51,
+       "C": 15.64
+      },
+      "upperarm_l": {
+       "B": 44.45,
+       "C": 15.47
+      },
+      "lowerarm_l": {
+       "B": 33.54,
+       "C": 29.81
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 82.25,
+      "pa_mpjpe_mm_median": 54.75
+     }
+    },
+    "actor1_track93": {
+     "rows": 44,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.784e-05,
+     "fidelity_g_max_deg": 2.041e-12,
+     "reversibility_max_deg": 3.818e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 11.7,
+      "dir": 7.66,
+      "twist": 5.773
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 7.102,
+      "spine_03": 29.42,
+      "spine_05": 6.849,
+      "neck_01": 19.48,
+      "neck_02": 12.03,
+      "clavicle_l": 11.3,
+      "clavicle_r": 9.845,
+      "upperarm_l": 13.64,
+      "lowerarm_l": 19.37,
+      "hand_l": 23.5,
+      "upperarm_r": 12.03,
+      "lowerarm_r": 15.76,
+      "hand_r": 20.33,
+      "thigh_l": 8.194,
+      "calf_l": 11.81,
+      "foot_l": 14.47,
+      "thigh_r": 6.656,
+      "calf_r": 10.78,
+      "foot_r": 13.19
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.082,
+      "right_elbow": 2.635,
+      "left_knee": 6.236,
+      "right_knee": 6.298
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 9.715,
+       "C": 8.194
+      },
+      "calf_l": {
+       "B": 11.34,
+       "C": 11.81
+      },
+      "thigh_r": {
+       "B": 10.38,
+       "C": 6.656
+      },
+      "calf_r": {
+       "B": 14.86,
+       "C": 10.78
+      },
+      "upperarm_l": {
+       "B": 23.57,
+       "C": 13.64
+      },
+      "lowerarm_l": {
+       "B": 33.56,
+       "C": 19.37
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 47.22,
+      "pa_mpjpe_mm_median": 38.66
+     }
+    }
+   },
+   "consolidation_vs_W149_transfer_max_abs": 0.0,
+   "polar_vs_none_channel_max_deg": 0.0004346
+  },
+  "c05_downtown_sitOnStairs_00": {
+   "sequence": "downtown_sitOnStairs_00",
+   "rows": 179,
+   "action_span": {
+    "track": 1,
+    "actor": 0,
+    "frames": [
+     751,
+     1198
+    ],
+    "count": 448
+   },
+   "tracks": {
+    "actor0_track1": {
+     "rows": 90,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.461e-05,
+     "fidelity_g_max_deg": 2.174e-12,
+     "reversibility_max_deg": 4.005e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 13.04,
+      "dir": 7.427,
+      "twist": 8.19
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 11.83,
+      "spine_03": 23.14,
+      "spine_05": 5.231,
+      "neck_01": 15.59,
+      "neck_02": 9.593,
+      "clavicle_l": 18.11,
+      "clavicle_r": 19.51,
+      "upperarm_l": 14.51,
+      "lowerarm_l": 12.56,
+      "hand_l": 24.9,
+      "upperarm_r": 10.39,
+      "lowerarm_r": 17.98,
+      "hand_r": 23.7,
+      "thigh_l": 9.945,
+      "calf_l": 15.81,
+      "foot_l": 16.75,
+      "thigh_r": 11.38,
+      "calf_r": 17.88,
+      "foot_r": 16.67
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.83,
+      "right_elbow": 3.432,
+      "left_knee": 6.426,
+      "right_knee": 6.493
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 10.84,
+       "C": 9.945
+      },
+      "calf_l": {
+       "B": 18.03,
+       "C": 15.81
+      },
+      "thigh_r": {
+       "B": 14.47,
+       "C": 11.38
+      },
+      "calf_r": {
+       "B": 21.38,
+       "C": 17.88
+      },
+      "upperarm_l": {
+       "B": 45.83,
+       "C": 14.51
+      },
+      "lowerarm_l": {
+       "B": 21.43,
+       "C": 12.56
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 56.33,
+      "pa_mpjpe_mm_median": 43.67
+     }
+    },
+    "actor1_track0": {
+     "rows": 89,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.557e-05,
+     "fidelity_g_max_deg": 2.191e-12,
+     "reversibility_max_deg": 4.353e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 21.31,
+      "dir": 15.24,
+      "twist": 8.082
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 11.56,
+      "spine_03": 23.89,
+      "spine_05": 7.247,
+      "neck_01": 22.41,
+      "neck_02": 12.69,
+      "clavicle_l": 9.358,
+      "clavicle_r": 18.43,
+      "upperarm_l": 19.8,
+      "lowerarm_l": 28.93,
+      "hand_l": 39.45,
+      "upperarm_r": 20.4,
+      "lowerarm_r": 20.5,
+      "hand_r": 19.68,
+      "thigh_l": 13.84,
+      "calf_l": 27.05,
+      "foot_l": 29.87,
+      "thigh_r": 18.56,
+      "calf_r": 25.78,
+      "foot_r": 25.85
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.082,
+      "right_elbow": 2.635,
+      "left_knee": 6.236,
+      "right_knee": 6.298
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 17.5,
+       "C": 13.84
+      },
+      "calf_l": {
+       "B": 33.73,
+       "C": 27.05
+      },
+      "thigh_r": {
+       "B": 18.19,
+       "C": 18.56
+      },
+      "calf_r": {
+       "B": 26.76,
+       "C": 25.78
+      },
+      "upperarm_l": {
+       "B": 46.67,
+       "C": 19.8
+      },
+      "lowerarm_l": {
+       "B": 55.03,
+       "C": 28.93
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 67.15,
+      "pa_mpjpe_mm_median": 47.11
+     }
+    }
+   },
+   "consolidation_vs_W149_transfer_max_abs": 0.0,
+   "polar_vs_none_channel_max_deg": 0.0003803
+  },
+  "c06_downtown_walking_00": {
+   "sequence": "downtown_walking_00",
+   "rows": 180,
+   "action_span": {
+    "track": 1,
+    "actor": 0,
+    "frames": [
+     150,
+     595
+    ],
+    "count": 446
+   },
+   "tracks": {
+    "actor0_track1": {
+     "rows": 90,
+     "all_finite": true,
+     "fidelity_w_max_deg": 4.718e-05,
+     "fidelity_g_max_deg": 3.468e-12,
+     "reversibility_max_deg": 3.818e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 13.49,
+      "dir": 9.599,
+      "twist": 6.468
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 8.507,
+      "spine_03": 29.07,
+      "spine_05": 10.51,
+      "neck_01": 23.1,
+      "neck_02": 20.8,
+      "clavicle_l": 17.89,
+      "clavicle_r": 12.94,
+      "upperarm_l": 14.31,
+      "lowerarm_l": 16.07,
+      "hand_l": 36.39,
+      "upperarm_r": 15.93,
+      "lowerarm_r": 20.46,
+      "hand_r": 27.72,
+      "thigh_l": 7.246,
+      "calf_l": 12.34,
+      "foot_l": 11.8,
+      "thigh_r": 7.782,
+      "calf_r": 11.38,
+      "foot_r": 13.77
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.83,
+      "right_elbow": 3.432,
+      "left_knee": 6.426,
+      "right_knee": 6.493
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 8.075,
+       "C": 7.246
+      },
+      "calf_l": {
+       "B": 13.15,
+       "C": 12.34
+      },
+      "thigh_r": {
+       "B": 10.75,
+       "C": 7.782
+      },
+      "calf_r": {
+       "B": 15.54,
+       "C": 11.38
+      },
+      "upperarm_l": {
+       "B": 12.46,
+       "C": 14.31
+      },
+      "lowerarm_l": {
+       "B": 23.63,
+       "C": 16.07
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 56.26,
+      "pa_mpjpe_mm_median": 38.74
+     }
+    },
+    "actor1_track0": {
+     "rows": 90,
+     "all_finite": true,
+     "fidelity_w_max_deg": 2.833e-05,
+     "fidelity_g_max_deg": 3.689e-12,
+     "reversibility_max_deg": 4.005e-06,
+     "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+      "full": 10.59,
+      "dir": 6.592,
+      "twist": 4.991
+     },
+     "per_bone_C_w_vs_C_g_full_median_deg": {
+      "spine_01": 11.71,
+      "spine_03": 24.51,
+      "spine_05": 6.795,
+      "neck_01": 15.64,
+      "neck_02": 7.331,
+      "clavicle_l": 11.15,
+      "clavicle_r": 11.56,
+      "upperarm_l": 6.451,
+      "lowerarm_l": 27.86,
+      "hand_l": 27.23,
+      "upperarm_r": 14.89,
+      "lowerarm_r": 40.65,
+      "hand_r": 48.73,
+      "thigh_l": 6.849,
+      "calf_l": 10.34,
+      "foot_l": 12.45,
+      "thigh_r": 9.299,
+      "calf_r": 8.781,
+      "foot_r": 10.99
+     },
+     "hinge_off_max_deg": {
+      "left_elbow": 3.082,
+      "right_elbow": 2.635,
+      "left_knee": 6.236,
+      "right_knee": 6.298
+     },
+     "B_vs_C_matched_full_median_deg": {
+      "thigh_l": {
+       "B": 10.5,
+       "C": 6.849
+      },
+      "calf_l": {
+       "B": 11.93,
+       "C": 10.34
+      },
+      "thigh_r": {
+       "B": 11.35,
+       "C": 9.299
+      },
+      "calf_r": {
+       "B": 10.28,
+       "C": 8.781
+      },
+      "upperarm_l": {
+       "B": 20.73,
+       "C": 6.451
+      },
+      "lowerarm_l": {
+       "B": 37.02,
+       "C": 27.86
+      }
+     },
+     "reconstruction_context": {
+      "mpjpe_pelvis_aligned_mm_median": 48.12,
+      "pa_mpjpe_mm_median": 33.11
+     }
+    }
+   },
+   "consolidation_vs_W149_transfer_max_abs": 0.0,
+   "polar_vs_none_channel_max_deg": 0.0005072
+  }
+ },
+ "group_C_fresh_eval": {
+  "association": {
+   "state_frames": 450,
+   "reference_valid": 450,
+   "associated_to_actor0": 450,
+   "evaluated": 450,
+   "other_tracks_assigned": []
+  },
+  "selected_track": 0,
+  "all_finite": true,
+  "fidelity_w_max_deg": 4.484e-05,
+  "fidelity_g_max_deg": 4.221e-12,
+  "reversibility_max_deg": 4.183e-06,
+  "pooled_limbs_C_w_vs_C_g_full_median_deg": {
+   "full": 14.93,
+   "dir": 10.88,
+   "twist": 7.076
+  },
+  "per_bone_C_w_vs_C_g_full": {
+   "spine_01": {
+    "median": 10.39,
+    "p90": 24.0,
+    "direction_median": 9.35,
+    "twist_abs_median": 2.006
+   },
+   "spine_03": {
+    "median": 23.36,
+    "p90": 30.79,
+    "direction_median": 23.16,
+    "twist_abs_median": 3.371
+   },
+   "spine_05": {
+    "median": 10.19,
+    "p90": 19.8,
+    "direction_median": 7.714,
+    "twist_abs_median": 4.3
+   },
+   "neck_01": {
+    "median": 18.68,
+    "p90": 26.86,
+    "direction_median": 17.1,
+    "twist_abs_median": 5.099
+   },
+   "neck_02": {
+    "median": 13.9,
+    "p90": 23.37,
+    "direction_median": 11.79,
+    "twist_abs_median": 4.327
+   },
+   "clavicle_l": {
+    "median": 15.29,
+    "p90": 24.92,
+    "direction_median": 10.51,
+    "twist_abs_median": 7.611
+   },
+   "clavicle_r": {
+    "median": 13.09,
+    "p90": 26.3,
+    "direction_median": 10.88,
+    "twist_abs_median": 5.9
+   },
+   "upperarm_l": {
+    "median": 14.06,
+    "p90": 21.87,
+    "direction_median": 10.8,
+    "twist_abs_median": 6.624
+   },
+   "lowerarm_l": {
+    "median": 17.84,
+    "p90": 35.0,
+    "direction_median": 11.92,
+    "twist_abs_median": 9.903
+   },
+   "hand_l": {
+    "median": 23.51,
+    "p90": 40.58,
+    "direction_median": 18.49,
+    "twist_abs_median": 12.32
+   },
+   "upperarm_r": {
+    "median": 19.34,
+    "p90": 32.37,
+    "direction_median": 16.33,
+    "twist_abs_median": 6.332
+   },
+   "lowerarm_r": {
+    "median": 39.66,
+    "p90": 76.73,
+    "direction_median": 15.77,
+    "twist_abs_median": 35.32
+   },
+   "hand_r": {
+    "median": 54.99,
+    "p90": 88.97,
+    "direction_median": 23.31,
+    "twist_abs_median": 48.48
+   },
+   "thigh_l": {
+    "median": 12.96,
+    "p90": 22.29,
+    "direction_median": 10.81,
+    "twist_abs_median": 4.098
+   },
+   "calf_l": {
+    "median": 13.41,
+    "p90": 25.36,
+    "direction_median": 7.461,
+    "twist_abs_median": 9.365
+   },
+   "foot_l": {
+    "median": 18.16,
+    "p90": 28.73,
+    "direction_median": 14.18,
+    "twist_abs_median": 6.268
+   },
+   "thigh_r": {
+    "median": 12.96,
+    "p90": 20.78,
+    "direction_median": 10.89,
+    "twist_abs_median": 4.309
+   },
+   "calf_r": {
+    "median": 9.446,
+    "p90": 15.62,
+    "direction_median": 7.46,
+    "twist_abs_median": 4.59
+   },
+   "foot_r": {
+    "median": 17.18,
+    "p90": 29.98,
+    "direction_median": 13.62,
+    "twist_abs_median": 6.694
+   }
+  },
+  "hinge_off_max_deg": {
+   "left_elbow": 3.912,
+   "right_elbow": 3.681,
+   "left_knee": 6.59,
+   "right_knee": 6.606
+  },
+  "B_vs_C_matched_full_median_deg": {
+   "thigh_l": {
+    "B": 13.44,
+    "C": 12.96
+   },
+   "calf_l": {
+    "B": 12.43,
+    "C": 13.41
+   },
+   "thigh_r": {
+    "B": 14.69,
+    "C": 12.96
+   },
+   "calf_r": {
+    "B": 13.78,
+    "C": 9.446
+   },
+   "upperarm_l": {
+    "B": 20.16,
+    "C": 14.06
+   },
+   "lowerarm_l": {
+    "B": 21.43,
+    "C": 17.84
+   }
+  },
+  "reconstruction_context": {
+   "mpjpe_pelvis_aligned_mm_median": 61.79,
+   "pa_mpjpe_mm_median": 40.26
+  }
+ },
+ "actions": {
+  "fresh_full": {
+   "scope": "full",
+   "frames": 450,
+   "source_frames": [
+    0,
+    449
+   ],
+   "fcurves": 80,
+   "interpolation": {
+    "CONSTANT": 80
+   },
+   "location_keyed": false,
+   "blender_vs_python_fk_m": 1.509e-06,
+   "bone_length_max_change_m": 3.188e-07,
+   "fidelity_max_deg": 4.448e-05,
+   "native_recovered_from_blender_keys_max_deg": 6.83e-06,
+   "rest_projection": "polar"
+  },
+  "fresh_matched": {
+   "scope": "matched",
+   "frames": 450,
+   "source_frames": [
+    0,
+    449
+   ],
+   "fcurves": 32,
+   "interpolation": {
+    "CONSTANT": 32
+   },
+   "location_keyed": false,
+   "blender_vs_python_fk_m": 1.626e-06,
+   "bone_length_max_change_m": 3.835e-07,
+   "fidelity_max_deg": 3.631e-05,
+   "native_recovered_from_blender_keys_max_deg": 6.83e-06,
+   "rest_projection": "polar"
+  },
+  "c02_full": {
+   "scope": "full",
+   "frames": 311,
+   "source_frames": [
+    139,
+    449
+   ],
+   "fcurves": 80,
+   "interpolation": {
+    "CONSTANT": 80
+   },
+   "location_keyed": false,
+   "blender_vs_python_fk_m": 1.544e-06,
+   "bone_length_max_change_m": 3.133e-07,
+   "fidelity_max_deg": 2.886e-05,
+   "native_recovered_from_blender_keys_max_deg": 7.245e-06,
+   "rest_projection": "polar"
+  },
+  "c03_full": {
+   "scope": "full",
+   "frames": 242,
+   "source_frames": [
+    486,
+    727
+   ],
+   "fcurves": 80,
+   "interpolation": {
+    "CONSTANT": 80
+   },
+   "location_keyed": false,
+   "blender_vs_python_fk_m": 1.564e-06,
+   "bone_length_max_change_m": 3.672e-07,
+   "fidelity_max_deg": 3.213e-05,
+   "native_recovered_from_blender_keys_max_deg": 5.915e-06,
+   "rest_projection": "polar"
+  },
+  "c05_full": {
+   "scope": "full",
+   "frames": 448,
+   "source_frames": [
+    751,
+    1198
+   ],
+   "fcurves": 80,
+   "interpolation": {
+    "CONSTANT": 80
+   },
+   "location_keyed": false,
+   "blender_vs_python_fk_m": 1.455e-06,
+   "bone_length_max_change_m": 3.919e-07,
+   "fidelity_max_deg": 4.014e-05,
+   "native_recovered_from_blender_keys_max_deg": 8.189e-06,
+   "rest_projection": "polar"
+  },
+  "c06_full": {
+   "scope": "full",
+   "frames": 446,
+   "source_frames": [
+    150,
+    595
+   ],
+   "fcurves": 80,
+   "interpolation": {
+    "CONSTANT": 80
+   },
+   "location_keyed": false,
+   "blender_vs_python_fk_m": 1.511e-06,
+   "bone_length_max_change_m": 4.159e-07,
+   "fidelity_max_deg": 5.003e-05,
+   "native_recovered_from_blender_keys_max_deg": 7.344e-06,
+   "rest_projection": "polar"
+  }
+ },
+ "editability": {
+  "edit": {
+   "keyframe_insert": true,
+   "digest_changed": true,
+   "frames_with_fk_change": [
+    100
+   ],
+   "max_fk_change_m": 0.1573
+  },
+  "undo_operator": {
+   "attempted": true,
+   "result": "RuntimeError: Operator bpy.ops.ed.undo.poll() Undo disabled at startup in background-mode (call `ed.undo_push()` to explicitly initialize the undo-system)"
+  },
+  "restored": {
+   "digest": "5b592938774eef31cd2c031ac3714d7f161da5ee2974696e771644549040ee10",
+   "digest_equals_original": true,
+   "keys": 36000,
+   "interpolation": {
+    "CONSTANT": 36000
+   },
+   "fk_max_diff_vs_original_m": 0.0
+  },
+  "restored_fresh_readback": {
+   "value_digest_equal": true,
+   "world_max_diff_m": 0.0
+  },
+  "original_blend_unchanged": true
+ },
+ "attribution": {
+  "world_map": "Blender world = A . CV_TO_CANON . camera (A = BaseRig alignment)",
+  "A_angle_deg": 180.0,
+  "per_bone_driven_max_deg": {
+   "fresh_full": 0.000646,
+   "fresh_matched": 0.0001101,
+   "c02_full": 0.0005907,
+   "c03_full": 0.0005562,
+   "c05_full": 0.0005657,
+   "c06_full": 0.0007353,
+   "S1_W149_C_full": 0.0007909,
+   "S1_W149_C": 0.0002076
+  },
+  "transfer_composite_chain_deg": {
+   "fresh_full": {
+    "trunk": {
+     "median": 9.833,
+     "p90": 10.63,
+     "max": 11.11
+    },
+    "trunk_from_pelvis": {
+     "median": 17.41,
+     "p90": 20.2,
+     "max": 23.97
+    },
+    "shoulder_line": {
+     "median": 1.585,
+     "p90": 1.695,
+     "max": 1.732
+    },
+    "arm_l": {
+     "median": 0.3534,
+     "p90": 1.256,
+     "max": 1.785
+    },
+    "arm_r": {
+     "median": 0.1277,
+     "p90": 0.3251,
+     "max": 0.7574
+    },
+    "leg_l": {
+     "median": 0.6969,
+     "p90": 1.169,
+     "max": 1.692
+    },
+    "leg_r": {
+     "median": 0.5671,
+     "p90": 1.11,
+     "max": 1.559
+    },
+    "hip_line": {
+     "median": 1.187,
+     "p90": 1.275,
+     "max": 1.338
+    },
+    "pelvis_to_wrist_l": {
+     "median": 11.87,
+     "p90": 19.84,
+     "max": 23.74
+    },
+    "pelvis_to_wrist_r": {
+     "median": 9.345,
+     "p90": 15.1,
+     "max": 26.04
+    }
+   },
+   "fresh_matched": {
+    "trunk": {
+     "median": 1.68,
+     "p90": 4.349,
+     "max": 6.14
+    },
+    "trunk_from_pelvis": {
+     "median": 8.872,
+     "p90": 13.25,
+     "max": 14.48
+    },
+    "shoulder_line": {
+     "median": 1.928,
+     "p90": 1.999,
+     "max": 2.024
+    },
+    "arm_l": {
+     "median": 0.3535,
+     "p90": 1.256,
+     "max": 1.785
+    },
+    "arm_r": {
+     "median": 66.04,
+     "p90": 82.04,
+     "max": 94.24
+    },
+    "leg_l": {
+     "median": 0.6969,
+     "p90": 1.169,
+     "max": 1.692
+    },
+    "leg_r": {
+     "median": 0.5671,
+     "p90": 1.11,
+     "max": 1.559
+    },
+    "hip_line": {
+     "median": 1.187,
+     "p90": 1.275,
+     "max": 1.338
+    },
+    "pelvis_to_wrist_l": {
+     "median": 5.755,
+     "p90": 9.526,
+     "max": 13.82
+    },
+    "pelvis_to_wrist_r": {
+     "median": 40.37,
+     "p90": 47.16,
+     "max": 72.18
+    }
+   },
+   "c02_full": {
+    "trunk": {
+     "median": 13.24,
+     "p90": 13.63,
+     "max": 13.97
+    },
+    "trunk_from_pelvis": {
+     "median": 18.15,
+     "p90": 19.01,
+     "max": 20.06
+    },
+    "shoulder_line": {
+     "median": 1.535,
+     "p90": 1.557,
+     "max": 1.577
+    },
+    "arm_l": {
+     "median": 0.5061,
+     "p90": 1.145,
+     "max": 1.57
+    },
+    "arm_r": {
+     "median": 0.05977,
+     "p90": 0.1153,
+     "max": 0.292
+    },
+    "leg_l": {
+     "median": 0.7353,
+     "p90": 2.179,
+     "max": 2.787
+    },
+    "leg_r": {
+     "median": 0.601,
+     "p90": 1.786,
+     "max": 2.6
+    },
+    "hip_line": {
+     "median": 1.4,
+     "p90": 1.448,
+     "max": 1.581
+    },
+    "pelvis_to_wrist_l": {
+     "median": 18.75,
+     "p90": 25.77,
+     "max": 28.26
+    },
+    "pelvis_to_wrist_r": {
+     "median": 19.98,
+     "p90": 26.6,
+     "max": 29.59
+    }
+   },
+   "c03_full": {
+    "trunk": {
+     "median": 10.98,
+     "p90": 11.48,
+     "max": 12.13
+    },
+    "trunk_from_pelvis": {
+     "median": 16.51,
+     "p90": 17.71,
+     "max": 19.86
+    },
+    "shoulder_line": {
+     "median": 1.423,
+     "p90": 1.488,
+     "max": 1.496
+    },
+    "arm_l": {
+     "median": 0.3627,
+     "p90": 1.055,
+     "max": 1.771
+    },
+    "arm_r": {
+     "median": 0.1411,
+     "p90": 0.3308,
+     "max": 1.028
+    },
+    "leg_l": {
+     "median": 0.496,
+     "p90": 1.743,
+     "max": 2.494
+    },
+    "leg_r": {
+     "median": 0.3877,
+     "p90": 1.078,
+     "max": 1.783
+    },
+    "hip_line": {
+     "median": 1.425,
+     "p90": 1.498,
+     "max": 1.571
+    },
+    "pelvis_to_wrist_l": {
+     "median": 21.95,
+     "p90": 25.6,
+     "max": 26.3
+    },
+    "pelvis_to_wrist_r": {
+     "median": 23.37,
+     "p90": 26.87,
+     "max": 28.41
+    }
+   },
+   "c05_full": {
+    "trunk": {
+     "median": 12.71,
+     "p90": 13.02,
+     "max": 13.25
+    },
+    "trunk_from_pelvis": {
+     "median": 28.17,
+     "p90": 28.51,
+     "max": 28.96
+    },
+    "shoulder_line": {
+     "median": 1.418,
+     "p90": 1.444,
+     "max": 1.488
+    },
+    "arm_l": {
+     "median": 0.9456,
+     "p90": 1.031,
+     "max": 1.194
+    },
+    "arm_r": {
+     "median": 0.462,
+     "p90": 0.5946,
+     "max": 1.034
+    },
+    "leg_l": {
+     "median": 2.553,
+     "p90": 2.831,
+     "max": 2.861
+    },
+    "leg_r": {
+     "median": 2.483,
+     "p90": 3.803,
+     "max": 3.879
+    },
+    "hip_line": {
+     "median": 1.216,
+     "p90": 1.242,
+     "max": 1.248
+    },
+    "pelvis_to_wrist_l": {
+     "median": 11.49,
+     "p90": 12.29,
+     "max": 27.02
+    },
+    "pelvis_to_wrist_r": {
+     "median": 14.07,
+     "p90": 16.02,
+     "max": 35.16
+    }
+   },
+   "c06_full": {
+    "trunk": {
+     "median": 11.07,
+     "p90": 11.95,
+     "max": 12.16
+    },
+    "trunk_from_pelvis": {
+     "median": 16.2,
+     "p90": 17.13,
+     "max": 17.81
+    },
+    "shoulder_line": {
+     "median": 1.579,
+     "p90": 1.606,
+     "max": 1.647
+    },
+    "arm_l": {
+     "median": 2.16,
+     "p90": 2.641,
+     "max": 2.816
+    },
+    "arm_r": {
+     "median": 0.7521,
+     "p90": 0.9433,
+     "max": 1.055
+    },
+    "leg_l": {
+     "median": 0.9569,
+     "p90": 1.937,
+     "max": 2.276
+    },
+    "leg_r": {
+     "median": 0.7934,
+     "p90": 1.612,
+     "max": 1.946
+    },
+    "hip_line": {
+     "median": 1.363,
+     "p90": 1.418,
+     "max": 1.486
+    },
+    "pelvis_to_wrist_l": {
+     "median": 13.35,
+     "p90": 25.17,
+     "max": 26.43
+    },
+    "pelvis_to_wrist_r": {
+     "median": 14.81,
+     "p90": 17.78,
+     "max": 28.61
+    }
+   },
+   "S1_W149_C_full": {
+    "trunk": {
+     "median": 14.14,
+     "p90": 14.4,
+     "max": 14.48
+    },
+    "trunk_from_pelvis": {
+     "median": 14.92,
+     "p90": 15.49,
+     "max": 24.78
+    },
+    "shoulder_line": {
+     "median": 1.638,
+     "p90": 1.652,
+     "max": 1.653
+    },
+    "arm_l": {
+     "median": 2.278,
+     "p90": 2.493,
+     "max": 2.747
+    },
+    "arm_r": {
+     "median": 0.4219,
+     "p90": 0.461,
+     "max": 0.5657
+    },
+    "leg_l": {
+     "median": 0.2456,
+     "p90": 0.4417,
+     "max": 1.637
+    },
+    "leg_r": {
+     "median": 0.1392,
+     "p90": 0.2053,
+     "max": 1.253
+    },
+    "hip_line": {
+     "median": 1.449,
+     "p90": 1.503,
+     "max": 1.541
+    },
+    "pelvis_to_wrist_l": {
+     "median": 10.67,
+     "p90": 10.85,
+     "max": 17.25
+    },
+    "pelvis_to_wrist_r": {
+     "median": 10.73,
+     "p90": 11.04,
+     "max": 21.98
+    }
+   },
+   "S1_W149_C": {
+    "trunk": {
+     "median": 3.387,
+     "p90": 3.506,
+     "max": 6.841
+    },
+    "trunk_from_pelvis": {
+     "median": 3.939,
+     "p90": 4.953,
+     "max": 13.49
+    },
+    "shoulder_line": {
+     "median": 1.871,
+     "p90": 1.882,
+     "max": 1.917
+    },
+    "arm_l": {
+     "median": 2.278,
+     "p90": 2.493,
+     "max": 2.747
+    },
+    "arm_r": {
+     "median": 77.53,
+     "p90": 126.7,
+     "max": 128.7
+    },
+    "leg_l": {
+     "median": 0.2456,
+     "p90": 0.4417,
+     "max": 1.637
+    },
+    "leg_r": {
+     "median": 0.1392,
+     "p90": 0.2053,
+     "max": 1.253
+    },
+    "hip_line": {
+     "median": 1.449,
+     "p90": 1.503,
+     "max": 1.541
+    },
+    "pelvis_to_wrist_l": {
+     "median": 2.371,
+     "p90": 4.016,
+     "max": 13.34
+    },
+    "pelvis_to_wrist_r": {
+     "median": 73.24,
+     "p90": 74.56,
+     "max": 75.74
+    }
+   }
+  },
+  "reconstruction_fresh_native_vs_reference_deg": {
+   "trunk": {
+    "median": 5.526,
+    "p90": 8.89,
+    "max": 17.22
+   },
+   "trunk_from_pelvis": {
+    "median": 4.895,
+    "p90": 8.376,
+    "max": 17.74
+   },
+   "shoulder_line": {
+    "median": 5.448,
+    "p90": 10.0,
+    "max": 14.66
+   },
+   "arm_l": {
+    "median": 9.515,
+    "p90": 18.51,
+    "max": 33.43
+   },
+   "arm_r": {
+    "median": 10.35,
+    "p90": 20.17,
+    "max": 47.3
+   },
+   "leg_l": {
+    "median": 4.936,
+    "p90": 10.27,
+    "max": 17.24
+   },
+   "leg_r": {
+    "median": 5.173,
+    "p90": 9.232,
+    "max": 19.71
+   },
+   "hip_line": {
+    "median": 8.276,
+    "p90": 13.19,
+    "max": 21.79
+   },
+   "pelvis_to_wrist_l": {
+    "median": 6.492,
+    "p90": 14.92,
+    "max": 30.07
+   },
+   "pelvis_to_wrist_r": {
+    "median": 7.769,
+    "p90": 13.59,
+    "max": 35.0
+   }
+  }
+ },
+ "renders": {
+  "fresh_full": {
+   "frames": 225,
+   "rendered": 675
+  },
+  "fresh_matched": {
+   "frames": 225,
+   "rendered": 675
+  },
+  "c02_full": {
+   "frames": 30,
+   "rendered": 90
+  },
+  "c03_full": {
+   "frames": 30,
+   "rendered": 90
+  },
+  "c05_full": {
+   "frames": 30,
+   "rendered": 90
+  },
+  "c06_full": {
+   "frames": 30,
+   "rendered": 90
+  }
+ },
+ "H3_checks": {
+  "all_finite": true,
+  "C_w_dir_vs_native_le_0.1": true,
+  "C_g_dir_vs_reference_le_0.1": true,
+  "recovered_from_blender_keys_le_1e-2": true,
+  "blender_vs_python_le_1e-5_m": true,
+  "bone_length_le_1e-6_m": true,
+  "elbow_off_hinge_le_0.01": false
+ },
+ "H3_values": {
+  "elbow_off_hinge_max_deg": 3.912,
+  "knee_off_hinge_max_deg": 6.606,
+  "C_w_dir_max_deg": 5.003e-05,
+  "C_g_dir_max_deg": 4.434e-12,
+  "recovered_max_deg": 8.189e-06,
+  "blender_vs_python_max_m": 1.564e-06,
+  "bone_length_max_m": 4.159e-07
+ },
+ "H2_checks": {
+  "genuine_inference_fresh_video": true,
+  "pinned_weights_loaded": true,
+  "load_audit_complete": true,
+  "native_output_hashed": true,
+  "state_validated_and_bound": true,
+  "action_all_subject_frames": true,
+  "readback_vs_python_le_1e-5_m": true,
+  "provenance_and_unavailable_recorded": true
+ },
+ "H4_checks": {
+  "a_single_ownership_frame_mapping_constant_integer_no_location": true,
+  "b_bounded_edit_and_exact_restoration": true,
+  "c_protected_files_unchanged": true,
+  "d_downstream_inventory_documented": "worklog section 13 (documentation only; no downstream module modified)"
+ },
+ "focused_tests": {
+  "file": "pytest_w150.txt",
+  "all_passed": true,
+  "summary": "40 passed in 0.54s"
+ },
+ "judgments": {
+  "H1_consolidation": "SUPPORTED",
+  "H2_end_to_end": "SUPPORTED",
+  "H3_generalization": "NOT SUPPORTED as declared (failed: elbow_off_hinge_le_0.01)",
+  "H4_downstream": "SUPPORTED"
+ }
+}

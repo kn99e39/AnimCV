@@ -1,0 +1,65 @@
+{
+ "schema": "animcv_w150_declaration_v1",
+ "batch": "W150 HMR-native Architecture Consolidation and End-to-End Editable Animation Foundation",
+ "frozen_before": "numerical control, S1 replay, referenced non-S1 evaluation, fresh WHAM inference, Blender Actions, renders and editability checks",
+ "repository_head_at_freeze": "5de0fb9",
+ "branch": "Dual_Stage_Generator (local commits only; no push)",
+ "preserved_judgments": {"W149_H1": "SUPPORTED", "W149_H2": "NOT SUPPORTED as declared (2.06e-6 C / 1.24e-5 C_full vs 1e-6)", "W149_H3": "SUPPORTED", "W149_H4": "SUPPORTED"},
+ "compute": {
+  "human_choice": "vislab70 RTX 3080 Ti (GPU 1) for the one fresh WHAM inference; vislab70 CPU for SMPL / 3DPW conversion; local Blender 5.1 for Actions, readbacks, renders, editability. The 3090 (GPU 0) is in use by another workload and is not touched.",
+  "expected": {"wham_gpu_minutes": 15, "wham_peak_cuda_gb": 10, "vislab70_cpu_minutes": 30, "local_blender_minutes": 90, "vislab70_scratch_gb": 2, "local_storage_gb": 3},
+  "no_training": true, "no_acquisition": true, "no_paid_compute": true
+ },
+ "architecture": {
+  "package": "src/hmr_native (additive, opt-in via python -m hmr_native; not imported by motion-tool CLI/GUI)",
+  "modules": ["rotation", "skeleton", "state", "backends.base", "backends.wham", "backends.wham_runner", "profiles", "transfer", "action", "cli"],
+  "backend": "frozen WHAM, identical W146A/B weights (4 SHA-256 pins), configs/yamls/demo.yaml, run_global=False, run_smplify=False",
+  "transfer": "W149 transport unchanged (profiles smpl24_to_baserig_matched_v1 = W149 C, smpl24_to_baserig_full_v1 = W149 C_full)"
+ },
+ "numerical_control": {
+  "question": "Is the W149 H2(a) miss (2.06e-6 / 1.24e-5 vs 1e-6) caused by non-orthonormal float32-derived BaseRig rest rotations?",
+  "design": "identical S1 native state and rig geometry; rest_projection none (W149) vs polar (nearest SO(3) per bone); same transport",
+  "measures": ["python FK reproduction of W (max abs)", "error vs chain depth", "rest-frame change none->polar (deg)", "channel change (deg)", "fresh Blender readback vs Python FK (m) for polar Actions", "Blender world-position change none->polar (m)"],
+  "tolerance_unchanged": 1e-6,
+  "adoption_rule": "the consolidated default becomes rest_projection=polar ONLY IF polar reproduction <= 1e-6 AND polar Blender readback vs Python <= 1e-5 m AND max rest-frame change <= 1e-4 deg; otherwise the default stays none and the miss is reported. W149 measurements stay historical evidence either way.",
+  "knee_hinge_residual": "4.40 deg preserved as a known source/target skeleton mismatch"
+ },
+ "groups": {
+  "A_s1_replay": {"input": "W149 S1 state (W146A/B frozen WHAM; arrays d4adb7d8...)", "no_inference": true,
+                  "criteria": "consolidated transfer with rest_projection=none reproduces W149 C and C_full channel values (<= 1e-12 abs) and W149 Blender readback world positions (<= 1e-9 m) from a freshly built consolidated Action; frames, channels, ownership identical"},
+  "B_referenced_non_s1": {"clips": ["c02_downtown_rampAndStairs_00", "c03_downtown_runForBus_00", "c05_downtown_sitOnStairs_00", "c06_downtown_walking_00"],
+                          "motions": "stairs / running-turning / sitting / walking (chosen by sequence name before any W150 outcome)",
+                          "rows": "every W146B phase4 row of these clips with reference_valid and a non-null wham_track",
+                          "conditions": {"C_w": "full + matched transfer of frozen WHAM native rotations", "C_g": "same transfer of 3DPW native rotations (rig-space reference)", "B_w": "W146B joint-derived adapter (matched only; comparison)"},
+                          "actions": "one Blender Action per clip from C_w full over the clip's contiguous WHAM span of scored frames"},
+  "C_fresh_video": {"source": "3DPW TEST outdoors_fencing_01 (official imageFiles JPEG -> lossless FFV1 30 fps video, decode verified)",
+                    "why": "never processed by WHAM or any AnimCV animation path (W148 used only still crops with HMR 2.0b); single actor; full-body fencing lunges / arm extension",
+                    "frames": "native frames 0-449 (450 frames, 15.0 s)", "subject_rule": "pipeline: longest WHAM track (no reference used); evaluation: associate to 3DPW actor 0 with the W146B 2D association rule (core.association_cost / assign, threshold 0.2) on valid frames",
+                    "reference_use": "evaluation only, after inference and state construction",
+                    "placement_limitation": "3DPW is filmed with a moving hand-held camera and fencing includes steps: the Action is rotation-only (Object orientation, no root translation); it does not reproduce world-space locomotion or camera-relative placement"}
+ },
+ "metrics": {
+  "source_fidelity": "rig bone axis vs native source segment direction (deg); native rotations recovered from Blender-stored keys (deg)",
+  "reference_accuracy": "C_w vs C_g per bone: direction (transport-independent), twist and full geodesic (relative to the declared correspondence)",
+  "transfer_of_reference": "C_g rig bone axis vs 3DPW reference segment direction (deg)",
+  "attribution": "defect present in native HMR (C_w vs C_g, or native joints vs reference joints) vs introduced by transfer (rig vs native) vs rig/profile scope (unsupported articulation, proportions, no translation)"
+ },
+ "hypothesis_criteria": {
+  "H1_consolidation": "SUPPORTED iff Group A criteria hold for matched and full, the consolidated modules contain no S0 / W102 / W105 / W116 / W121 / run_* / motion.torso_frame imports (static + runtime), the default motion-tool CLI/GUI do not import hmr_native, and the focused tests pass",
+  "H2_end_to_end": "SUPPORTED iff one `python -m hmr_native reconstruct` invocation performs genuine WHAM inference on the fresh video (pinned weights, complete load audit, hashed native output, validated state) and one `python -m hmr_native animate` produces a real editable Action (all subject frames, fresh readback vs Python FK <= 1e-5 m, provenance + unavailable fields recorded). Reconstruction accuracy is reported, not gated. A cached replay can never satisfy H2.",
+  "H3_generalization": "SUPPORTED iff on every Group B clip and on the fresh clip (full scope): all finite; C_w bone directions vs native segments <= 0.1 deg; C_g bone directions vs reference segments <= 0.1 deg; native rotations recovered from Blender keys <= 1e-2 deg; Blender readback vs Python FK <= 1e-5 m; bone lengths constant <= 1e-6 m; elbow off-hinge on reference motion <= 0.01 deg (knee residual reported). Reconstruction error vs reference is reported per bone, not gated.",
+  "H4_downstream": "SUPPORTED iff (a) Actions have single ownership, complete frame mapping, CONSTANT integer keys, no location keys; (b) a bounded keyframe edit on a disposable copy changes the edited frame only and restoration reproduces the original value digest and FK exactly; (c) all protected historical files are byte-identical before and after; (d) the downstream inventory identifies required vs available fields for MotionGraph, Animation Base/editing, reliability, Camera Geometry, Generator and rig export without modifying them"
+ },
+ "protected_unchanged_sha256": {
+  "W126 baseline.blend (A)": "0803ab2bf31210fbb729bc81b76931729fdc3e12cce27b9507a5b8caf1d12402",
+  "W126 input_manifest.json": "2b191a2a21289be7f4fad7bfe88e1e364126bad2279d8af778da02ad2068cea2",
+  "W126 S0 cache": "7988bf4da320d4def763c81b9d9210905f70b7854e54d71974482392c2510f51",
+  "W146B action_b.blend (B)": "176a161febae5977195de0b65cde7e40ef71d8017b15e3e877bd1e368f525a78",
+  "W146B WHAM state track-0.npz": "0ab5338b29e4df5088dfc71702f8015ce8ffe0c7fb02b722e5769f1839f15bd3",
+  "BaseRig rest json": "1dcdc8268777bd433d1b73d56acef9a3f67b30f16456a80618d76fb6e70f9358",
+  "BaseRig fbx": "c2947ba7f0d088aa47dbf0e04729a991699f24c649acce252b7b902740bb61d7",
+  "W149 C blend": "90f15fbbd3763bfd786741eb11310e4cbd5c480dc7dbaf7d9cd1377bdb9da5cc", "W149 C_full blend": "ebc2cfdb513706941c90698bcc1a6eb06c62580dc97f9262bc8246c22e4eeac0", "W149 S1 state npz": "d4adb7d8681896f9d38df7a1a48d412d1d2e5945d973838c049bd47224b377ae"
+ },
+ "do_not_tune": ["WHAM parameters or predictions", "anatomical correspondence against visual preference", "evaluation populations after outcomes", "declared gates", "historical outputs"],
+ "amendments": []
+}

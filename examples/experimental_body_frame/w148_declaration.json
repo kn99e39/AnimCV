@@ -1,0 +1,309 @@
+{
+ "schema": "w148_declaration_v1",
+ "batch": "W148 REVISED \u2014 Holistic Spatiotemporal Human Understanding",
+ "frozen_before": "any official evaluation item (items_eval / items_feat) was run; only the Stage-0 PROBE-split feasibility set and the synthetic token-provenance check had been run",
+ "repository_head_at_freeze": "50db127a2fad6b09ed33506bca020d27cbc9039a",
+ "branch": "Dual_Stage_Generator",
+ "rights": {
+  "diagnostic_probe_fitting": "authorised by the human on 2026-12-14 for 3DPW and MPI-INF-3DHP (non-commercial research scope); probe weights and feature caches stay private on LabServer63 and are never committed",
+  "3dpw_adaptation_question_from_W147": "not resolved by this batch; W148 performs no model adaptation",
+  "distribution": "no restricted image, reference geometry, feature cache, probe weight or model asset is committed; repo evidence is aggregate only"
+ },
+ "model": {
+  "id": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "quantization": "bitsandbytes NF4, bf16 compute, no double quantization",
+  "decoding": "greedy",
+  "adapter": "none (the W147 adapter is never loaded)",
+  "runtime": "LabServer63 RTX 3080 Ti 12 GB, docker animcv-qwen3vl:cu124, transformers 4.57.6, offline",
+  "batch": "8 single-image / 4 multi-image, left padding"
+ },
+ "visual_tokens": {
+  "crop": "512x512 square crop (1.2 x runtime YOLOv8x person box, black padding), JPEG q92",
+  "grid": "image_grid_thw [1,32,32]: 16-px patches, 2x2 merge -> 16x16 = 256 LLM visual tokens of 32 px each (Qwen2VLImageProcessorFast; resize keeps 512x512)",
+  "token_order": "raster over merged cells, verified at the patch embedding with synthetic bright-cell images (6/6 cells); after the ViT, global attention spreads the change (expected cell ranked 0-20 of 256)",
+  "sequence_input": "5 frames interleaved as 'Frame k:' + image, fixed union crop, 5 x 256 tokens",
+  "W147_comparison": "W147 source panels were 192 px inside a 1152x192 strip: 6x6 = 36 visual tokens per frame"
+ },
+ "populations": {
+  "population_sha256": "628726575ebbfdab4c1f8dcb09ea2061d9244d97a91152c97e4c4202b683bf1b",
+  "NEW": "15 previously unused official 3DPW TEST sequences (W146B/W147 sequences excluded), 21 sequence-actors, 105 targets; primary capability population",
+  "HDHP": "MPI-INF-3DHP test TS1-TS6, 48 targets (measured joints; thorax unavailable; no SMPL rotations; lean unavailable; facing uses a camera-up approximation)",
+  "DEV": "W146B/W147 3DPW TEST clips, 64 targets (60 with associated frozen WHAM); historical development-comparison data, NOT untouched evaluation data",
+  "PROBE": "3DPW official train+validation sequences, 490 crops with runtime detections; probe fitting only (sequence-disjoint from every evaluation population)",
+  "selection": "reference/population metadata only, greedy rarest-tag coverage, seeded (148); no model output read"
+ },
+ "dataset_sha256": {
+  "manifest.json": "33d295fbd944cbff991da16f7c611132450cc884fca306718f928972a8e5a114",
+  "labels.json": "e0eda2094ae8b3c7d5f091e96a9a6e6ef8f7bf7517394e4d4308a0b9787f77c4",
+  "references.json": "a8c5f60155bb9ccd9c24862278671ab1ab95e9bb063941cf2c5f2fd0abe9cd50",
+  "items_eval.json": "1f365ab7d0a618bac6fc422de499093a17dc4341cd7147cfae4f5c3d91824ad4",
+  "items_feat.json": "90e02d6e695448830568b6d0122477588c9b2b619ceebe05a1933697eb0faf4c",
+  "items_stage0.json": "3b072d539355b8a7b845a5a574621f2bcdc501f34594fd27922e7d333f6dcca1"
+ },
+ "joint_vocabulary": {
+  "names": [
+   "pelvis",
+   "l_hip",
+   "l_knee",
+   "l_ankle",
+   "r_hip",
+   "r_knee",
+   "r_ankle",
+   "spine",
+   "thorax",
+   "neck",
+   "head",
+   "l_shoulder",
+   "l_elbow",
+   "l_wrist",
+   "r_shoulder",
+   "r_elbow",
+   "r_wrist"
+  ],
+  "parent": {
+   "l_hip": "pelvis",
+   "l_knee": "l_hip",
+   "l_ankle": "l_knee",
+   "r_hip": "pelvis",
+   "r_knee": "r_hip",
+   "r_ankle": "r_knee",
+   "spine": "pelvis",
+   "thorax": "spine",
+   "neck": "thorax",
+   "head": "neck",
+   "l_shoulder": "thorax",
+   "l_elbow": "l_shoulder",
+   "l_wrist": "l_elbow",
+   "r_shoulder": "thorax",
+   "r_elbow": "r_shoulder",
+   "r_wrist": "r_elbow"
+  },
+  "left_right": "anatomical (the person's own side)",
+  "3dpw_source": {
+   "pelvis": 0,
+   "l_hip": 1,
+   "l_knee": 4,
+   "l_ankle": 7,
+   "r_hip": 2,
+   "r_knee": 5,
+   "r_ankle": 8,
+   "spine": 3,
+   "thorax": 9,
+   "neck": 12,
+   "head": 15,
+   "l_shoulder": 16,
+   "l_elbow": 18,
+   "l_wrist": 20,
+   "r_shoulder": 17,
+   "r_elbow": 19,
+   "r_wrist": 21
+  },
+  "3dhp_source": {
+   "pelvis": 14,
+   "l_hip": 11,
+   "l_knee": 12,
+   "l_ankle": 13,
+   "r_hip": 8,
+   "r_knee": 9,
+   "r_ankle": 10,
+   "spine": 15,
+   "thorax": null,
+   "neck": 1,
+   "head": 16,
+   "l_shoulder": 5,
+   "l_elbow": 6,
+   "l_wrist": 7,
+   "r_shoulder": 2,
+   "r_elbow": 3,
+   "r_wrist": 4
+  },
+  "definition_flags": {
+   "3dhp": {
+    "spine": "3DHP mid-spine point vs SMPL spine1",
+    "thorax": "unavailable in 3DHP",
+    "neck": "3DHP neck vs SMPL neck joint (both base of neck; regressors differ)",
+    "head": "3DHP head vs SMPL head joint"
+   },
+   "3dpw": {
+    "all": "SMPL joints of the fitted reference (fitting uncertainty, no marker GT)"
+   }
+  },
+  "pairs": 136,
+  "pair_categories": {
+   "adjacent": 16,
+   "symmetric": 6,
+   "cross_body": 30,
+   "upper_lower": 36,
+   "other_nonadjacent": 48
+  },
+  "regions": [
+   "head_neck",
+   "pelvis_trunk",
+   "left_upper",
+   "right_upper",
+   "left_lower",
+   "right_lower"
+  ]
+ },
+ "coordinates": "canonical camera frame X right / Y depth away / Z up (metres); model-facing 3D 'view axes' x right / y up / z toward camera (cm output, mm supplied); 2D in 0-1000 of the crop",
+ "tolerances": {
+  "image_rel": 0.03,
+  "depth_m": 0.06,
+  "view3d_m": 0.05,
+  "facing_margin_deg": 7.5,
+  "facing_min_horizontal": 0.5,
+  "lean_upright_deg": 15.0,
+  "lean_bent_deg": 30.0,
+  "lean_dominance": 1.5,
+  "twist_none_deg": 8.0,
+  "twist_turned_deg": 20.0,
+  "flex_straight_deg": 20.0,
+  "flex_bent_deg": 45.0,
+  "front_m": 0.1,
+  "disp_move_m": 0.1,
+  "disp_still_m": 0.04,
+  "path_still_m": 0.08,
+  "path_outback_m": 0.2,
+  "outback_ratio": 0.35,
+  "directed_m": 0.15,
+  "directed_ratio": 0.7,
+  "turn_deg": 25.0,
+  "turn_none_deg": 8.0,
+  "turn_camera_disagree_deg": 15.0,
+  "pck": [
+   0.05,
+   0.1,
+   0.2
+  ],
+  "lr_swap_margin": 0.05,
+  "lr_swap_min_sep": 0.1
+ },
+ "conditions": {
+  "A": "RGB single-frame crop, source only: SK2D, SK3D, REL (13 ordered pair queries), ORI",
+  "A_mirror": "horizontally reflected A crop with correctly transformed labels (anatomical relabelling + horizontal sign): REL, ORI (Phase 7)",
+  "B": "RGB 5-frame sequence (0.2 s step, 0.8 s, fixed union crop), same target frame (frame 3): REL, ORI, TEMP",
+  "G_reversed": "B frames in reverse order with reversed temporal labels: TEMP",
+  "G_static": "target frame repeated 5x, labels 'no movement': TEMP",
+  "C": "RGB + oracle identified 2D (reference projection, 0-1000): SK3D, REL, ORI; supplied H/V are not counted as inferred",
+  "D": "no image; oracle 3D in gravity-levelled view axes (mm) + native SMPL hips/chest forward/up vectors (3DPW only): REL (labels from the supplied coordinates, 50 mm), ORI (reference labels)",
+  "E": "RGB + oracle 3D correspondence: correct / left_right_swapped / front_back_reversed / different_pose (same actor, >=150 mm): MATCH",
+  "F": "DEV: RGB + runtime frozen WHAM 3D in WHAM's own camera axes (no reference levelling): REL, ORI",
+  "F_alt": "DEV: RGB + WHAM hypothesis with one local controlled alternative (one limb end reflected in depth about its middle joint, |dz|>=80 mm, or upper body twisted 40 deg) or unchanged: REGION",
+  "probe_features": "single-image prefill of A crops (PROBE + all evaluation targets) with the SK2D prompt"
+ },
+ "preflight_corrections": [
+  "Stage 0 (8 PROBE crops, 72 items): 7/8 SK2D and 4/8 SK3D answers were cut at the 300/330 new-token cap; caps raised to 400/450 before any evaluation item. REL letter-slot errors (e.g. 'F?N', 'RUD') are model outputs and are NOT repaired; the strict parser marks them invalid per query."
+ ],
+ "metrics": {
+  "SK2D": "parse validity, per-joint coverage, error / reference 2D extent, PCK@0.05/0.10/0.20 (primary 0.10), anatomical L/R swap rate (pred closer to contralateral ref by >0.05 extent when the pair is >=0.10 apart), target identity in multi-person crops (mean distance to target vs other actor)",
+  "SK3D": "root-relative MPJPE (mm) with no rotation alignment, scale-only aligned MPJPE, bone symmetry error, all 136 relations derived from the output (consistent by construction; not counted as independent evidence)",
+  "REL": "per axis (H,V,Z) on reference-determined pairs: accuracy, balanced accuracy (abstain/invalid = miss), coverage, selective accuracy; abstention on undetermined; per pair-category, per region-pair and 17x17 joint matrices; sequence-cluster bootstrap 95% CI",
+  "consistency": "antisymmetry of duplicated reversed pair, cyclic triangles in the 4-joint clique per axis, agreement of direct REL with relations derived from the same condition's SK2D (H,V) / SK3D (Z)",
+  "ORI": "per field accuracy / balanced accuracy on determined labels; native-SMPL vs joint-derived label agreement (analytic, Group D)",
+  "TEMP": "per field balanced accuracy; reversal response (correct label flip), static control ('0'/still/none), endpoint vs native-rate path audit",
+  "counterfactual": "mirror: correct original, correct counterfactual, correct change, source-invariant (same answer, wrong on one), anti-source, invalid/uncertain; within-actor target pairs whose determined labels differ",
+  "baselines": "mean-pose (PROBE-split mean in crop coordinates) for SK2D; per-pair/per-field majority from the PROBE split (source-blind prior, no evaluation reference); analytic geometry for C (H/V from supplied 2D) and D (from supplied 3D); joint-only analytic ORI for D",
+  "uncertainty": "sequence-cluster bootstrap (2000, seed 148); joints, pairs and frames are never counted as independent samples"
+ },
+ "probes": {
+  "feature_locations": [
+   "V0 (LM layer-0 input = merger output, 256 tokens)",
+   "T24 (layer-24 output, 256 tokens)",
+   "pool_L0in",
+   "pool_L12",
+   "pool_L24",
+   "pool_L35",
+   "last_L12",
+   "last_L24",
+   "last_L35"
+  ],
+  "primary": {
+   "localization": "T24 tokens",
+   "global": "pool_L24"
+  },
+  "family": "ridge on standardised features after PCA to 256 dims (PCA fit on the PROBE split only)",
+  "lambda": "5-fold sequence-grouped CV on the PROBE split over {1e-2,1e-1,1,10,1e2,1e3,1e4}",
+  "targets": {
+   "localization": "per-token Gaussian heatmap (sigma 1 token) per joint -> argmax token centre",
+   "depth_relations": "Z sign of the determined pairs (one ridge per pair, sign of output)",
+   "hv_relations": "H and V signs likewise",
+   "facing": "sin/cos of the hips facing angle -> 8-sector",
+   "root_relative_depth": "per-joint canonical depth (m)"
+  },
+  "controls": [
+   "mean/majority from PROBE",
+   "position-only (PROBE mean joint location)",
+   "pixel baseline (24x24 RGB downsample, same ridge)",
+   "per-token raw 32x32 patch pixels for localization",
+   "random ReLU projection (seed 148) of the pixel features"
+  ],
+  "training_split": "PROBE only; evaluated on NEW, HDHP and DEV separately; no hidden-layer search after evaluation"
+ },
+ "hypothesis_criteria": {
+  "H1": {
+   "SUPPORTED": "NEW and HDHP SK2D parse-valid >= 0.90 AND PCK@0.10 >= 0.70 in every region AND L/R swap <= 0.10 for every bilateral limb joint AND target identity >= 0.90 in multi-person crops",
+   "PARTIAL": "overall PCK@0.10 >= 0.50 but a region, swap or identity criterion fails",
+   "NOT_SUPPORTED": "otherwise"
+  },
+  "H2": {
+   "components": {
+    "image_plane": "A REL H and V balanced accuracy >= 0.80 in every pair category",
+    "monocular_depth": "A REL Z balanced accuracy >= 0.70 in every pair category",
+    "explicit_3D": "D REL balanced accuracy >= 0.90 on all axes AND D ORI hips/chest facing and twist accuracy >= 0.70",
+    "consistency": "antisymmetry >= 0.90 AND cyclic-triangle rate <= 0.05 on every axis",
+    "temporal": "B TEMP balanced accuracy >= 0.70 averaged over fields AND G_reversed correct-flip >= 0.60 AND G_static correct >= 0.70"
+   },
+   "SUPPORTED": "all five components met on NEW",
+   "PARTIAL": "at least one component met",
+   "NOT_SUPPORTED": "no component met"
+  },
+  "H3": {
+   "families": [
+    "localization: T24 probe PCK@0.10 >= 0.70 and >= 0.10 above the per-token pixel probe",
+    "depth relations: pool_L24 probe balanced accuracy >= 0.70 and >= 0.10 above the pixel probe",
+    "facing: pool_L24 probe 8-sector accuracy >= 0.50 and >= 0.10 above the pixel probe"
+   ],
+   "SUPPORTED": ">= 2 of 3 families met on NEW",
+   "PARTIAL": "1 family met",
+   "NOT_SUPPORTED": "none met",
+   "readout_gap": "reported per family as probe minus the model's own A-condition readout on the same targets (different supervision/metric caveats reported)"
+  },
+  "H4": {
+   "population": "DEV (frozen WHAM; development data) primary; NEW vs HMR 2.0b as an independent secondary",
+   "relations": "Z pair relations (camera depth from root-relative predictions) and ORI fields with reference-determined labels; WHAM correctness uses the same tolerances on its own root-relative joints / pelvis frame",
+   "SUPPORTED": "source-only VLM accuracy on WHAM-wrong relations >= 0.60 with cluster-bootstrap lower bound > 0.50 (>= 30 instances) AND F (VLM with WHAM geometry) correct on >= 0.30 of WHAM-wrong while wrong on <= 0.10 of WHAM-correct",
+   "PARTIAL": "source-only conditional accuracy lower bound > 0.50 but the F criterion fails, or F criterion met but source-only fails",
+   "NOT_SUPPORTED": "neither",
+   "secondary": "F_alt region detection: hit rate on alternatives vs false alarm on unchanged; oracle relation-compatibility upper bound (share of alternatives whose change flips at least one reference-determined relation that WHAM gets right)"
+  }
+ },
+ "budget": {
+  "gpu_ceiling_s": 7200,
+  "spent_before_freeze_s": {
+   "yolo_detection_vislab70": 78.0,
+   "tokencheck_x2": 70,
+   "stage0": 154
+  },
+  "planned": {
+   "eval_items": 3365,
+   "estimated_eval_s": 5700,
+   "feature_prefill_items": 707,
+   "estimated_feat_s": 200,
+   "eval_run_ceiling_s": 6000
+  },
+  "feature_cache": "~3 GB on LabServer63 (private)",
+  "no": "no training of the VLM, no LoRA, no encoder/projector, no WHAM run, no new model or dataset download (h5py 3.14 wheel installed privately on vislab70 to read 3DHP .mat)"
+ },
+ "do_not_tune": "model, prompts, tolerances, conditions, population, probe capacity, counterfactual construction and criteria are frozen here",
+ "amendments": [
+  {
+   "when": "after 185 of 3,365 evaluation responses (302 s GPU), before any response was compared with a label",
+   "first_frozen_declaration_sha256": "af603e61df9bf22305d246058d8cbdaaf51aa2698cee4249830bcc3d74126eb8",
+   "what": "text-only Condition D answers were emitted as indented multi-line JSON; every D REL answer stopped exactly at the 110-token cap (truncated, unparseable). New-token caps raised for all readouts (SK2D 450, SK3D 520, REL 200, ORI 220, TEMP 220, MATCH 64, REGION 40). Prompts, items, images, labels, population and criteria unchanged. The 31 responses that had reached their cap were discarded (kept privately as discarded_truncated_run1.jsonl) and re-run; the 154 that ended before their cap were kept (greedy decoding: unchanged by a larger cap).",
+   "items_eval_sha256": "4e9a550147577e914a21ebe929dd98b2cc3717046511f2280674221bfeb5a123",
+   "items_feat_sha256": "56ed30d4ff7ff2c137ec61614ef86c55d8584a5f0a5e828b15f76988d4c2cb1a",
+   "eval_run_ceiling_s": 5600
+  }
+ ]
+}

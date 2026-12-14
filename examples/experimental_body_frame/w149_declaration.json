@@ -1,0 +1,67 @@
+{
+ "schema": "animcv_w149_declaration_v1",
+ "batch": "W149 HMR-native Human Motion State and Rotation-aware Animation Transfer",
+ "frozen_before": "S1 C/C_full Blender Actions, S1 A/B/C analysis, referenced 3DPW B/C evaluation and the S1 adapter authentication",
+ "repository_head_at_freeze": "d938154",
+ "branch": "Dual_Stage_Generator (local commits only; no push)",
+ "compute": {
+  "server_choice": "user-selected: vislab70 CPU (CUDA_VISIBLE_DEVICES empty) for anything needing the licensed SMPL model or 3DPW; local Windows Blender 5.1 for Actions, readbacks and renders",
+  "no_gpu": true, "no_training": true, "no_model_or_dataset_acquisition": true, "no_paid_compute": true,
+  "expected": {"vislab70_cpu_hours": 1.5, "local_blender_hours": 1.0, "vislab70_scratch_mb": 500, "local_storage_gb": 2.0}
+ },
+ "inputs": {
+  "wham_s1_native": {"path": "vislab70 W146A authentic-s1/S1/wham_output.pkl", "historical_sha256_pin": "NONE",
+                      "authentication": "reproduce the pinned W146A/B human state 0ab5338b... (local rotations, W98 pelvis, betas, joints17, nominal translation) exactly from the pkl; W146A execution record cef59a3b... must match",
+                      "rerun_inference": false},
+  "wham_3dpw_native": "W146B phase3 frozen per-clip wham_output.pkl (no rerun)",
+  "smpl_model_sha256": "98e65c74ad9b998783132f00880d1025a8d64b158e040e6ef13a557e5098bc42",
+  "rig": {"rest_json_sha256": "1dcdc8268777bd433d1b73d56acef9a3f67b30f16456a80618d76fb6e70f9358",
+          "fbx_sha256": "c2947ba7f0d088aa47dbf0e04729a991699f24c649acce252b7b902740bb61d7",
+          "fk_calibration_sha256": "a2b8594d9301a2258446859bb4cb3f702de8ae940c509c20dd24ba6b18b0f69b"}
+ },
+ "protected_unchanged_sha256": {
+  "W126 baseline.blend (A)": "0803ab2bf31210fbb729bc81b76931729fdc3e12cce27b9507a5b8caf1d12402",
+  "W126 input_manifest.json": "2b191a2a21289be7f4fad7bfe88e1e364126bad2279d8af778da02ad2068cea2",
+  "W126 S0 cache": "7988bf4da320d4def763c81b9d9210905f70b7854e54d71974482392c2510f51",
+  "W146B action_b.blend (B)": "176a161febae5977195de0b65cde7e40ef71d8017b15e3e877bd1e368f525a78",
+  "W146B action_b_state_for_blender.json": "7f106c1428c4924422c8c5ccf600bbca4fb867f73fec768b9f35254b4aeb73b7",
+  "W146B action_a_readback.json": "f2b4ed448c40335212e1a60f1fed2a1e40d53789d721854ef19e433e4d553be3",
+  "W146B action_b_readback.json": "1bc4e8ac84585ad196e360fe56289b780f87e71c07a8244949d6d039bac7eeaa",
+  "W146B WHAM state track-0.npz": "0ab5338b29e4df5088dfc71702f8015ce8ffe0c7fb02b722e5769f1839f15bd3"
+ },
+ "transfer_design": {
+  "object": "A . Rp . A^T with Rp = CV_TO_CANON . G0 . SMPL_BODY (identical formula and owner to B)",
+  "bones": "W_b = Q_k . D_b . R_b^rest, Q_k = A SMPL_BODY^T (G0^T G_k) SMPL_BODY A^T; basis solved against the BaseRig parent chain",
+  "rest_correspondence": "two-vector: rig rest bone axis -> SMPL rest segment direction; secondary axis = flexion hinge for limb chains (rig: y_prox x y_dist; SMPL joint-frame knee +x, left elbow -y, right elbow +y), forward (or up) otherwise; identity when the SMPL segment has no child",
+  "matched_scope_C": {"channels": ["__object__", "spine_01", "thigh_l", "calf_l", "thigh_r", "calf_r", "upperarm_l", "lowerarm_l"],
+                      "drivers": {"spine_01": "SMPL 9 (spine3, whole native thorax, D=I)", "thigh_l": 1, "calf_l": 4, "thigh_r": 2, "calf_r": 5, "upperarm_l": 16, "lowerarm_l": 18}},
+  "supplementary_C_full": "19 driven bones (scripts/w149_transfer.py FULL); reported separately; never used for the B vs C comparison",
+  "root_translation": "not keyed (nominal camera translation is not verified world motion)"
+ },
+ "pre_declaration_revisions_disclosed": [
+  "A swing-only rest correspondence (minimal rotation rig axis -> SMPL segment) was prototyped on S1 and its B-vs-C differences were SEEN (constant ~43 deg twist on upperarm_l, ~20 deg on lowerarm_l). A synthetic pure-hinge known-pose control (no S1 data) then showed that design maps SMPL elbow flexion 20-60 deg off the rig hinge and twists the forearm ~40 deg at SMPL rest, i.e. an anatomical error. It was replaced by the two-vector hinge-aligned correspondence above, justified by the synthetic control only. The S1 numbers were not used to choose any parameter; no further correspondence change is allowed after this freeze.",
+  "Knee source hinge first defined as cross(r_thigh, back), then as the SMPL joint-frame +x axis (the native SMPL joint convention). With the generic synthetic skeleton a constant 4.4 deg off-hinge residual remains at the knee because the SMPL rest thigh is not perpendicular to the knee axis (valgus) while the rig thigh is: declared as a source/target skeleton mismatch, not tuned away.",
+  "matrix_to_quat_wxyz now propagates non-finite input as NaN (a missing synthetic offset had silently become identity)."
+ ],
+ "populations": {
+  "S1": "source frames 79-318 = Action frames 1-240 at 30 fps (action = source - 78); WHAM track 0",
+  "synthetic_known_pose": ["pelvis yaw 90", "torso bend 45 + twist 30", "elbow flexion 30/90/130", "knee flexion 30/90", "forearm twist 60", "thigh twist 40", "parent composition", "random whole-body (seeded)"],
+  "referenced_3dpw": "ALL W146B phase4 rows with reference_valid and a non-null wham_track (9 clips c00-c08); no exclusion after inspection; rows where the historical B adapter returns None or the WHAM frame is missing are counted as unsupported, not dropped silently"
+ },
+ "referenced_metrics": {
+  "frame": "armature-space pelvis-relative pose rotations of the matched bones (object excluded; B and C share the object owner by construction)",
+  "conditions": {"B_w": "W146B joint-derived adapter on WHAM joints", "C_w": "W149 transfer of WHAM native rotations", "B_g": "W146B adapter on exact 3DPW reference joints", "C_g": "W149 transfer of 3DPW native rotations (rig-space reference)"},
+  "per_bone": ["direction (bone-axis) error deg", "signed twist about the bone axis deg", "full geodesic deg"],
+  "interpretation": "Direction error against C_g is transport-independent (C_g bone axes equal the reference SMPL segment directions). Twist/full error against C_g is relative to the declared rest correspondence and therefore partly convention-dependent: B_g vs C_g is reported as the pathway/convention difference at exact input, C_w vs C_g as source (WHAM) rotation error under identical transport, and B_w vs C_g as the historical end-to-end difference. Source fidelity (C vs its own input) is reported separately from reference accuracy.",
+  "convention_check": "principal axis of large 3DPW reference knee / elbow local rotations vs the declared SMPL hinge axes",
+  "statistics": "pooled limb medians; clip-cluster bootstrap 95% CI (2000 resamples, seed 149)"
+ },
+ "hypothesis_criteria": {
+  "H1_information_preservation": "SUPPORTED iff (a) the pkl reproduces the pinned W146A/B arrays (frames equal; local rotations, W98 pelvis, betas <= 1e-6; joints17 and translation <= 1e-5 m), (b) native FK of the state reproduces model joints <= 1e-5 m, (c) rotvec/matrix and global/local round trips <= 1e-9, (d) every native WHAM per-track field is PRESERVED or OMITTED with a reason (none UNACCOUNTED), (e) unavailable fields (confidence, visibility, world motion) are flagged UNAVAILABLE, not filled",
+  "H2_rotation_transfer_correctness": "SUPPORTED iff (a) Python armature FK reproduces the desired W_b <= 1e-6, (b) fresh-process Blender readback of C matches Python FK <= 1e-5 m (armature units scaled to m), (c) synthetic known poses: twist preserved <= 0.01 deg and elbow flexion stays on the rig hinge <= 0.01 deg (knee residual declared above, reported not gated), parent composition exact, (d) S1 C bone directions vs WHAM native segment directions <= 0.1 deg, (e) C object equals B object (quaternion |dot| >= 1-1e-9), (f) bone lengths constant <= 1e-6 m",
+  "H3_practical_utility": "SUPPORTED iff referenced pooled limb full-rotation median error C_w better than B_w by >= 2 deg with clip-bootstrap 95% CI lower bound > 0, AND no direction regression (C_w - B_w direction median <= +1 deg), AND on S1: C has no more >30 deg/frame local steps than B, matched-scope articulation correlation (per-bone bone-direction time series) C vs B >= 0.95 median, W144 windows (Action 170-171, 176-177) left-shoulder head step <= 50 mm. Otherwise NOT SUPPORTED or PARTIAL as stated in the worklog",
+  "H4_architectural_boundary": "SUPPORTED iff the C path (w149_state, w149_transfer, w149_s1 C build) imports no S0 module/cache, no w102/w105/w121/run_* adapter and no motion.torso_frame (AST audit), src/ has no diff, Production MotionGraph/Generator/VLM/Camera Geometry/rig files unchanged, and protected hashes above unchanged after the batch"
+ },
+ "do_not_tune": ["WHAM predictions or parameters", "source motion", "evaluation population after outcome inspection", "rest correspondence / retargeting parameters against S1 visual preference or referenced results", "acceptance gates after results"],
+ "amendments": []
+}

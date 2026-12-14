@@ -2,7 +2,8 @@
 
   reconstruct  --video V --backend wham --subject longest|<track id> --out DIR [--frames A:B]
                genuine frozen inference -> native output (preserved, hashed) -> Human Motion State (DIR/state)
-  animate      --state DIR/state --rig baserig --scope matched|full --out DIR [--rest-projection none|polar]
+  animate      --state DIR/state --rig baserig --scope matched|full|full_chain --out DIR [--rest-projection none|polar]
+               (full_chain = EXPERIMENTAL W151 chain-aware spine candidate, explicit opt-in; default stays full)
                rotation-aware transfer -> W116-compatible Animation State -> Blender Action (.blend) + fresh readback
   run          both, on a host that has the backend runtime, the body model AND Blender
 
@@ -57,6 +58,7 @@ def animate(a):
     from . import action as AC
     from . import state as S
     from . import transfer as TR
+    from .chain import CHAIN_SCOPES, chain_transfer
     from .profiles import SCOPES
     if a.rig != "baserig":
         raise SystemExit("supported target rigs: baserig (W126 BaseRig)")
@@ -64,10 +66,10 @@ def animate(a):
     if out.exists():
         raise SystemExit(f"refusing to reuse {out}")
     st = S.load(a.state)
-    profile = SCOPES[a.scope]
+    profile = SCOPES[a.scope] if a.scope in SCOPES else CHAIN_SCOPES[a.scope]
     rig = TR.load_rig(TR.BASERIG_REST_JSON, a.rest_projection)
     al, A = TR.rig_alignment()
-    res = TR.transfer(st, rig, A, profile)
+    res = chain_transfer(st, rig, A, profile) if a.scope in CHAIN_SCOPES else TR.transfer(st, rig, A, profile)
     res.provenance["alignment_xyzw"] = al.tolist()
     name = a.name or f"hmr_{a.scope}"
     source = {"kind": "HMR_NATIVE_ROTATION_AWARE", "state_arrays_sha256": st.meta["arrays_sha256"], "profile": profile.profile_id,
@@ -110,7 +112,7 @@ def main(argv=None):
             s.add_argument("--state", required=True)
             s.add_argument("--out", required=True)
         s.add_argument("--rig", default="baserig")
-        s.add_argument("--scope", default="full", choices=("matched", "full"))
+        s.add_argument("--scope", default="full", choices=("matched", "full", "full_chain"))  # full_chain: W151 opt-in
         s.add_argument("--rest-projection", default="polar", choices=("none", "polar"))  # W150 control: adopted
         s.add_argument("--name")
         s.add_argument("--blender")

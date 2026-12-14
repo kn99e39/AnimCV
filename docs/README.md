@@ -4,6 +4,24 @@
 
 ## 현재 기준 문서·진행상황 (2026-11-08)
 
+> **2026-12-14 갱신 (W151):** 최신 완료 Worklog는 [151 — Chain-aware Spine Retargeting](151_WORKLOG_CHAIN_AWARE_SPINE_RETARGETING_WHOLE_BODY_GEOMETRY.md)이며, 동결 선언 기준으로 H1–H4 모두 **SUPPORTED**이다.
+>
+> **경로 구분:**
+> - **legacy 기본 Production:** 변경 없음.
+> - **opt-in HMR-native 기반** `python -m hmr_native` (W149–W150): EXPERIMENTAL이며 기본 CLI/GUI에서 쓰이지 않는다.
+> - **W151 척추 chain 후보** `--scope full_chain`: EXPERIMENTAL이다. HMR-native 기본 scope는 계속 `full`이다.
+> - **미래 Motion-aware VLM:** 미구현이다.
+>
+> 경로 상태, 용어, 상태 계약의 미해결 사항은 [HMR_NATIVE_PATH_STATUS_AND_CONTRACT.md](HMR_NATIVE_PATH_STATUS_AND_CONTRACT.md)에 정리했다.
+>
+> **W151 결과:**
+> - 골반→목 transfer 오차: 중앙값 17.2° → 1.5°
+> - 3DPW 레퍼런스 대비 오차: 19.6° → 4.9° (WHAM 자체 오차 4.5°)
+>
+> 비척추 채널은 W150과 같다. 사람의 애니메이션 수용 판단은 별도로 남아 있다 (`user_eval/W151_chain_spine`).
+>
+> 증거 수준: **Agent-run**.
+
 > **2026-11-09 갱신 (W128):** 최신 완료 Worklog는 [128 — Opt-in Unity Generic-Rig FBX Playback](128_WORKLOG_OPT_IN_UNITY_GENERIC_FBX_PLAYBACK.md), **DATA BLOCKED / NO CASE**. Main의 Unity Editor(2022.3.8f1, 6000.5.2f1)가 유효한 라이선스 없이 batchmode·GUI 모두 시작되지 않아(오프라인 유효기간 만료, Hub 로그인 필요) STOP 조건에 따라 중단; Unity import·샘플링·시각 비교는 **실행되지 않았다**. W127 S1·S3 패키지 6개는 봉인·SHA·증거 manifest로 인증됨. 새 기능 없음, Unity 호환성은 여전히 **미검증**. 재실행 전 사람의 Unity Hub 로그인·라이선스 갱신 필요. 증거 수준: **Agent-run**.
 >
 > **2026-11-09 갱신 (W127):** 최신 완료 Worklog는 [127 — Opt-in FBX Continuous-Time Interchange](127_WORKLOG_OPT_IN_FBX_CONTINUOUS_TIME_INTERCHANGE.md), **동결 CASE 규칙상 CASE B**. 새 EXPERIMENTAL opt-in 명령 `experimental-video-action fbx-interchange` / `fbx-consume` / `fbx-verify`: 검증된 상태 하나를 FBX(키 단순화 없음, 단일 take, BaseRig 메시로 BindPose, CONSTANT 구동 곡선의 KeyAttrFlags) + 봉인 manifest 패키지로 내보내고, 패키지만 읽는 Blender 5.1 소비자가 보간·장면 범위를 복원하며, 별도 평가자가 원본/복원 .blend를 새 프로세스로 비교한다. S1·S3 저장 산출물 6개 상태 모두 정수·subframe(+0.25/.5/.75/.99) 월드 오차 ≤ 6.5 µm, W126V pin 잔차 ≤ 1.3 µm로 INTERCHANGE_PASS (stock 경로는 여전히 FAIL: 3.90/6.77 mm, subframe 0.90/0.28 m). B인 사유: raw FBX 단독 결과의 불일치 목록 예측이 좁았음(객체 변환 불일치 추가), C7/C8 테스트 결함 2건(사후 수정·보충 31/31, 판정 불변). raw FBX 단독은 무손실이 아니며(패키지+어댑터 필요), Unity/Unreal 등 외부 소비자는 **미검증**. 증거 수준: **Agent-run**; Production 기본 이행 아님 ([사용법](EXPERIMENTAL_VIDEO_ACTION_WORLD_PIN.md)).

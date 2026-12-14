@@ -6,6 +6,17 @@ This document stays **normative for perception/FramePose**, not for the complete
 
 The human-confirmed overall target direction is recorded in [PRODUCT_VISION.md](PRODUCT_VISION.md) §4.1: Pose Hypothesis plus a **candidate learned per-frame/joint uncertainty signal** → proposed Reliability-Aware Animation Base → future Conditional Motion Generator → Semantic Constraints and actual Rig Evaluator. W123 is issued to test reliability prediction around a **frozen** FramePose model with no Production change. Nothing in this notice changes FramePose numerical contracts, makes temporal lifting primary again, or pre-authorizes Generator training.
 
+**Dated status note (2026-12-14, W149–W151).** Four separate things exist side by side; keep them distinct.
+
+| What | Status | Default? |
+|---|---|---|
+| Legacy default Production path (this document + `Architecture_v2.md`) | unchanged | yes |
+| Opt-in HMR-native foundation (`python -m hmr_native`: WHAM backend → Human Motion State → BaseRig transfer → editable Action; Worklogs 149–150) | EXPERIMENTAL; never imported by the default CLI/GUI | no |
+| W151 chain-aware spine transfer (`--scope full_chain`; Worklog 151) | EXPERIMENTAL candidate | no; the HMR-native default scope stays `full` |
+| Future Motion-aware VLM | not implemented (W147/W148 were audits) | — |
+
+None of these changes FramePose contracts or the legacy Production default. The status, layer vocabulary (native source anatomy / canonical state / transfer profile / chain constraints / editable channels) and the recorded state-contract concerns live in [docs/HMR_NATIVE_PATH_STATUS_AND_CONTRACT.md](docs/HMR_NATIVE_PATH_STATUS_AND_CONTRACT.md).
+
 ## Status and precedence
 
 **Product-level precedence:** [PRODUCT_VISION.md](PRODUCT_VISION.md) defines AnimCV's enduring product purpose: **reconstruct, edit, restyle and author usable rig animation**. This document remains normative for perception/FramePose only. Improvements in single-frame 3D pose are important but do **not** by themselves satisfy the long-term animation-authoring and style-control goals. The additional authoring/style layers in PRODUCT_VISION are future directions, **not currently implemented capabilities or permission for automatic scope expansion**.

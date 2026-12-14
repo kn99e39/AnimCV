@@ -1,0 +1,249 @@
+{
+ "schema": "animcv_w151_declaration_v1",
+ "batch": "W151 Chain-aware Anatomical Retargeting: Preserving Whole-body Geometry Across Skeletons",
+ "frozen_before": "any official W151 measurement (synthetic controls, development A/B, referenced A/B, Blender A/B, renders)",
+ "repository_head_at_freeze": "a9dbd436f5d690251bf62458f6d631c2a4f21655",
+ "branch": "Dual_Stage_Generator (local commits only, no push)",
+ "seen_before_freeze": [
+  "W150 Blender attribution numbers (pelvis->neck / pelvis->clavicle medians per population; quoted in the W151 spec)",
+  "BaseRig rest geometry (spine_01..05 lengths 6.80/7.24/8.52/19.44/7.86 cm, rest y-directions, rigid spine_05.tail->neck_01.head attachment)",
+  "fresh-subject SMPL rest offsets (pelvis->spine1->spine2->spine3->neck lengths and rest directions)",
+  "synthetic sanity of the chain implementation on the W149 generic skeleton (chord error <= 5e-13 deg, non-chain W identical, thorax interval inside the last source segment); no population outcome",
+  "W146B phase-2 population and phase-4 row inventory (clip ids, scored intervals, row frame residues; no outcome values were read for W151)",
+  "instrument smoke runs on 3-frame subsets with all metric output suppressed (exceptions only)"
+ ],
+ "preserved_judgments": {
+  "W150": "H1 SUPPORTED, H2 SUPPORTED, H3 NOT SUPPORTED as declared (elbow off-hinge 3.91 deg vs <= 0.01 deg), H4 SUPPORTED; not re-graded",
+  "W150_default": "smpl24_to_baserig_full_v1 / matched remain the default `python -m hmr_native animate` scopes; full_chain is opt-in only"
+ },
+ "compute": {
+  "server": "vislab70 CPU only (CUDA_VISIBLE_DEVICES empty)",
+  "local": "Blender 5.1 + CPU numpy",
+  "no": [
+   "GPU inference",
+   "training",
+   "acquisition",
+   "paid compute",
+   "LabServer63"
+  ],
+  "budget": {
+   "cpu_min": 30,
+   "blender_min": 60,
+   "storage_gb": 1
+  },
+  "estimate": {
+   "cpu_min": 15,
+   "blender_min": 30,
+   "storage_mb": 400
+  }
+ },
+ "mechanism": {
+  "w150": "spine_01/03/05 driven one-to-one by SMPL spine1/spine2/spine3 segment rotations (W = Q.D.R_rest); spine_02/04 identity basis",
+  "claim_H1": "W150 trunk distortion is produced by the 3->5 spine correspondence (target bones inheriting rest curvature and short-source-segment directions), not by camera, root or WHAM error"
+ },
+ "chain_correspondence": {
+  "source_chain": [
+   "pelvis",
+   "spine1",
+   "spine2",
+   "spine3",
+   "neck"
+  ],
+  "segment_owners": {
+   "pelvis->spine1": "pelvis (Q = I, pelvis-relative)",
+   "spine1->spine2": "spine1",
+   "spine2->spine3": "spine2",
+   "spine3->neck": "spine3"
+  },
+  "target_chain": [
+   "spine_01.head",
+   "spine_01.tail",
+   "spine_02.tail",
+   "spine_03.tail",
+   "spine_04.tail",
+   "spine_05.tail",
+   "neck_01.head"
+  ],
+  "anchors": {
+   "start": "spine_01.head == pelvis joint (normalised arc 0)",
+   "end": "neck_01.head == neck joint (normalised arc 1)",
+   "thorax": "spine_05 keeps the W150 desired rotation"
+  },
+  "parametrisation": "normalised arc length on both chains (source rest segment lengths; target rest bone lengths + rigid attachment)"
+ },
+ "constraints": {
+  "hard": [
+   "object channel identical to W150",
+   "spine_05, clavicles, neck_01, neck_02, arms, legs: W150 desired armature rotations (W) exactly; channel values equal to W150 up to float accumulation",
+   "spine_01..04 axis = posed source chord over the same normalised arc interval (chord fidelity)",
+   "rotation-only: no translation keys, no bone-length change"
+  ],
+  "soft": [
+   "spine_01..04 twist follows a geodesic rotation field along the source chain (knots at source segment arc midpoints, clamped at ends)",
+   "rest equivalence: at the source rest pose the target spine takes the source REST chord directions"
+  ],
+  "feasibility_note": "the end anchor (neck_01.head direction) is NOT a hard constraint: with rigid target bone lengths and the thorax anchor fixed, exact chord matching of every interval implies the target polyline equals the source polyline resampled at the target breakpoints, so the residual pelvis->neck error is the chord-vs-arc discretisation; reported, not forced"
+ },
+ "candidate": {
+  "profile_id": "smpl24_to_baserig_full_chain_v1",
+  "chain_id": "smpl_spine4seg_to_baserig_spine5_v1",
+  "selection": "python -m hmr_native animate --scope full_chain (default scope stays `full`)",
+  "single_candidate": true,
+  "sha256": {
+   "src/hmr_native/chain.py": "a1a3d541ffe6b4fb88af333ea10d876867a05ecb124ff5547106065533fe87ce",
+   "src/hmr_native/cli.py": "82c5a39b6b48ea3bc4a885f8c8edfbbc34fc88953cb098d7515807fb4da3dde4"
+  }
+ },
+ "instruments_sha256": {
+  "scripts/w151_metrics.py": "bf8ed1fffb77baa3f72ca713878798c8324547914b761a0e5dd3d58950b5f0fd",
+  "scripts/w151_chain.py": "1911c8c643ace5a746361f9fef33eb2f0b9ef4d8ad24ce41ee9c097f1afed818",
+  "scripts/w151_remote.py": "12391aae3d409c6639a2b36a50f0a8775e108fd27ba03fec82e0ecd3317318fd"
+ },
+ "metrics": {
+  "E_pn": "angle(rig spine_01.head->neck_01.head, SMPL pelvis->neck), armature axes, same input (source-transfer error)",
+  "E_shape": "RMS distance over 11 uniform normalised-arc points of the two unit-arc-length chains (x100 = % of chain length)",
+  "E_land": "normalised distance at the source joint fractions (spine1/2/3)",
+  "relations": "pelvis->shoulder_l/r (upperarm heads), pelvis->wrist_l/r (hand heads), pelvis->head (neck_02 tail): reported, not gated",
+  "anchors": "geodesic of spine_05 / neck_01 / neck_02 armature rotation vs W150 W",
+  "chord_contract": "angle(spine_0j armature y, posed source chord), j = 1..5",
+  "temporal": "per transition: max spine-bone armature step (candidate) vs max source spine1..3 segment step",
+  "twist": "|local twist| of each spine channel about its own y; synthetic twist profile about the source vertical",
+  "final_reference_relative": "rig chain driven by WHAM vs 3DPW reference SMPL chain in the camera frame (G0.M^T.v); also WHAM SMPL vs reference (no retargeting) as context",
+  "blender": "readback world -> armature via inv(matrix_world); E_pn, E_shape, chord contract, bone lengths, stored non-spine keys vs A, ownership, census"
+ },
+ "populations": {
+  "dev_python_and_blender": {
+   "s1": "W149 S1 state (240 frames, saved as common state result/w151/states/s1)",
+   "fresh": "W150 fresh state (450)",
+   "c02": "W150 c02 span (311)",
+   "c03": "W150 c03 span (242)",
+   "c05": "W150 c05 span (448)",
+   "c06": "W150 c06 span (446)",
+   "total_frames": 2137,
+   "input": "WHAM (frozen)"
+  },
+  "referenced_vislab70": {
+   "groupB": "W150 Group B rows (c02/c03/c05/c06, reference valid + WHAM track): 682 rows",
+   "fresh": "W150 fresh evaluated rows (450)",
+   "heldout": "W146B clips c00, c01, c04, c07, c08 (never used in W150/W151 development): scored-interval frames f % 3 == 1, (clip, actor, frame) NOT a W146B phase-4 row, reference valid, associated WHAM track (w146b_evaluate.associate); expected ~400-900 rows",
+   "inputs": "WHAM (frozen W146B phase-3 / W150 fresh) AND the 3DPW reference of the same rows"
+  },
+  "baseline_A": "W150 full (polar) Actions: result/w150/control/polar_full.blend (S1), result/w150/actions/{fresh,c02,c03,c05,c06}_full",
+  "render_windows": {
+   "fresh": "source 0-449 every 4th",
+   "c02/c03/c05/c06": "W150 review windows every 2nd",
+   "s1": "Action frames 150-240 every 3rd",
+   "views": "front / side / oblique orthographic; identical for A and B; framing from the union of A and B deforming-bone bounds x1.15 + 0.4 m"
+  }
+ },
+ "hypothesis_criteria": {
+  "H1_mechanism": {
+   "a": "root/camera invariance: E_pn change under random root orientations <= 1e-9 deg (baseline and candidate)",
+   "b": "referenced: baseline pooled median E_pn on REFERENCE input >= 0.5 x baseline pooled median E_pn on WHAM input (same rows)",
+   "c": "synthetic: baseline E_pn >= 1 deg in the straight-spine arc controls (no WHAM, no camera)",
+   "d": "Python baseline E_pn median reproduces the W150 Blender attribution trunk_from_pelvis median within 0.2 deg for fresh, c02, c03, c05, c06 (S1 attribution used W149 rest 'none': reported, not gated)",
+   "supported_if": "a, b, c, d all pass"
+  },
+  "H2_chain_fidelity": {
+   "a": "dev pooled median E_pn (Python): B <= 0.5 x A",
+   "b": "B median E_pn < A median in >= 5 of 6 dev populations, and in the held-out population",
+   "c": "referenced pooled (all) median E_pn: B <= 0.5 x A on WHAM input AND on reference input",
+   "d": "dev pooled median E_shape: B <= 0.5 x A",
+   "report": "p90/p99/max tails; final reference-relative error (not gated)",
+   "supported_if": "a, b, c, d all pass"
+  },
+  "H3_anatomical_preservation": {
+   "a": "object channel identical (array_equal)",
+   "b": "non-spine channels |B - A| <= 1e-9 (Python quaternions); Blender stored non-spine keys |B - A| <= 1e-6",
+   "c": "spine_05 / neck_01 / neck_02 armature rotation vs W150 W <= 1e-6 deg (all dev frames)",
+   "d": "chord contract <= 1e-6 deg (Python), <= 1e-3 deg (Blender readback)",
+   "e": "synthetic twist_45 (all four skeletons): candidate spine twist profile monotone and spine_05 twist within 1e-6 deg of 45",
+   "f": "temporal: zero dev transitions with candidate max spine step > source max spine step + 1 deg",
+   "g": "bone lengths: Python exact by construction; Blender readback max change <= 1e-5 m; B blender_vs_python_fk <= 1e-5 m",
+   "h": "W150 non-spine fidelity contract: non-spine native rotations recovered from B Blender keys within 1e-3 deg of the source",
+   "supported_if": "a-h all pass; pelvis->shoulder / pelvis->wrist reported, not gated"
+  },
+  "H4_actual_animation": {
+   "a": "6 candidate Actions (s1, fresh, c02, c03, c05, c06): valid ownership (single Action on the armature object), CONSTANT interpolation, integer keys, no location keys, 88 fcurves, complete frame mapping",
+   "b": "Blender readback pooled median E_pn: B <= 0.5 x A, and B < A in >= 5 of 6 motions",
+   "c": "bounded edit on a disposable copy of the fresh candidate (spine_03, frame 100, 15 deg) + restore with value digest equal; original unchanged",
+   "d": "A/B renders with identical views; protected files unchanged",
+   "note": "human acceptance of the animation is a separate judgment (user_eval)",
+   "supported_if": "a-d all pass"
+  }
+ },
+ "do_not_tune": [
+  "WHAM outputs",
+  "source poses",
+  "rig assets",
+  "benchmark population",
+  "per-clip parameters",
+  "gates after observing results",
+  "W150 default transfer profile",
+  "limb corrections / hand heuristics / lean offsets / fixed corrective poses"
+ ],
+ "protected_unchanged_sha256": {
+  "paths": {
+   "W150 declaration": "examples/experimental_body_frame/w150_declaration.json",
+   "W150 result": "examples/experimental_body_frame/w150_result.json",
+   "W150 worklog": "docs/150_WORKLOG_HMR_NATIVE_ARCHITECTURE_CONSOLIDATION_AND_EDITABLE_ANIMATION_FOUNDATION.md",
+   "W150 transfer.py (default path)": "src/hmr_native/transfer.py",
+   "W150 profiles.py (default profiles)": "src/hmr_native/profiles.py",
+   "hmr_native rotation.py": "src/hmr_native/rotation.py",
+   "hmr_native skeleton.py": "src/hmr_native/skeleton.py",
+   "hmr_native state.py": "src/hmr_native/state.py",
+   "hmr_native action.py": "src/hmr_native/action.py",
+   "hmr_native backends/wham.py": "src/hmr_native/backends/wham.py",
+   "Blender action stage": "src/blender/experimental_action_stage.py",
+   "BaseRig rest json": "examples/e2e_demo/baserig_blender_rest.json",
+   "BaseRig fbx": "examples/skinned_mannequin/BaseRig_Skinned.fbx",
+   "W149 S1 state npz": "result/w149/s1/s1_state.npz",
+   "W149 C_full blend": "result/w149/s1/action_c_full.blend",
+   "W150 S1 polar_full blend (A)": "result/w150/control/polar_full.blend",
+   "W150 fresh_full blend (A)": "result/w150/actions/fresh_full/fresh_full.blend",
+   "W150 c02_full blend (A)": "result/w150/actions/c02_full/c02_full.blend",
+   "W150 c03_full blend (A)": "result/w150/actions/c03_full/c03_full.blend",
+   "W150 c05_full blend (A)": "result/w150/actions/c05_full/c05_full.blend",
+   "W150 c06_full blend (A)": "result/w150/actions/c06_full/c06_full.blend",
+   "W150 fresh state": "result/w150/states/fresh/state.npz",
+   "W146B action_b.blend": "result/w146b/action_b/action_b.blend",
+   "docs/next_batch.md": "docs/next_batch.md",
+   "scripts/batch_automation.py": "scripts/batch_automation.py"
+  },
+  "sha256": {
+   "W150 declaration": "04d15eafd0eca17d7b7c6a09852d3164f638a604e5fd3556841571068471b161",
+   "W150 result": "b99cf9eaf96fd204245d08f9ef8f543755f57f20967d4d6e587664121a366c31",
+   "W150 worklog": "95ec57cb9b39a948ca8eb2318e6db5d12913a0ff1611b324808f99f907cae9f0",
+   "W150 transfer.py (default path)": "553f786452e8bb5ca5fcc31c30699fad600a4f2b9c9928a59a9cfbcbdefcb8a8",
+   "W150 profiles.py (default profiles)": "f8666338bb1c059a5e0c7aaef609ac622118020e240233dcedfa3241d8bf17d6",
+   "hmr_native rotation.py": "247f0e512521c3d68d39540f3926e0b5cda5eeb226391933b53c551650d69559",
+   "hmr_native skeleton.py": "73c4d192759bf8ba29e5ee72e5d0995556bbfea3edc32c34ef58d0e58ffc91eb",
+   "hmr_native state.py": "8d8726521117df7745d4be30f6f4973c72c8cb15d74cadd28386acb37b6923cb",
+   "hmr_native action.py": "681539a06d2a485a0a224b104a466bdf0bdb29c0168085b0a364022041131339",
+   "hmr_native backends/wham.py": "50ba7ba194740fb5fbe51712a9281ff1359d3b33367de7aa460bc0e57ce17127",
+   "Blender action stage": "9e0a6a82283bd37b44941c6961ee94818632f62b33f57603faa25d6b4cc50a5d",
+   "BaseRig rest json": "1dcdc8268777bd433d1b73d56acef9a3f67b30f16456a80618d76fb6e70f9358",
+   "BaseRig fbx": "c2947ba7f0d088aa47dbf0e04729a991699f24c649acce252b7b902740bb61d7",
+   "W149 S1 state npz": "d4adb7d8681896f9d38df7a1a48d412d1d2e5945d973838c049bd47224b377ae",
+   "W149 C_full blend": "ebc2cfdb513706941c90698bcc1a6eb06c62580dc97f9262bc8246c22e4eeac0",
+   "W150 S1 polar_full blend (A)": "d09df49aa0958556b339a6a4a08ceff282825479480b2e02c0b6c7332700ed54",
+   "W150 fresh_full blend (A)": "fc0dbbfbd02fb23130c8f5299bfa105b71d04f038ff694e6c7943017e04d8dc2",
+   "W150 c02_full blend (A)": "ca6b6458b798d9ad30fc9e5a7115ffb71f660952e105c590a2af072f1fa37a02",
+   "W150 c03_full blend (A)": "3dab53904aaf6c9280af62b6172beb63032f6dc58f248dc93acaca04c7cb5bb8",
+   "W150 c05_full blend (A)": "adaee3af809fca62b412dec0969b0868110caed264fdee58656540383127f282",
+   "W150 c06_full blend (A)": "afc7be6d17ae3004fe7951695497978893f4d4b2ed84153c510119f6bc37aa96",
+   "W150 fresh state": "4804addec507eb108994ed22199a265f50a0b904dd18b5e58fd9e18900f202ad",
+   "W146B action_b.blend": "176a161febae5977195de0b65cde7e40ef71d8017b15e3e877bd1e368f525a78",
+   "docs/next_batch.md": "d675c72498174f50308c009ee69949d21658fdebc5a5491b78e7e92c325105cb",
+   "scripts/batch_automation.py": "10c780816b858e6df2ac6b95e369cb16a66f4ab16352867b087392ab158acd85"
+  }
+ },
+ "amendments": [
+  {
+   "id": 1,
+   "when": "before any official measurement (authentication step only)",
+   "change": "w151_chain.py authenticate: compare the committed W150 result JSON with the working copy after CRLF->LF normalisation (core.autocrlf=true makes the working copy CRLF; git status reports it unchanged). No metric, gate, population or candidate change.",
+   "previous_instrument_sha256": "see repository_head_at_freeze + declaration draft sha 7b1ebeb7ea74c8d926765bccc54af53997c7df49991a0df9e75049ff90296ae0"
+  }
+ ]
+}

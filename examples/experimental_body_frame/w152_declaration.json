@@ -1,0 +1,118 @@
+{
+ "schema": "animcv_w152_declaration_v1",
+ "batch": "W152 Geometry-aware Motion VLM: explicit anatomical tokens and source-grounded motion learning",
+ "status": "FROZEN before any official training or evaluation (Stage 0 feasibility on synthetic geometry and one TRAIN crop only)", "frozen_at": "2026-12-21, after WHAM inference, data build and Stage 0; before any training, any VAL/EVAL error metric or any prediction",
+ "branch": "Dual_Stage_Generator (local commits only)",
+ "machine": {"host": "vislab70", "gpu": "NVIDIA GeForce RTX 3080 Ti (device index 1) only; authorised by the human for W152", "not_used": ["RTX 3090 (device 0)", "LabServer63"]},
+ "rights": {
+  "3dpw": "licensee confirmed (2026-12-21) non-commercial research training on official TRAIN and VALIDATION; TEST evaluation only; trained weights and derived arrays private on vislab70; nothing restricted is committed",
+  "smpl": "existing licensed SMPL v1.0.0 neutral (sha256 98e65c74...); data build only; never in the container or the repository",
+  "qwen": "Qwen3-VL-8B-Instruct revision 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b from the existing private cache (no download)",
+  "not_used": ["MPI-INF-3DHP (no SMPL rotations / no WHAM pairs)", "BEDLAM (no images on server)", "AMASS (no video)", "W147 adapter"]
+ },
+ "populations": {
+  "plan_sha256": "0201b4a0150c5935c60f2f88bad826e43c24b502aa4d3ada8d9b26d8bab60024",
+  "population_sha256": "543ad7fe0acf0e94e4d6e1b7f9926368ebf1da0bb59635a29245e68ecd0dbd2e",
+  "seed": 152,
+  "TRAIN_ADAPT": "24 official TRAIN + 6 VALIDATION (courtyard_basketball_01, courtyard_hug_00, courtyard_rangeOfMotions_01, outdoors_freestyle_01, outdoors_golf_00, outdoors_parcours_01); centred 100-frame windows",
+  "VAL_SELECT": "courtyard_dancing_00, courtyard_drinking_00, courtyard_jumpBench_01, downtown_walkDownhill_00, outdoors_crosscountry_00, outdoors_parcours_00; centred 100-frame windows; checkpoint selection only",
+  "EVAL_FRESH": "downtown_bus_00, downtown_car_00, downtown_stairs_00, downtown_walkUphill_00, downtown_warmWelcome_00, flat_guitar_01 (TEST); centred 150-frame windows; official evaluation",
+  "HIST_DEV": "W146B Group B (c02 rampAndStairs, c03 runForBus_00, c05 sitOnStairs, c06 walking) + W150 fresh outdoors_fencing_01 [0,449]; existing frozen WHAM outputs; reported separately; never used for selection",
+  "unit": "sample = (reference actor, associated WHAM track, frame) with WHAM present, association to the actor and reference campose_valid",
+  "association": "w146b_evaluate.associate (projected reference joints vs ViTPose keypoints, Hungarian); bookkeeping only, never a model input",
+  "wham_order_and_cap": "EVAL_FRESH, VAL_SELECT, TRAIN_ADAPT (seeded order); cumulative WHAM seconds cap 2400; clips not started at the cap are NOT_RUN",
+  "known_before_freeze": [
+   "downtown_stairs_00 (EVAL_FRESH): frozen WHAM produced no temporal track (NO_VALID_TRACK) -> not evaluable; not replaced",
+   "WHAM inference was running while this declaration was written; no reference comparison of any W152 WHAM output was computed before freezing",
+   "HIST_DEV build: contract residuals only (reference FK 1e-15 m; WHAM FK vs SMPL joints 5e-7 m); no error metric computed",
+   "WHAM batch: 41/42 PASS, 0 NOT_RUN; cumulative inference 2377 s, job wall 3066 s",
+   "downtown_bus_00 (EVAL_FRESH): both 3DPW actors are campose-invalid in the centred window [1014, 1163] -> no reference-valid sample; not replaced",
+   "outdoors_crosscountry_00 (VAL_SELECT): no WHAM track associated to the actor for >= 20 frames -> no pair; not replaced",
+   "effective populations (main build, contract residuals only): TRAIN_ADAPT 42 pairs / 3980 samples / 30 sequences; VAL_SELECT 7 / 655 / 5; EVAL_FRESH 6 / 831 / 4 (downtown_car_00, downtown_walkUphill_00, downtown_warmWelcome_00, flat_guitar_01); sequence-level intervals on EVAL_FRESH rest on 4 clusters",
+   "Stage 0 (synthetic geometry, one TRAIN crop): 146-token sequence, grid 1x16x16, 25+25 placeholders; step 1.28 s (K=36), 0.87 s (24), 0.66 s (18) -> rule selects K = 36, steps = 1500; frozen digest unchanged; trainable D 6.70 M, B 5.98 M, C 6.26 M"
+  ],
+  "disclosure": [
+   "the frozen WHAM release (wham_vit_bedlam_w_3dpw.pth.tar) was trained with 3DPW TRAIN: WHAM errors on the 24 TRAIN sequences are not authentic held-out errors",
+   "EVAL_FRESH sequences were probed by the frozen VLM in W148 (~7 targets each, no WHAM reconstruction outcome); no TEST sequence is untouched",
+   "HIST_DEV WHAM outcomes were examined in W146B / W150"
+  ]
+ },
+ "geometry_contract": {
+  "module": "scripts/w152_geometry.py",
+  "skeleton": "SMPL-24; parents identical to hmr_native.skeleton.SMPL24; rest = identity",
+  "rotations": "local[0] = root orientation in the CAMERA frame (OpenCV axes; WHAM camera-local / 3DPW Rwc @ global_orient); local[k>0] = SMPL parent-relative; 6D (first two columns) in tokens",
+  "positions": "root-relative FK joints in the camera frame from rotations + rest offsets of the hypothesis (WHAM shaped SMPL rest offsets); pelvis at origin",
+  "translation": "NOT an input (nominal WHAM translation is never supplied)",
+  "time": "9-frame window centred on the target frame; missing / edge neighbours replaced by the nearest valid window frame and flagged invalid",
+  "identity": "joint identity = token index + learned joint-identity and parent-identity embeddings; temporal identity = fixed slot order",
+  "joint_token": "9 x (6D local rotation, root-relative position, valid flag) + rest offset = 93",
+  "global_token": "9 x (6D root increment R_c^T R_t, valid) + body scale = 64",
+  "discrepancy": "Delta = R_in^T R_ref; R_corr = R_in @ Delta; 6D Gram-Schmidt -> SO(3)",
+  "supervised_joints": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+  "unsupported_joints": [10, 11, 22, 23],
+  "unsupported_rule": "toes and hands are reference-unsupported leaf DOFs: never supervised, never changed",
+  "verification_before_learning": ["token decode reproduces rotations / FK positions / rest offsets (contract_check)", "reference FK with reference rest offsets reproduces 3DPW camera-frame joints", "WHAM FK with shaped rest offsets reproduces WHAM SMPL joints (root-relative)"]
+ },
+ "architecture": {
+  "D_candidate": {
+   "encoder": "Linear(93|64 -> 256) + joint/parent identity embeddings + 2-layer pre-norm Transformer (d 256, 4 heads, ff 512) over 25 tokens",
+   "projector": "LayerNorm -> Linear 256->1024 -> GELU -> Linear 1024->4096; per-token RMS fixed to the median Qwen text-embedding RMS; 25 learned query vectors through the same projector",
+   "injection": "forward hook on the frozen embed_tokens writes 25 geometry tokens at <|quad_start|> placeholders and 25 query tokens at <|quad_end|> placeholders (input_ids, MRoPE and image placeholder masks untouched)",
+   "prompt": "chat template: [image] + 'Body geometry hypothesis (SMPL-24 joints, then whole-body motion): <25 geo>\\nAnatomical readout: <25 query>'",
+   "source": "RGB person crop around the WHAM bbox (side = 200 x scale), 256x256 -> 64 visual tokens via the model's own visual path (incl. deepstack)",
+   "vlm": "Qwen3-VL-8B-Instruct NF4 (bnb 0.45.5, bf16 compute, no double quant), all parameters frozen; gradient checkpointing; first K decoder layers executed (K by the Stage 0 rule) and the model's final norm",
+   "readout": "VLM last hidden state at the 25 query positions ONLY -> LayerNorm -> 4096->256 -> GELU -> 256->256 -> GELU -> per-joint heads (Delta 6D, input position 3, input rotation 6D, depth sign 1); Delta head zero-initialised to the identity",
+   "bypass": "none; a geometry-only readout is control B"
+  },
+  "stage0_rule": "largest K in (36, 24, 18) with measured training step (batch 8) <= 2.0 s, else 18; steps = min(1500, floor(2000 s / step))",
+  "trainable": "encoder + projector (incl. queries) + readout; no LoRA, no unfreezing, W147 adapter not used; WHAM frozen"
+ },
+ "controls": {
+  "A": "frozen WHAM hypothesis (identity correction); not trained",
+  "B": "geometry only: same encoder + 6-layer pre-norm Transformer (d 256, ff 1024) + same readout heads (input 256)",
+  "C": "B + two extra tokens: WHAM's own HMR2 image feature (1024) of the source frame and its ViTPose keypoints (17x3, bbox-normalised)",
+  "D": "candidate (above)",
+  "headroom": "evaluation-only reference correction (Delta = true discrepancy on supervised joints); an upper bound, not a method",
+  "parity": "B, C, D: same data stream, seed 152, batch 8, steps, AdamW lr 3e-4 wd 0.01, 50-step warm-up + cosine, grad clip 1.0, same loss and checkpoint rule; one bounded schedule each; no sweep"
+ },
+ "objectives": {
+  "stream": "per step 8 samples: 50% authentic (WHAM window -> reference), 40% synthetic (reference window with 1-3 supervised joints rotated 15-60 deg, constant over the window, hypothesis rest offsets), 10% correct hypothesis (reference window, Delta = I); synthetic samples carry their perturbed-joint list",
+  "loss": "chordal ||Delta_pred - Delta||_F^2 (supervised) + 2 x pose-only FK error (m; corrected rotations with REFERENCE rest offsets vs reference) + 0.5 x (5 x L1 input root-relative positions + MSE input 6D rotations + 0.2 x BCE depth sign)",
+  "A_grounding": "input root-relative positions, input local rotations, sign of camera depth relative to the pelvis, read from the query hidden states",
+  "B_discrepancy": "Delta (SO(3)), FK-derived positions, validity masks, unsupported DOFs excluded"
+ },
+ "checkpoint_rule": "evaluate VAL_SELECT authentic (every 2nd sample) at 25/50/75/100% of steps; keep the lowest mean supervised-joint rotation error after correction",
+ "evaluation": {
+  "conditions": {
+   "matched": "WHAM geometry + its source crop (all EVAL_FRESH samples)",
+   "synthetic": "reference geometry + seeded perturbation (seed 1e6 + n) + true source (all samples); SYNTHETIC population",
+   "correct_hypothesis": "reference geometry (no perturbation) + true source (every 3rd sample)",
+   "no_temporal": "centre frame replicated, neighbours flagged invalid (every 3rd)",
+   "swap_geometry": "geometry from a frame >= 45 frames away in the same track, source of the target frame; target = image frame (every 3rd)",
+   "swap_source_same_seq": "true geometry, source crop from >= 45 frames away in the same track (C, D)",
+   "swap_source_other_seq": "true geometry, source from another EVAL_FRESH sequence (street-scene action class; deterministic map) (C, D)",
+   "blank_source": "true geometry, uniform grey crop / zero HMR feature and keypoints (C, D)",
+   "synthetic_swap_source": "synthetic geometry with the source swapped as above (C, D)"
+  },
+  "strata": {"near_correct": "frozen-WHAM mean supervised error <= its lower tercile", "ambiguous": "crop inside image < 0.9 or mean ViTPose score < 0.6", "unusual": "reference pose chordal distance to nearest TRAIN_ADAPT reference pose in the top 20%"},
+  "metrics": "rotation error (supervised mean / median / p90 / p99, per joint, per region), root-relative MPJPE with the hypothesis shape, pose-only MPJPE with reference rest offsets, bone-direction error, camera-depth order accuracy (pairs |dz|>5 cm), FK consistency, angular-velocity error, root-relative jitter, regression rate (joints < 10 deg whose error grows > 5 deg), correction magnitude",
+  "uncertainty": "sequence-level cluster bootstrap (2000 resamples, seed 152), 95% percentile intervals; paired differences on identical samples",
+  "application": "predicted Delta applied once to an isolated copy of the hypothesis: supervised joints only; shape, rest offsets, timestamps and root translation unchanged"
+ },
+ "gates": {
+  "G1": "representation integrity: token placeholders 25+25 contiguous, image grid 1x16x16 (64 tokens), contract residuals <= 1e-4 m, frozen digest unchanged (Stage 0 and D training), no frozen parameter with gradient, nonzero gradient in encoder/projector/readout, query hidden states change with geometry, joint order and source",
+  "G2": "learned grounding (D, EVAL_FRESH matched): median input root-relative position error <= 30 mm AND camera-depth sign accuracy >= 0.90",
+  "G3": "cross-modal grounding (EVAL_FRESH synthetic, perturbed joints): D - B 95% CI upper < -2 deg AND (source swapped - matched) for D 95% CI lower > +2 deg",
+  "G4": "reconstruction benefit (EVAL_FRESH authentic): D - A rotation CI upper < 0 and mean <= -1.0 deg; D - A MPJPE CI upper < 0; near-correct D - A rotation mean <= +1.0 deg; angular-velocity error D - A mean <= +0.2 deg/frame",
+  "G5": "VLM additional value (EVAL_FRESH authentic rotation): D - B CI upper < 0 AND D - C CI upper < 0"
+ },
+ "hypotheses": {
+  "H1": "geometry grounding: G1 and G2",
+  "H2": "cross-modal correspondence: G3",
+  "H3": "source-conditioned adaptation: authentic D error rises with same-sequence source swap (CI lower > 0) and with a blank source (CI lower > 0), and D beats A (CI upper < 0)",
+  "H4": "reconstruction utility over frozen WHAM and learned controls: G4 and G5"
+ },
+ "animation": "Phase 8 only if G4 passes: W151 full_chain transfer unchanged, Blender comparison A vs D on one EVAL_FRESH track",
+ "budget": {"gpu_seconds_ceiling": 7200, "accounting": "wall time of every GPU job (process start to end, including model loading and CPU work inside the job) counts against the ceiling", "allocation_s": {"wham": 2800, "stage0": 400, "D_train": 2000, "B_C_train": 300, "eval": 1200, "reserve": 500}, "no_downloads": true, "no_paid_compute": true},
+ "amendments": []
+}

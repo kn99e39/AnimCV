@@ -362,6 +362,13 @@ EVAL_FRESH authentic (831 samples, 4 sequences):
 
 Not run. The declaration made Phase 8 conditional on G4, and G4 failed. W151 `full_chain` was not touched.
 
+**Review material (added after delivery, at the human's request; not a gate input).** `scripts/w152_review.py` (vislab70 CPU) renders stored EVAL_FRESH predictions into the gitignored `user_eval/W152_geometry_vlm/`. No inference was run.
+
+- Per-pair skeleton videos and sheets: source crop, front and side views; reference, A and D overlaid.
+- A source-swap sheet: D with the true source vs a swapped source.
+- A per-joint chart.
+- One extra aggregate from it: across the 20 supervised joints, D's mean correction angle on WHAM inputs vs on exactly correct inputs has correlation **0.999** (1.79° vs 1.75° mean). This is a further indication that the correction does not depend on whether the input is wrong.
+
 ## 17. Resources, tests, reproduction
 
 **GPU budget.** Ceiling 7,200 s. Wall time of each GPU job counts, including model loading and CPU work inside the job. Total used **5,860 s**:
@@ -439,5 +446,5 @@ python scripts/w152_evidence.py                                                 
 
 **Not done**
 - No Animation review (Phase 8 conditional).
-- No human visual review of corrected poses; nothing in W152 changes a delivered animation path.
+- Human visual review of the skeleton comparison material (§16) is pending; nothing in W152 changes a delivered animation path.
 - `hmr_native` defaults are untouched.

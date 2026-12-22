@@ -1,0 +1,158 @@
+{
+ "schema": "animcv.w157.declaration.stage0.v1",
+ "batch": "157 Error-Rich Temporal Evidence and Semantic Encoder Feasibility",
+ "stage": 0,
+ "frozen_before": "any census result (error, observability class or oracle utility) of a W157 population is computed; integrity checks of the reference tracks may run first",
+ "compute": {
+  "machine": "vislab70 (human-chosen for W157: RTX 3080 Ti, device index 1 only); CPU (WHAM env) for Stage 0",
+  "gpu_cap_s": 7200,
+  "stage0_gpu_s": 0,
+  "not_used": [
+   "RTX 3090 (device 0)",
+   "LabServer63"
+  ],
+  "downloads": "none (no model, dataset or package download; 3DHP .mat annotations were converted to npz with the local h5py and copied back)"
+ },
+ "populations": {
+  "P_W": {
+   "estimator": "frozen WHAM (W146A condition: wham_vit_bedlam_w_3dpw, camera-local, flip eval, no SMPLify)",
+   "data": "3DPW, W152 windows (every native frame)",
+   "roles": {
+    "TRAIN": "TRAIN_ADAPT (3DPW TRAIN is in WHAM's training data: not held out)",
+    "VAL": "VAL_SELECT",
+    "TEST": "EVAL_FRESH + HIST_DEV"
+   },
+   "reuse": "W152 paired arrays (read only); nothing re-run"
+  },
+  "P_H": {
+   "estimator": "frozen HMR 2.0b (W97 predictions, 4D-Humans efe18def, single frame; its training sets list no 3DPW)",
+   "data": "3DPW VALIDATION (every 3rd frame) and TEST (every 5th frame), W95 rows",
+   "roles": {
+    "VAL": "3dpw_validation (held out for HMR 2.0b)",
+    "TEST": "3dpw_test"
+   }
+  },
+  "P_X": {
+   "estimator": "frozen HMR 2.0b",
+   "data": "MPI-INF-3DHP test TS1-TS6, official valid rows (TS1-4 25 fps, every 10th frame; TS5-6 50 fps, every frame)",
+   "roles": {
+    "TEST": "external real-video domain, reported separately; never used for selection"
+   },
+   "overlap": "HMR 2.0b trained on 3DHP train S1-S8 (same studio as TS1-4); TS actor identity vs S1-S8 not stated by the dataset"
+  },
+  "not_evaluable": {
+   "synthetic_rendered_real_estimator_errors": "BEDLAM on vislab70 holds labels / GT only, no rendered images; no estimator can be run and downloading is not authorized -> NOT EVALUATED",
+   "legacy_S0_lifter": "2D-to-3D lifter (no RGB); its predictions exist on 3DPW VAL/TEST but it is not an image HMR -> excluded from the census, preserved unchanged",
+   "new_WHAM_inference": "none planned (WHAM costs ~0.5 s/frame on the 3080 Ti; the GPU budget goes to Stage-1 features). Any later run requires an amendment recorded before any Stage-1 result"
+  },
+  "synthetic_perturbations": "not used for any Stage-0 decision; if used later they are reported separately from real errors"
+ },
+ "reference_and_integrity": {
+  "3dpw_reference": "sequence-file jointPositions (SMPL joints, world) -> camera with cam_poses -> 17 joints (W93 / W97 map); campose_valid frames only",
+  "3dhp_reference": "annot3 (camera mm) of the official annotation rows -> 17 joints (W83 map); per-sequence pinhole fitted to annot2/annot3 on valid rows",
+  "estimator_frames": "WHAM: camera-local root-relative FK (W152). HMR 2.0b: crop-camera joints rotated onto the full-camera ray through the HMR box centre (official intrinsics; evaluation alignment only)",
+  "checks_stop_if_failed": {
+   "img_frame_ids_identity": "3DPW img_frame_ids == 0..T-1 and image count == T",
+   "bank_vs_tracks": "W98 bank target_3d vs rebuilt tracks on 3,000 random rows: median max-joint difference <= 5 mm and p99 <= 20 mm; bank input_2d vs sequence-file poses2d (actor identity) median <= 1 px",
+   "hmr_rows_vs_bank": "every 3DPW HMR row's sequence / actor / frame equals its bank sample (0 mismatches)",
+   "w152_reference_vs_tracks": "reported (FK of 3DPW local rotations with W152 rest offsets vs jointPositions)",
+   "3dhp_pinhole_fit": "median residual <= 2 px on valid rows; every population row's image exists",
+   "camera_alignment": "on VAL (P_H) the median torso error with the ray rotation must not exceed the median without it; otherwise STOP and investigate"
+  }
+ },
+ "units_and_errors": {
+  "skeleton": "17-joint FrameBank skeleton, camera frame (OpenCV axes), root-relative",
+  "limb": "4 limbs (shoulder-elbow-wrist, hip-knee-ankle); mean segment-direction angle",
+  "torso": "geodesic between hip-based body frames (x = left hip - right hip, y = pelvis -> neck)",
+  "motion": "frame pair (t, t + dt): estimator segment-direction change minus reference change; dt = 6 frames (P_W, P_H VAL), 5 (P_H TEST), 10 (P_X: 0.4 s TS1-4, 0.2 s TS5-6)",
+  "erroneous_deg": 30,
+  "normal_deg": 15
+ },
+ "families": {
+  "R_relation": "occluded / spatial joint relation: mid / end joint relative to the limb root in the body frame, 3 axes x {-,0,+}, 5 cm band; flag = opposite decisive sign (limb units)",
+  "O_orientation": "body orientation flip: upper / lower facing 8 x 45 deg bins with |d| >= 45, pitch 15, twist 20 (torso units)",
+  "J_articulation": "limb articulation and left-right: bend class (30 / 90 deg, |d| >= 30) or left-right limb swap (20 deg margin) (limb units)",
+  "M_motion": "temporal discontinuity: end-effector displacement over dt in the body frame (static < 3 cm; >= 90 deg or static vs >= 9 cm) (motion units)"
+ },
+ "episodes": "erroneous units of one (population, actor track, unit) grouped by single linkage when <= 0.5 s apart; adjacent frames never count as independent cases; sequence clusters reported with every count",
+ "observability": {
+  "geometry": "joint visible = projection inside the image and no capsule (12 body segments with radii 0.04-0.13 m, of the same or another annotated actor) in front of it by more than capsule + joint radius; segments touching the joint are not occluders",
+  "limb_observable": "its 3 joints visible",
+  "torso_observable": ">= 3 of the 4 shoulder / hip joints inside the image and not hidden by another actor",
+  "detector_cue": "3DPW shipped OpenPose: all 3 limb joints conf >= 0.3 (secondary, reported for agreement only; keypoint confidence never decides observability)",
+  "reference_uncertainty_D": "3DPW: a limb joint detected with conf >= 0.5 lies > 0.10 x person size from the reference projection in the centre frame. 3DHP: not assessable (no detector) -> reported as unknown",
+  "3dhp_note": "annotation rows outside the official valid_frame set are used only as observability evidence frames (their pose statistics match the valid rows), never as evaluation rows",
+  "visual_confirmation": "representative A / B / C / D episodes are rendered as consecutive source frames (+-0.67 s) with reference and reconstruction overlays into user_eval for human review"
+ },
+ "temporal_classes": {
+  "context_offsets_s": [
+   -0.667,
+   -0.5,
+   -0.333,
+   -0.167,
+   0.167,
+   0.333,
+   0.5,
+   0.667
+  ],
+  "A": "observable in the centre frame",
+  "B": "not observable in the centre frame; a context frame (declared offsets) has the unit observable with a reference configuration within 20 deg of the centre (limb: both body-frame segments; torso: body-frame geodesic)",
+  "C_ext": "no such context frame, but such an observable frame exists within +-2 s",
+  "C": "no such frame within +-2 s",
+  "D": "reference uncertainty in the centre frame (takes precedence)",
+  "episode_class": "class of the episode's largest-error unit"
+ },
+ "oracles": {
+  "center": "flag = estimator label vs reference label, only when the unit is observable in the centre frame (abstain otherwise)",
+  "temporal": "flag = estimator centre label vs the reference label of the centre frame if observable, else of the nearest observable context frame (no use of centre similarity), else abstain; M: flag when the limb is observable in >= 2 frames of [t - 0.67 s, t + dt + 0.67 s]",
+  "unrestricted": "reference label at the centre regardless of observability (upper bound, descriptive)"
+ },
+ "selection": {
+  "data": "TRAIN + VAL pooled (P_W TRAIN_ADAPT, P_W VAL_SELECT, P_H VAL); TEST and P_X never read before the Stage-1 freeze",
+  "eligible": "temporal oracle precision >= 0.5 and FP on normal units <= 0.05, and >= 20 independent erroneous episodes from >= 5 sequences",
+  "score": "independent erroneous episodes caught by the temporal oracle (tie: more episodes)",
+  "stage1_temporal_gate": ">= 5 episodes caught by the temporal oracle but not by the centre oracle, and temporal episode catch >= 0.15",
+  "if_no_family_eligible": "stop: no feature extraction or decoder training; report the population and its limits",
+  "if_gate_fails": "Stage 1 may still measure semantic recoverability and controls, but the temporal-utility questions are reported as not supported / inconclusive by the declared Stage-1 rules; no Stage 2"
+ },
+ "test_minimum_for_real_error_verdicts": {
+  "independent_episodes": 20,
+  "sequences": 5,
+  "normal_units": 200,
+  "note": "below this, real-error utility is INCONCLUSIVE"
+ },
+ "error_enriched_note": "precision is reported both at the natural error rate of each population and, where enrichment is used, separately; the two are never mixed",
+ "stage1_preview_non_binding": "frozen vision tokens and VLM layer-24 joint-marker states per frame on a fixed 5-frame (1/6 s) 3DPW grid; centre-only, duplicate-centre, shuffled-order, matched and wrong-context (same actor, far in time) temporal readouts with identical architecture; frozen in a Stage-1 declaration before any feature extraction",
+ "stop_conditions": [
+  "GT or actor-identity integrity failure",
+  "insufficient independent error episodes",
+  "no valid temporal evidence or oracle utility",
+  "control failure",
+  "resource cap"
+ ],
+ "amendments": [
+  {
+   "id": 1,
+   "recorded": "before any census result (only reference-track integrity checks had run)",
+   "change": "reference_and_integrity.checks_stop_if_failed.img_frame_ids_identity",
+   "from": "3DPW img_frame_ids == 0..T-1 and image count == T",
+   "to": "image count == T for every sequence, and the reference projection agrees with the shipped detections (median <= 0.05 of person size); img_frame_ids are recorded as 60 Hz ids",
+   "reason": "data-format misreading: 3DPW img_frame_ids are 60 Hz frame ids of the 30 fps images (steps 2-3; 4 sequences have one larger gap), not 0..T-1; the 30 fps image i corresponds to sequence-file frame i"
+  },
+  {
+   "id": 2,
+   "recorded": "after the TRAIN/VAL selection result (no family eligible), before any TEST / P_X read and before the descriptive additions below were computed",
+   "outcome_applied": "selection.if_no_family_eligible -> Stage 1 (feature extraction, decoders) and Stage 2 are NOT run; GPU used 0 s",
+   "descriptive_additions_no_learning_no_decision": {
+    "test_census": "the TEST (P_W TEST, P_H TEST) and P_X census is computed once with the frozen Stage-0 code, descriptive only; it cannot change the selection or any verdict",
+    "oracle_corrective_rate": "among erroneous units flagged by an oracle, the fraction whose oracle (propagated) label equals the centre reference label, i.e. the evidence points to the correct relation",
+    "condition_A_quality_cues": {
+     "A1_instability": "estimator's own change to its neighbouring samples (+-dt, max of the two; limb: mean segment-direction change, torso: body-frame geodesic); flag at the smallest tau in {15, 20, 30, 45, 60, 90} deg whose FP on normal units <= 0.05 on the population's VAL role (P_W VAL, P_H VAL; P_X uses the P_H VAL tau); TRAIN-only P_W TRAIN uses the P_W VAL tau",
+     "A2_detector": "3DPW shipped OpenPose: any limb joint conf < 0.3 (no threshold choice)"
+    },
+    "precision_sensitivity": "precision against normal units only (intermediate 15-30 deg units excluded) is reported next to the declared precision; it is not used for selection",
+    "visual_review": "representative A / B / C / D episodes (TRAIN/VAL and TEST) rendered as consecutive source frames with reference / estimate overlays into user_eval/W157_*"
+   }
+  }
+ ]
+}

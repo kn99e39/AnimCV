@@ -1,0 +1,4837 @@
+{
+ "schema": "animcv.w157.result.v1",
+ "batch": "157 Error-Rich Temporal Evidence and Semantic Encoder Feasibility",
+ "declaration": {
+  "file": "w157_declaration_stage0.json",
+  "sha256": "2b92450112ebfee1adc153e42b3fb988ed8a4e3054fac42e4fa1bcfac5813123",
+  "freeze_log": [
+   {
+    "tag": "stage0",
+    "sha256": "7c211ce9b2e2589673561f97be203533a81b39ecbb829f8cf49ae1a1518d0db9",
+    "utc": "2026-12-22T18:23:41Z"
+   },
+   {
+    "tag": "stage0-amendment1",
+    "sha256": "8ba6eaed3c07e50bb8064e159e46b7a4bd9c31965e742e7bdcfb9dbf5ae19c52",
+    "utc": "2026-12-22T18:28:47Z"
+   },
+   {
+    "tag": "stage0-amendment2",
+    "sha256": "2b92450112ebfee1adc153e42b3fb988ed8a4e3054fac42e4fa1bcfac5813123",
+    "utc": "2026-12-22T18:34:51Z"
+   }
+  ],
+  "final_matches_last_freeze": true,
+  "amendments": 2
+ },
+ "compute": {
+  "gpu_s": 0,
+  "gpu_cap_s": 7200,
+  "machine": "vislab70 CPU (WHAM env); RTX 3080 Ti (device 1) authorized but not needed",
+  "not_used": [
+   "RTX 3090 (device 0)",
+   "LabServer63"
+  ],
+  "downloads": "none"
+ },
+ "integrity": {
+  "checks": {
+   "image_count_equals_frames": true,
+   "sequences_with_60hz_gap_gt_4": {
+    "outdoors_climbing_02": 22,
+    "outdoors_crosscountry_00": 28,
+    "downtown_bus_00": 22,
+    "downtown_car_00": 66
+   },
+   "bank_gt_ok": true,
+   "bank_det_ok": true,
+   "hmr_rows_ok": true,
+   "3dhp_fit_ok": true
+  },
+  "bank_vs_tracks": {
+   "checked_rows": 3000,
+   "gt_max_joint_m": {
+    "median": 0.0,
+    "p99": 0.0,
+    "max": 0.0
+   },
+   "det_max_px": {
+    "median": 0.000152587890625,
+    "p99": 0.00018310546875,
+    "max": 0.000244140625
+   }
+  },
+  "hmr_rows_vs_bank": {
+   "rows": 13211,
+   "mismatch": 0
+  },
+  "w152_ref_vs_tracks_max_joint_m": {
+   "frames": 12087,
+   "median": 2.5081751077745335e-08,
+   "p99": 3.27055213042101e-08,
+   "max": 5.388178579308928e-08
+  },
+  "reference_projection_vs_detection": {
+   "joints": 742199,
+   "median_rel": 0.01637020893394947,
+   "p90_rel": 0.042184099555015564,
+   "frac_gt_0.10": 0.008990850162826951
+  },
+  "3dhp": {
+   "TS1": {
+    "fx": 1499.953571587909,
+    "fy": 1500.6688785419133,
+    "cx": 1017.3735781972017,
+    "cy": 1043.0678676745806,
+    "residual_median_px": 0.06991825732505683,
+    "residual_p95_px": 1.5166907061345407,
+    "valid_rows": 603,
+    "frames": 6151
+   },
+   "TS2": {
+    "fx": 1503.6978613983579,
+    "fy": 1501.2470189704966,
+    "cx": 1015.2441883552142,
+    "cy": 1038.6780520372627,
+    "residual_median_px": 0.12024018786859601,
+    "residual_p95_px": 2.5228109000219097,
+    "valid_rows": 540,
+    "frames": 6080
+   },
+   "TS3": {
+    "fx": 1499.999063937227,
+    "fy": 1500.600287904109,
+    "cx": 1017.3934649030937,
+    "cy": 1043.0565184914065,
+    "residual_median_px": 0.07327927786457483,
+    "residual_p95_px": 2.0422311939741187,
+    "valid_rows": 506,
+    "frames": 5838
+   },
+   "TS4": {
+    "fx": 1499.8942152267484,
+    "fy": 1500.7927610605564,
+    "cx": 1017.3682647087549,
+    "cy": 1042.9987694566082,
+    "residual_median_px": 0.07948074414858043,
+    "residual_p95_px": 2.735894565648116,
+    "valid_rows": 558,
+    "frames": 6007
+   },
+   "TS5": {
+    "fx": 1683.4781463218173,
+    "fy": 1671.941939029684,
+    "cx": 939.9317945919266,
+    "cy": 560.2058144895543,
+    "residual_median_px": 0.09699798378863458,
+    "residual_p95_px": 2.1451509522707526,
+    "valid_rows": 276,
+    "frames": 320
+   },
+   "TS6": {
+    "fx": 1683.9721499575037,
+    "fy": 1672.6636125844639,
+    "cx": 939.8490570989715,
+    "cy": 560.1151579226954,
+    "residual_median_px": 0.0374271832204722,
+    "residual_p95_px": 0.6516161377848039,
+    "valid_rows": 392,
+    "frames": 492
+   }
+  },
+  "3dpw_sequences": 60
+ },
+ "selection": {
+  "candidates": {
+   "R_relation": {
+    "eligible": false,
+    "score_episodes_caught_temporal": 93,
+    "precision": 0.11176760216642048,
+    "fp_rate": 0.040459668832837685,
+    "episodes": 195,
+    "episode_sequences": 20,
+    "episode_catch": 0.47692307692307695,
+    "temporal_only_episodes": 48
+   },
+   "J_articulation": {
+    "eligible": false,
+    "score_episodes_caught_temporal": 105,
+    "precision": 0.23214285714285715,
+    "fp_rate": 0.015310056173587399,
+    "episodes": 195,
+    "episode_sequences": 20,
+    "episode_catch": 0.5384615384615384,
+    "temporal_only_episodes": 36
+   },
+   "O_orientation": {
+    "eligible": false,
+    "score_episodes_caught_temporal": 6,
+    "precision": 0.6521739130434783,
+    "fp_rate": 0.000844475721323012,
+    "episodes": 17,
+    "episode_sequences": 8,
+    "episode_catch": 0.35294117647058826,
+    "temporal_only_episodes": 1
+   },
+   "M_motion": {
+    "eligible": false,
+    "score_episodes_caught_temporal": 13,
+    "precision": 0.01700404858299595,
+    "fp_rate": 0.038208751915545715,
+    "episodes": 41,
+    "episode_sequences": 11,
+    "episode_catch": 0.3170731707317073,
+    "temporal_only_episodes": 11
+   }
+  },
+  "selected": null,
+  "stage1_temporal_gate": null,
+  "rule": {
+   "eligible": {
+    "min_precision": 0.5,
+    "max_fp": 0.05,
+    "min_episodes": 20,
+    "min_sequences": 5
+   },
+   "gate_stage1_temporal": {
+    "min_temporal_only_episodes": 5,
+    "min_episode_catch": 0.15
+   },
+   "test_minimum": {
+    "min_episodes": 20,
+    "min_sequences": 5,
+    "min_normal_units": 200
+   }
+  }
+ },
+ "stage1": "NOT RUN (declared stop: no family eligible on TRAIN/VAL)",
+ "stage2": "NOT RUN (Stage-1 conditions not reached)",
+ "condition_A_tau": {
+  "R_relation|P_W": 45.0,
+  "R_relation|P_H": 45.0,
+  "J_articulation|P_W": 45.0,
+  "J_articulation|P_H": 45.0,
+  "O_orientation|P_W": 30.0,
+  "O_orientation|P_H": 30.0,
+  "M_motion|P_W": 45.0,
+  "M_motion|P_H": 45.0
+ },
+ "trainval": {
+  "P_H:VAL": {
+   "distribution": {
+    "frames": 3407,
+    "sequences": 12,
+    "mpjpe_mm": {
+     "median": 55.8956767581358,
+     "p90": 87.74114909940573,
+     "p99": 155.7057990768839
+    },
+    "torso_err_deg": {
+     "median": 10.066430537775117,
+     "p90": 17.882188547079416,
+     "p99": 31.727433603156655
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 11.712991837633304,
+      "p90": 26.982675921764503,
+      "p99": 52.9313405244184
+     },
+     "right arm": {
+      "median": 11.716452929917542,
+      "p90": 29.925980276830536,
+      "p99": 64.38579416283623
+     },
+     "left leg": {
+      "median": 8.809564229243183,
+      "p90": 16.42718011805994,
+      "p99": 34.22873870601785
+     },
+     "right leg": {
+      "median": 10.010635234958496,
+      "p90": 17.335758405291166,
+      "p99": 36.487221280821345
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.07836806574699148,
+     "right arm": 0.09920751394188436,
+     "left leg": 0.014969181097739948,
+     "right leg": 0.01995890813031993,
+     "torso": 0.011447020839448195
+    },
+    "limb_observable_rate": 0.7589521573231582,
+    "torso_observable_rate": 0.9445259759319049,
+    "detector_limb_rate": 0.8861901966539477,
+    "geometry_vs_detector_agreement": 0.8096565893748165,
+    "D_rate": 0.04916348693865571,
+    "camera_alignment": {
+     "torso_err_median_ray": 10.066430537775117,
+     "torso_err_median_noray": 11.19388588696698,
+     "limb_err_median_ray": 10.37554135000645,
+     "limb_err_median_noray": 10.579013055664504
+    }
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 10253,
+     "erroneous": 221,
+     "rate": 0.021554666926753147
+    },
+    "B": {
+     "units": 1145,
+     "erroneous": 66,
+     "rate": 0.05764192139737991
+    },
+    "C": {
+     "units": 1025,
+     "erroneous": 265,
+     "rate": 0.25853658536585367
+    },
+    "C_ext": {
+     "units": 535,
+     "erroneous": 62,
+     "rate": 0.11588785046728972
+    },
+    "D": {
+     "units": 670,
+     "erroneous": 110,
+     "rate": 0.16417910447761194
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 13628,
+     "erroneous_units": 724,
+     "normal_units": 10142,
+     "erroneous_rate": 0.05312591722923393,
+     "episodes": 161,
+     "episode_sequences": 12,
+     "episode_class": {
+      "A": 60,
+      "C": 45,
+      "C_ext": 10,
+      "B": 18,
+      "D": 28
+     },
+     "unit_class": {
+      "C": 265,
+      "C_ext": 62,
+      "B": 66,
+      "A": 221,
+      "D": 110
+     },
+     "temporal_only_episodes": 37,
+     "temporal_only_episodes_by_class": {
+      "C": 17,
+      "B": 11,
+      "C_ext": 5,
+      "D": 4
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 183,
+      "corrective_rate": 0.546448087431694,
+      "from_context_units": 92,
+      "corrective_rate_from_context": 0.09782608695652174,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 10253,
+       "B": 1145,
+       "C_ext": 535,
+       "C": 1025,
+       "D": 670
+      },
+      "centre_unobservable_units": 2705,
+      "B_share_of_centre_unobservable": 0.4232902033271719
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 13628,
+       "erroneous": 724,
+       "normal": 10142,
+       "flagged": 542,
+       "precision": 0.15682656826568267,
+       "precision_vs_normal": 0.20581113801452786,
+       "recall": 0.11740331491712708,
+       "fp_rate": 0.03234076119108657,
+       "base_rate": 0.05312591722923393,
+       "episodes": 161,
+       "episodes_caught": 42,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 13628,
+       "erroneous": 724,
+       "normal": 10142,
+       "flagged": 1551,
+       "precision": 0.2192134107027724,
+       "precision_vs_normal": 0.3601694915254237,
+       "recall": 0.4696132596685083,
+       "fp_rate": 0.05955432853480576,
+       "base_rate": 0.05312591722923393,
+       "episodes": 161,
+       "episodes_caught": 84,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.10693301997649823,
+      "precision_vs_normal": 0.20044052863436124,
+      "recall": 0.12569060773480664,
+      "fp_rate": 0.03579175704989154,
+      "flagged": 851,
+      "episodes_caught": 42,
+      "episode_catch": 0.2608695652173913,
+      "episodes_caught_by_class": {
+       "A": 33,
+       "C": 3,
+       "C_ext": 2,
+       "D": 3,
+       "B": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.1357566765578635,
+      "precision_vs_normal": 0.23371647509578544,
+      "recall": 0.2527624309392265,
+      "fp_rate": 0.05915992900808519,
+      "flagged": 1348,
+      "episodes_caught": 79,
+      "episode_catch": 0.4906832298136646,
+      "episodes_caught_by_class": {
+       "A": 33,
+       "C": 20,
+       "B": 12,
+       "D": 7,
+       "C_ext": 7
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.2259059367771781,
+      "precision_vs_normal": 0.4132581100141044,
+      "recall": 0.4046961325966851,
+      "fp_rate": 0.041017550778939066,
+      "flagged": 1297,
+      "episodes_caught": 103,
+      "episode_catch": 0.639751552795031,
+      "episodes_caught_by_class": {
+       "A": 34,
+       "C": 30,
+       "C_ext": 7,
+       "B": 11,
+       "D": 21
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 13628,
+     "erroneous_units": 724,
+     "normal_units": 10142,
+     "erroneous_rate": 0.05312591722923393,
+     "episodes": 161,
+     "episode_sequences": 12,
+     "episode_class": {
+      "A": 60,
+      "C": 45,
+      "C_ext": 10,
+      "B": 18,
+      "D": 28
+     },
+     "unit_class": {
+      "C": 265,
+      "C_ext": 62,
+      "B": 66,
+      "A": 221,
+      "D": 110
+     },
+     "temporal_only_episodes": 24,
+     "temporal_only_episodes_by_class": {
+      "C": 12,
+      "B": 8,
+      "C_ext": 4
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 239,
+      "corrective_rate": 0.9288702928870293,
+      "from_context_units": 100,
+      "corrective_rate_from_context": 0.83,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 10253,
+       "B": 1145,
+       "C_ext": 535,
+       "C": 1025,
+       "D": 670
+      },
+      "centre_unobservable_units": 2705,
+      "B_share_of_centre_unobservable": 0.4232902033271719
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 13628,
+       "erroneous": 724,
+       "normal": 10142,
+       "flagged": 542,
+       "precision": 0.15682656826568267,
+       "precision_vs_normal": 0.20581113801452786,
+       "recall": 0.11740331491712708,
+       "fp_rate": 0.03234076119108657,
+       "base_rate": 0.05312591722923393,
+       "episodes": 161,
+       "episodes_caught": 42,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 13628,
+       "erroneous": 724,
+       "normal": 10142,
+       "flagged": 1551,
+       "precision": 0.2192134107027724,
+       "precision_vs_normal": 0.3601694915254237,
+       "recall": 0.4696132596685083,
+       "fp_rate": 0.05955432853480576,
+       "base_rate": 0.05312591722923393,
+       "episodes": 161,
+       "episodes_caught": 84,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.2559852670349908,
+      "precision_vs_normal": 1.0,
+      "recall": 0.1919889502762431,
+      "fp_rate": 0.0,
+      "flagged": 543,
+      "episodes_caught": 61,
+      "episode_catch": 0.37888198757763975,
+      "episodes_caught_by_class": {
+       "A": 45,
+       "B": 4,
+       "C": 6,
+       "D": 5,
+       "C_ext": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.27189988623435724,
+      "precision_vs_normal": 0.6494565217391305,
+      "recall": 0.3301104972375691,
+      "fp_rate": 0.012719384736738316,
+      "flagged": 879,
+      "episodes_caught": 85,
+      "episode_catch": 0.5279503105590062,
+      "episodes_caught_by_class": {
+       "A": 45,
+       "C": 18,
+       "B": 12,
+       "D": 5,
+       "C_ext": 5
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.428078250863061,
+      "precision_vs_normal": 1.0,
+      "recall": 0.5138121546961326,
+      "fp_rate": 0.0,
+      "flagged": 869,
+      "episodes_caught": 114,
+      "episode_catch": 0.7080745341614907,
+      "episodes_caught_by_class": {
+       "A": 45,
+       "C": 32,
+       "C_ext": 9,
+       "B": 13,
+       "D": 15
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 3407,
+     "erroneous_units": 39,
+     "normal_units": 2749,
+     "erroneous_rate": 0.011447020839448195,
+     "episodes": 12,
+     "episode_sequences": 4,
+     "episode_class": {
+      "A": 7,
+      "B": 1,
+      "C": 4
+     },
+     "unit_class": {
+      "A": 20,
+      "B": 2,
+      "C": 17
+     },
+     "temporal_only_episodes": 1,
+     "temporal_only_episodes_by_class": {
+      "B": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 6,
+      "corrective_rate": 0.8333333333333334,
+      "from_context_units": 2,
+      "corrective_rate_from_context": 0.5,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 3218,
+       "B": 27,
+       "C": 162
+      },
+      "centre_unobservable_units": 189,
+      "B_share_of_centre_unobservable": 0.14285714285714285
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 3407,
+       "erroneous": 39,
+       "normal": 2749,
+       "flagged": 181,
+       "precision": 0.0718232044198895,
+       "precision_vs_normal": 0.09154929577464789,
+       "recall": 0.3333333333333333,
+       "fp_rate": 0.04692615496544198,
+       "base_rate": 0.011447020839448195,
+       "episodes": 12,
+       "episodes_caught": 6,
+       "tau_deg": 30.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": 0.5,
+      "precision_vs_normal": 0.5,
+      "recall": 0.10256410256410256,
+      "fp_rate": 0.0014550745725718443,
+      "flagged": 8,
+      "episodes_caught": 3,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 3
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.6,
+      "precision_vs_normal": 0.6,
+      "recall": 0.15384615384615385,
+      "fp_rate": 0.0014550745725718443,
+      "flagged": 10,
+      "episodes_caught": 4,
+      "episode_catch": 0.3333333333333333,
+      "episodes_caught_by_class": {
+       "A": 3,
+       "B": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.7333333333333333,
+      "precision_vs_normal": 0.7333333333333333,
+      "recall": 0.28205128205128205,
+      "fp_rate": 0.0014550745725718443,
+      "flagged": 15,
+      "episodes_caught": 6,
+      "episode_catch": 0.5,
+      "episodes_caught_by_class": {
+       "A": 3,
+       "B": 1,
+       "C": 2
+      }
+     }
+    },
+    "M_motion": {
+     "units": 12956,
+     "erroneous_units": 43,
+     "normal_units": 12485,
+     "erroneous_rate": 0.0033189255943192344,
+     "episodes": 30,
+     "episode_sequences": 7,
+     "episode_class": {
+      "C_ext": 4,
+      "A": 12,
+      "B": 3,
+      "D": 3,
+      "C": 8
+     },
+     "unit_class": {
+      "C_ext": 5,
+      "A": 18,
+      "B": 5,
+      "D": 4,
+      "C": 11
+     },
+     "temporal_only_episodes": 6,
+     "temporal_only_episodes_by_class": {
+      "C_ext": 1,
+      "A": 1,
+      "B": 3,
+      "C": 1
+     },
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "A": 9840,
+       "B": 1071,
+       "C_ext": 497,
+       "C": 959,
+       "D": 589
+      },
+      "centre_unobservable_units": 2527,
+      "B_share_of_centre_unobservable": 0.42382271468144045
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 12956,
+       "erroneous": 43,
+       "normal": 12485,
+       "flagged": 521,
+       "precision": 0.0690978886756238,
+       "precision_vs_normal": 0.08181818181818182,
+       "recall": 0.8372093023255814,
+       "fp_rate": 0.03235883059671606,
+       "base_rate": 0.0033189255943192344,
+       "episodes": 30,
+       "episodes_caught": 25,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 12956,
+       "erroneous": 43,
+       "normal": 12485,
+       "flagged": 1355,
+       "precision": 0.01845018450184502,
+       "precision_vs_normal": 0.02040816326530612,
+       "recall": 0.5813953488372093,
+       "fp_rate": 0.09611533840608731,
+       "base_rate": 0.0033189255943192344,
+       "episodes": 30,
+       "episodes_caught": 20,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.0039447731755424065,
+      "precision_vs_normal": 0.004282655246252677,
+      "recall": 0.046511627906976744,
+      "fp_rate": 0.03724469363235883,
+      "flagged": 507,
+      "episodes_caught": 2,
+      "episode_catch": 0.06666666666666667,
+      "episodes_caught_by_class": {
+       "A": 2
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.010767160161507403,
+      "precision_vs_normal": 0.011747430249632892,
+      "recall": 0.18604651162790697,
+      "fp_rate": 0.0539046856227473,
+      "flagged": 743,
+      "episodes_caught": 8,
+      "episode_catch": 0.26666666666666666,
+      "episodes_caught_by_class": {
+       "A": 3,
+       "C_ext": 1,
+       "B": 3,
+       "C": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.012387387387387387,
+      "precision_vs_normal": 0.01375,
+      "recall": 0.2558139534883721,
+      "fp_rate": 0.0631958350020024,
+      "flagged": 888,
+      "episodes_caught": 10,
+      "episode_catch": 0.3333333333333333,
+      "episodes_caught_by_class": {
+       "C_ext": 2,
+       "A": 3,
+       "B": 3,
+       "D": 1,
+       "C": 1
+      }
+     }
+    }
+   }
+  },
+  "P_W:TRAIN": {
+   "distribution": {
+    "frames": 3980,
+    "sequences": 30,
+    "mpjpe_mm": {
+     "median": 37.29391212607317,
+     "p90": 69.53822013399743,
+     "p99": 108.91777817264295
+    },
+    "torso_err_deg": {
+     "median": 6.9048906794902685,
+     "p90": 13.187018683997328,
+     "p99": 23.046122297105814
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 7.283584302728345,
+      "p90": 15.607033451422673,
+      "p99": 48.50529882900043
+     },
+     "right arm": {
+      "median": 8.110815685549671,
+      "p90": 17.203627336471282,
+      "p99": 36.38943019805717
+     },
+     "left leg": {
+      "median": 4.282872495765595,
+      "p90": 9.465863762071358,
+      "p99": 18.157862581609017
+     },
+     "right leg": {
+      "median": 4.162030701004912,
+      "p90": 10.388436605811759,
+      "p99": 18.64929827813906
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.0371859296482412,
+     "right arm": 0.017336683417085427,
+     "left leg": 0.001256281407035176,
+     "right leg": 0.0010050251256281408,
+     "torso": 0.0037688442211055275
+    },
+    "limb_observable_rate": 0.7684045226130654,
+    "torso_observable_rate": 0.9864321608040201,
+    "detector_limb_rate": 0.8549623115577889,
+    "geometry_vs_detector_agreement": 0.8358040201005025,
+    "D_rate": 0.011557788944723618
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 12097,
+     "erroneous": 22,
+     "rate": 0.0018186327188559146
+    },
+    "B": {
+     "units": 1374,
+     "erroneous": 27,
+     "rate": 0.019650655021834062
+    },
+    "C": {
+     "units": 1365,
+     "erroneous": 147,
+     "rate": 0.1076923076923077
+    },
+    "C_ext": {
+     "units": 900,
+     "erroneous": 20,
+     "rate": 0.022222222222222223
+    },
+    "D": {
+     "units": 184,
+     "erroneous": 10,
+     "rate": 0.05434782608695652
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 15920,
+     "erroneous_units": 226,
+     "normal_units": 14718,
+     "erroneous_rate": 0.014195979899497488,
+     "episodes": 30,
+     "episode_sequences": 10,
+     "episode_class": {
+      "B": 6,
+      "A": 5,
+      "C_ext": 3,
+      "D": 3,
+      "C": 13
+     },
+     "unit_class": {
+      "C_ext": 20,
+      "A": 22,
+      "B": 27,
+      "C": 147,
+      "D": 10
+     },
+     "temporal_only_episodes": 11,
+     "temporal_only_episodes_by_class": {
+      "D": 2,
+      "B": 1,
+      "C": 6,
+      "C_ext": 2
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 43,
+      "corrective_rate": 0.16279069767441862,
+      "from_context_units": 37,
+      "corrective_rate_from_context": 0.02702702702702703,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "B": 1374,
+       "A": 12097,
+       "C_ext": 900,
+       "C": 1365,
+       "D": 184
+      },
+      "centre_unobservable_units": 3639,
+      "B_share_of_centre_unobservable": 0.37757625721352017
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 15920,
+       "erroneous": 226,
+       "normal": 14718,
+       "flagged": 1054,
+       "precision": 0.054079696394686905,
+       "precision_vs_normal": 0.06354515050167224,
+       "recall": 0.252212389380531,
+       "fp_rate": 0.05707297187117815,
+       "base_rate": 0.014195979899497488,
+       "episodes": 30,
+       "episodes_caught": 18,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 15920,
+       "erroneous": 226,
+       "normal": 14718,
+       "flagged": 2309,
+       "precision": 0.08401905586834127,
+       "precision_vs_normal": 0.1076581576026637,
+       "recall": 0.8584070796460177,
+       "fp_rate": 0.10925397472482674,
+       "base_rate": 0.014195979899497488,
+       "episodes": 30,
+       "episodes_caught": 25,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.04411764705882353,
+      "precision_vs_normal": 0.05,
+      "recall": 0.02654867256637168,
+      "fp_rate": 0.0077456176110884635,
+      "flagged": 136,
+      "episodes_caught": 2,
+      "episode_catch": 0.06666666666666667,
+      "episodes_caught_by_class": {
+       "A": 2
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.07084019769357495,
+      "precision_vs_normal": 0.08921161825726141,
+      "recall": 0.1902654867256637,
+      "fp_rate": 0.02982742220410382,
+      "flagged": 607,
+      "episodes_caught": 13,
+      "episode_catch": 0.43333333333333335,
+      "episodes_caught_by_class": {
+       "A": 2,
+       "D": 2,
+       "B": 1,
+       "C": 6,
+       "C_ext": 2
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.16019417475728157,
+      "precision_vs_normal": 0.19760479041916168,
+      "recall": 0.14601769911504425,
+      "fp_rate": 0.009104497893735563,
+      "flagged": 206,
+      "episodes_caught": 10,
+      "episode_catch": 0.3333333333333333,
+      "episodes_caught_by_class": {
+       "A": 2,
+       "B": 1,
+       "C": 7
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 15920,
+     "erroneous_units": 226,
+     "normal_units": 14718,
+     "erroneous_rate": 0.014195979899497488,
+     "episodes": 30,
+     "episode_sequences": 10,
+     "episode_class": {
+      "B": 6,
+      "A": 5,
+      "C_ext": 3,
+      "D": 3,
+      "C": 13
+     },
+     "unit_class": {
+      "C_ext": 20,
+      "A": 22,
+      "B": 27,
+      "C": 147,
+      "D": 10
+     },
+     "temporal_only_episodes": 12,
+     "temporal_only_episodes_by_class": {
+      "B": 2,
+      "C": 9,
+      "D": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 69,
+      "corrective_rate": 0.6376811594202898,
+      "from_context_units": 53,
+      "corrective_rate_from_context": 0.5283018867924528,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "B": 1374,
+       "A": 12097,
+       "C_ext": 900,
+       "C": 1365,
+       "D": 184
+      },
+      "centre_unobservable_units": 3639,
+      "B_share_of_centre_unobservable": 0.37757625721352017
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 15920,
+       "erroneous": 226,
+       "normal": 14718,
+       "flagged": 1054,
+       "precision": 0.054079696394686905,
+       "precision_vs_normal": 0.06354515050167224,
+       "recall": 0.252212389380531,
+       "fp_rate": 0.05707297187117815,
+       "base_rate": 0.014195979899497488,
+       "episodes": 30,
+       "episodes_caught": 18,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 15920,
+       "erroneous": 226,
+       "normal": 14718,
+       "flagged": 2309,
+       "precision": 0.08401905586834127,
+       "precision_vs_normal": 0.1076581576026637,
+       "recall": 0.8584070796460177,
+       "fp_rate": 0.10925397472482674,
+       "base_rate": 0.014195979899497488,
+       "episodes": 30,
+       "episodes_caught": 25,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.5161290322580645,
+      "precision_vs_normal": 1.0,
+      "recall": 0.07079646017699115,
+      "fp_rate": 0.0,
+      "flagged": 31,
+      "episodes_caught": 6,
+      "episode_catch": 0.2,
+      "episodes_caught_by_class": {
+       "A": 4,
+       "B": 1,
+       "C_ext": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.17922077922077922,
+      "precision_vs_normal": 0.23,
+      "recall": 0.3053097345132743,
+      "fp_rate": 0.01569506726457399,
+      "flagged": 385,
+      "episodes_caught": 18,
+      "episode_catch": 0.6,
+      "episodes_caught_by_class": {
+       "A": 4,
+       "B": 3,
+       "C": 9,
+       "D": 1,
+       "C_ext": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.5175438596491229,
+      "precision_vs_normal": 1.0,
+      "recall": 0.2610619469026549,
+      "fp_rate": 0.0,
+      "flagged": 114,
+      "episodes_caught": 17,
+      "episode_catch": 0.5666666666666667,
+      "episodes_caught_by_class": {
+       "A": 4,
+       "B": 3,
+       "C": 7,
+       "D": 1,
+       "C_ext": 2
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 3980,
+     "erroneous_units": 15,
+     "normal_units": 3762,
+     "erroneous_rate": 0.0037688442211055275,
+     "episodes": 4,
+     "episode_sequences": 4,
+     "episode_class": {
+      "B": 1,
+      "A": 3
+     },
+     "unit_class": {
+      "A": 14,
+      "B": 1
+     },
+     "temporal_only_episodes": 0,
+     "temporal_only_episodes_by_class": {},
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 6,
+      "corrective_rate": 1.0,
+      "from_context_units": 0,
+      "corrective_rate_from_context": null,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 3926,
+       "B": 54
+      },
+      "centre_unobservable_units": 54,
+      "B_share_of_centre_unobservable": 1.0
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 3980,
+       "erroneous": 15,
+       "normal": 3762,
+       "flagged": 266,
+       "precision": 0.022556390977443608,
+       "precision_vs_normal": 0.025974025974025976,
+       "recall": 0.4,
+       "fp_rate": 0.05980861244019139,
+       "base_rate": 0.0037688442211055275,
+       "episodes": 4,
+       "episodes_caught": 2,
+       "tau_deg": 30.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": 0.6,
+      "precision_vs_normal": 0.75,
+      "recall": 0.4,
+      "fp_rate": 0.000531632110579479,
+      "flagged": 10,
+      "episodes_caught": 1,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.6,
+      "precision_vs_normal": 0.75,
+      "recall": 0.4,
+      "fp_rate": 0.000531632110579479,
+      "flagged": 10,
+      "episodes_caught": 1,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.5454545454545454,
+      "precision_vs_normal": 0.75,
+      "recall": 0.4,
+      "fp_rate": 0.000531632110579479,
+      "flagged": 11,
+      "episodes_caught": 1,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     }
+    },
+    "M_motion": {
+     "units": 14708,
+     "erroneous_units": 28,
+     "normal_units": 14469,
+     "erroneous_rate": 0.0019037258634756595,
+     "episodes": 9,
+     "episode_sequences": 5,
+     "episode_class": {
+      "B": 3,
+      "A": 2,
+      "C_ext": 3,
+      "C": 1
+     },
+     "unit_class": {
+      "A": 4,
+      "C_ext": 6,
+      "B": 12,
+      "C": 6
+     },
+     "temporal_only_episodes": 4,
+     "temporal_only_episodes_by_class": {
+      "B": 2,
+      "C": 1,
+      "C_ext": 1
+     },
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "B": 1276,
+       "A": 11235,
+       "C_ext": 792,
+       "C": 1242,
+       "D": 163
+      },
+      "centre_unobservable_units": 3310,
+      "B_share_of_centre_unobservable": 0.38549848942598186
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 14708,
+       "erroneous": 28,
+       "normal": 14469,
+       "flagged": 983,
+       "precision": 0.02034587995930824,
+       "precision_vs_normal": 0.02188183807439825,
+       "recall": 0.7142857142857143,
+       "fp_rate": 0.06178726933443915,
+       "base_rate": 0.0019037258634756595,
+       "episodes": 9,
+       "episodes_caught": 9,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 14708,
+       "erroneous": 28,
+       "normal": 14469,
+       "flagged": 2094,
+       "precision": 0.008118433619866285,
+       "precision_vs_normal": 0.008590197069226882,
+       "recall": 0.6071428571428571,
+       "fp_rate": 0.13560024880779598,
+       "base_rate": 0.0019037258634756595,
+       "episodes": 9,
+       "episodes_caught": 6,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.0,
+      "precision_vs_normal": 0.0,
+      "recall": 0.0,
+      "fp_rate": 0.015066694311977331,
+      "flagged": 224,
+      "episodes_caught": 0,
+      "episode_catch": 0.0,
+      "episodes_caught_by_class": {}
+     },
+     "oracle_temporal": {
+      "precision": 0.03183023872679045,
+      "precision_vs_normal": 0.034383954154727794,
+      "recall": 0.42857142857142855,
+      "fp_rate": 0.02329117423457046,
+      "flagged": 377,
+      "episodes_caught": 4,
+      "episode_catch": 0.4444444444444444,
+      "episodes_caught_by_class": {
+       "B": 2,
+       "C": 1,
+       "C_ext": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.028846153846153848,
+      "precision_vs_normal": 0.03116883116883117,
+      "recall": 0.42857142857142855,
+      "fp_rate": 0.025779252194346534,
+      "flagged": 416,
+      "episodes_caught": 4,
+      "episode_catch": 0.4444444444444444,
+      "episodes_caught_by_class": {
+       "B": 2,
+       "C": 1,
+       "C_ext": 1
+      }
+     }
+    }
+   }
+  },
+  "P_W:VAL": {
+   "distribution": {
+    "frames": 655,
+    "sequences": 5,
+    "mpjpe_mm": {
+     "median": 42.48823942949089,
+     "p90": 69.82586695595003,
+     "p99": 97.91991661280181
+    },
+    "torso_err_deg": {
+     "median": 6.795721934191058,
+     "p90": 14.695160092236435,
+     "p99": 25.34417443721587
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 8.906851372897396,
+      "p90": 21.62241897221431,
+      "p99": 34.66635125285217
+     },
+     "right arm": {
+      "median": 8.159809822756271,
+      "p90": 16.2408748575928,
+      "p99": 22.656383006419848
+     },
+     "left leg": {
+      "median": 4.558671556107508,
+      "p90": 9.313069180661117,
+      "p99": 12.919423557374584
+     },
+     "right leg": {
+      "median": 4.968534841416232,
+      "p90": 9.765289056256227,
+      "p99": 19.043664451806784
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.012213740458015267,
+     "right arm": 0.004580152671755725,
+     "left leg": 0.0,
+     "right leg": 0.0015267175572519084,
+     "torso": 0.0061068702290076335
+    },
+    "limb_observable_rate": 0.7461832061068703,
+    "torso_observable_rate": 0.9877862595419847,
+    "detector_limb_rate": 0.8538167938931298,
+    "geometry_vs_detector_agreement": 0.8312977099236641,
+    "D_rate": 0.0064885496183206106
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 1948,
+     "erroneous": 4,
+     "rate": 0.002053388090349076
+    },
+    "B": {
+     "units": 331,
+     "erroneous": 0,
+     "rate": 0.0
+    },
+    "C": {
+     "units": 148,
+     "erroneous": 5,
+     "rate": 0.033783783783783786
+    },
+    "C_ext": {
+     "units": 176,
+     "erroneous": 0,
+     "rate": 0.0
+    },
+    "D": {
+     "units": 17,
+     "erroneous": 3,
+     "rate": 0.17647058823529413
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 2620,
+     "erroneous_units": 12,
+     "normal_units": 2377,
+     "erroneous_rate": 0.004580152671755725,
+     "episodes": 4,
+     "episode_sequences": 1,
+     "episode_class": {
+      "D": 1,
+      "C": 1,
+      "A": 2
+     },
+     "unit_class": {
+      "D": 3,
+      "A": 4,
+      "C": 5
+     },
+     "temporal_only_episodes": 0,
+     "temporal_only_episodes_by_class": {},
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 1,
+      "corrective_rate": 1.0,
+      "from_context_units": 0,
+      "corrective_rate_from_context": null,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "D": 17,
+       "A": 1948,
+       "B": 331,
+       "C_ext": 176,
+       "C": 148
+      },
+      "centre_unobservable_units": 655,
+      "B_share_of_centre_unobservable": 0.5053435114503817
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 2620,
+       "erroneous": 12,
+       "normal": 2377,
+       "flagged": 54,
+       "precision": 0.05555555555555555,
+       "precision_vs_normal": 0.06666666666666667,
+       "recall": 0.25,
+       "fp_rate": 0.01766933108960875,
+       "base_rate": 0.004580152671755725,
+       "episodes": 4,
+       "episodes_caught": 2,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 2620,
+       "erroneous": 12,
+       "normal": 2377,
+       "flagged": 383,
+       "precision": 0.020887728459530026,
+       "precision_vs_normal": 0.034482758620689655,
+       "recall": 0.6666666666666666,
+       "fp_rate": 0.09423643247791334,
+       "base_rate": 0.004580152671755725,
+       "episodes": 4,
+       "episodes_caught": 4,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.1,
+      "precision_vs_normal": 0.1,
+      "recall": 0.08333333333333333,
+      "fp_rate": 0.0037862852334875894,
+      "flagged": 10,
+      "episodes_caught": 1,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.013157894736842105,
+      "precision_vs_normal": 0.015625,
+      "recall": 0.08333333333333333,
+      "fp_rate": 0.026503996634413125,
+      "flagged": 76,
+      "episodes_caught": 1,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.1111111111111111,
+      "precision_vs_normal": 0.19047619047619047,
+      "recall": 0.3333333333333333,
+      "fp_rate": 0.00715187210769878,
+      "flagged": 36,
+      "episodes_caught": 2,
+      "episode_catch": 0.5,
+      "episodes_caught_by_class": {
+       "C": 1,
+       "A": 1
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 2620,
+     "erroneous_units": 12,
+     "normal_units": 2377,
+     "erroneous_rate": 0.004580152671755725,
+     "episodes": 4,
+     "episode_sequences": 1,
+     "episode_class": {
+      "D": 1,
+      "C": 1,
+      "A": 2
+     },
+     "unit_class": {
+      "D": 3,
+      "A": 4,
+      "C": 5
+     },
+     "temporal_only_episodes": 0,
+     "temporal_only_episodes_by_class": {},
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 4,
+      "corrective_rate": 1.0,
+      "from_context_units": 1,
+      "corrective_rate_from_context": 1.0,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "D": 17,
+       "A": 1948,
+       "B": 331,
+       "C_ext": 176,
+       "C": 148
+      },
+      "centre_unobservable_units": 655,
+      "B_share_of_centre_unobservable": 0.5053435114503817
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 2620,
+       "erroneous": 12,
+       "normal": 2377,
+       "flagged": 54,
+       "precision": 0.05555555555555555,
+       "precision_vs_normal": 0.06666666666666667,
+       "recall": 0.25,
+       "fp_rate": 0.01766933108960875,
+       "base_rate": 0.004580152671755725,
+       "episodes": 4,
+       "episodes_caught": 2,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 2620,
+       "erroneous": 12,
+       "normal": 2377,
+       "flagged": 383,
+       "precision": 0.020887728459530026,
+       "precision_vs_normal": 0.034482758620689655,
+       "recall": 0.6666666666666666,
+       "fp_rate": 0.09423643247791334,
+       "base_rate": 0.004580152671755725,
+       "episodes": 4,
+       "episodes_caught": 4,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.75,
+      "precision_vs_normal": 1.0,
+      "recall": 0.25,
+      "fp_rate": 0.0,
+      "flagged": 4,
+      "episodes_caught": 2,
+      "episode_catch": 0.5,
+      "episodes_caught_by_class": {
+       "D": 1,
+       "A": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.05,
+      "precision_vs_normal": 0.06557377049180328,
+      "recall": 0.3333333333333333,
+      "fp_rate": 0.023979806478754733,
+      "flagged": 80,
+      "episodes_caught": 2,
+      "episode_catch": 0.5,
+      "episodes_caught_by_class": {
+       "D": 1,
+       "A": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.375,
+      "precision_vs_normal": 1.0,
+      "recall": 0.75,
+      "fp_rate": 0.0,
+      "flagged": 24,
+      "episodes_caught": 3,
+      "episode_catch": 0.75,
+      "episodes_caught_by_class": {
+       "D": 1,
+       "C": 1,
+       "A": 1
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 655,
+     "erroneous_units": 4,
+     "normal_units": 594,
+     "erroneous_rate": 0.0061068702290076335,
+     "episodes": 1,
+     "episode_sequences": 1,
+     "episode_class": {
+      "A": 1
+     },
+     "unit_class": {
+      "A": 4
+     },
+     "temporal_only_episodes": 0,
+     "temporal_only_episodes_by_class": {},
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 3,
+      "corrective_rate": 1.0,
+      "from_context_units": 0,
+      "corrective_rate_from_context": null,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 647,
+       "B": 8
+      },
+      "centre_unobservable_units": 8,
+      "B_share_of_centre_unobservable": 1.0
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 655,
+       "erroneous": 4,
+       "normal": 594,
+       "flagged": 35,
+       "precision": 0.05714285714285714,
+       "precision_vs_normal": 0.06451612903225806,
+       "recall": 0.5,
+       "fp_rate": 0.04882154882154882,
+       "base_rate": 0.0061068702290076335,
+       "episodes": 1,
+       "episodes_caught": 1,
+       "tau_deg": 30.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": 1.0,
+      "precision_vs_normal": 1.0,
+      "recall": 0.75,
+      "fp_rate": 0.0,
+      "flagged": 3,
+      "episodes_caught": 1,
+      "episode_catch": 1.0,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 1.0,
+      "precision_vs_normal": 1.0,
+      "recall": 0.75,
+      "fp_rate": 0.0,
+      "flagged": 3,
+      "episodes_caught": 1,
+      "episode_catch": 1.0,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 1.0,
+      "precision_vs_normal": 1.0,
+      "recall": 0.75,
+      "fp_rate": 0.0,
+      "flagged": 3,
+      "episodes_caught": 1,
+      "episode_catch": 1.0,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     }
+    },
+    "M_motion": {
+     "units": 2436,
+     "erroneous_units": 3,
+     "normal_units": 2411,
+     "erroneous_rate": 0.0012315270935960591,
+     "episodes": 2,
+     "episode_sequences": 1,
+     "episode_class": {
+      "D": 1,
+      "A": 1
+     },
+     "unit_class": {
+      "D": 1,
+      "A": 2
+     },
+     "temporal_only_episodes": 1,
+     "temporal_only_episodes_by_class": {
+      "D": 1
+     },
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "D": 14,
+       "A": 1812,
+       "C_ext": 171,
+       "B": 303,
+       "C": 136
+      },
+      "centre_unobservable_units": 610,
+      "B_share_of_centre_unobservable": 0.4967213114754098
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 2436,
+       "erroneous": 3,
+       "normal": 2411,
+       "flagged": 47,
+       "precision": 0.06382978723404255,
+       "precision_vs_normal": 0.06818181818181818,
+       "recall": 1.0,
+       "fp_rate": 0.017005391953546247,
+       "base_rate": 0.0012315270935960591,
+       "episodes": 2,
+       "episodes_caught": 2,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 2436,
+       "erroneous": 3,
+       "normal": 2411,
+       "flagged": 352,
+       "precision": 0.002840909090909091,
+       "precision_vs_normal": 0.002881844380403458,
+       "recall": 0.3333333333333333,
+       "fp_rate": 0.1435089174616342,
+       "base_rate": 0.0012315270935960591,
+       "episodes": 2,
+       "episodes_caught": 1,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.0,
+      "precision_vs_normal": 0.0,
+      "recall": 0.0,
+      "fp_rate": 0.023226876814599753,
+      "flagged": 57,
+      "episodes_caught": 0,
+      "episode_catch": 0.0,
+      "episodes_caught_by_class": {}
+     },
+     "oracle_temporal": {
+      "precision": 0.008695652173913044,
+      "precision_vs_normal": 0.008849557522123894,
+      "recall": 0.3333333333333333,
+      "fp_rate": 0.046453753629199505,
+      "flagged": 115,
+      "episodes_caught": 1,
+      "episode_catch": 0.5,
+      "episodes_caught_by_class": {
+       "D": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.008130081300813009,
+      "precision_vs_normal": 0.008264462809917356,
+      "recall": 0.3333333333333333,
+      "fp_rate": 0.04977187888842804,
+      "flagged": 123,
+      "episodes_caught": 1,
+      "episode_catch": 0.5,
+      "episodes_caught_by_class": {
+       "D": 1
+      }
+     }
+    }
+   }
+  },
+  "POOLED_TRAINVAL": {
+   "distribution": {
+    "frames": 8042,
+    "sequences": 36,
+    "mpjpe_mm": {
+     "median": 46.098817880143926,
+     "p90": 79.34406061273253,
+     "p99": 132.84374376134969
+    },
+    "torso_err_deg": {
+     "median": 8.097797410136858,
+     "p90": 15.670891114640824,
+     "p99": 27.495380175877695
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 8.903839440561516,
+      "p90": 22.0276351832149,
+      "p99": 49.26359819238153
+     },
+     "right arm": {
+      "median": 9.272698344914442,
+      "p90": 22.87525660173496,
+      "p99": 54.87317900277562
+     },
+     "left leg": {
+      "median": 5.7157012377540575,
+      "p90": 13.724459324449354,
+      "p99": 24.09201103530703
+     },
+     "right leg": {
+      "median": 6.172390918114722,
+      "p90": 14.32866075474057,
+      "p99": 29.183956886930403
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.05259885600596866,
+     "right arm": 0.05098234270082069,
+     "left leg": 0.006963441929868192,
+     "right leg": 0.009077343944292465,
+     "torso": 0.007212136284506341
+    },
+    "limb_observable_rate": 0.7625901517035564,
+    "torso_observable_rate": 0.9687888584929122,
+    "detector_limb_rate": 0.8680987316587914,
+    "geometry_vs_detector_agreement": 0.8243596120368067,
+    "D_rate": 0.02707659786122855,
+    "camera_alignment": {
+     "torso_err_median_ray": 8.097797410136858,
+     "torso_err_median_noray": 11.19388588696698,
+     "limb_err_median_ray": 7.528724807807871,
+     "limb_err_median_noray": 10.579013055664504
+    }
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 24298,
+     "erroneous": 247,
+     "rate": 0.010165445715696764
+    },
+    "B": {
+     "units": 2850,
+     "erroneous": 93,
+     "rate": 0.03263157894736842
+    },
+    "C": {
+     "units": 2538,
+     "erroneous": 417,
+     "rate": 0.16430260047281323
+    },
+    "C_ext": {
+     "units": 1611,
+     "erroneous": 82,
+     "rate": 0.05090006207324643
+    },
+    "D": {
+     "units": 871,
+     "erroneous": 123,
+     "rate": 0.14121699196326062
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 32168,
+     "erroneous_units": 962,
+     "normal_units": 27237,
+     "erroneous_rate": 0.029905496145237503,
+     "episodes": 195,
+     "episode_sequences": 20,
+     "episode_class": {
+      "A": 67,
+      "C": 59,
+      "C_ext": 13,
+      "B": 24,
+      "D": 32
+     },
+     "unit_class": {
+      "D": 123,
+      "A": 247,
+      "C": 417,
+      "C_ext": 82,
+      "B": 93
+     },
+     "temporal_only_episodes": 48,
+     "temporal_only_episodes_by_class": {
+      "C": 23,
+      "B": 12,
+      "C_ext": 7,
+      "D": 6
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 227,
+      "corrective_rate": 0.47577092511013214,
+      "from_context_units": 129,
+      "corrective_rate_from_context": 0.07751937984496124,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "D": 871,
+       "A": 24298,
+       "B": 2850,
+       "C_ext": 1611,
+       "C": 2538
+      },
+      "centre_unobservable_units": 6999,
+      "B_share_of_centre_unobservable": 0.4072010287183883
+     },
+     "ci": {
+      "c": {
+       "recall": [
+        0.029495374363458064,
+        0.17312587932900433
+       ],
+       "fp_rate": [
+        0.01110810140816747,
+        0.023671018830068495
+       ],
+       "precision": [
+        0.035866892962773456,
+        0.1508445019381262
+       ]
+      },
+      "t_flag": {
+       "recall": [
+        0.10647658730158731,
+        0.3601978307427175
+       ],
+       "fp_rate": [
+        0.030231896491383362,
+        0.05097223511624582
+       ],
+       "precision": [
+        0.054625574638051295,
+        0.1556419463063646
+       ]
+      }
+     },
+     "oracle_center": {
+      "precision": 0.09829488465396188,
+      "precision_vs_normal": 0.1678082191780822,
+      "recall": 0.10187110187110188,
+      "fp_rate": 0.017843374821015532,
+      "flagged": 997,
+      "episodes_caught": 45,
+      "episode_catch": 0.23076923076923078,
+      "episodes_caught_by_class": {
+       "A": 36,
+       "C": 3,
+       "C_ext": 2,
+       "D": 3,
+       "B": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.11176760216642048,
+      "precision_vs_normal": 0.1708051166290444,
+      "recall": 0.23596673596673598,
+      "fp_rate": 0.040459668832837685,
+      "flagged": 2031,
+      "episodes_caught": 93,
+      "episode_catch": 0.47692307692307695,
+      "episodes_caught_by_class": {
+       "A": 36,
+       "C": 26,
+       "B": 13,
+       "D": 9,
+       "C_ext": 9
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.21442495126705652,
+      "precision_vs_normal": 0.36789297658862874,
+      "recall": 0.34303534303534305,
+      "fp_rate": 0.02081727062451812,
+      "flagged": 1539,
+      "episodes_caught": 115,
+      "episode_catch": 0.5897435897435898,
+      "episodes_caught_by_class": {
+       "A": 37,
+       "C": 38,
+       "C_ext": 7,
+       "B": 12,
+       "D": 21
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 32168,
+     "erroneous_units": 962,
+     "normal_units": 27237,
+     "erroneous_rate": 0.029905496145237503,
+     "episodes": 195,
+     "episode_sequences": 20,
+     "episode_class": {
+      "A": 67,
+      "C": 59,
+      "C_ext": 13,
+      "B": 24,
+      "D": 32
+     },
+     "unit_class": {
+      "D": 123,
+      "A": 247,
+      "C": 417,
+      "C_ext": 82,
+      "B": 93
+     },
+     "temporal_only_episodes": 36,
+     "temporal_only_episodes_by_class": {
+      "C": 21,
+      "B": 10,
+      "C_ext": 4,
+      "D": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 312,
+      "corrective_rate": 0.8653846153846154,
+      "from_context_units": 154,
+      "corrective_rate_from_context": 0.7272727272727273,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "D": 871,
+       "A": 24298,
+       "B": 2850,
+       "C_ext": 1611,
+       "C": 2538
+      },
+      "centre_unobservable_units": 6999,
+      "B_share_of_centre_unobservable": 0.4072010287183883
+     },
+     "ci": {
+      "c": {
+       "recall": [
+        0.07510257790328669,
+        0.2637934170439708
+       ],
+       "fp_rate": [
+        0.0,
+        0.0
+       ],
+       "precision": [
+        0.18203331862312444,
+        0.35412260488020453
+       ]
+      },
+      "t_flag": {
+       "recall": [
+        0.16201478274885447,
+        0.5104010025062656
+       ],
+       "fp_rate": [
+        0.009914402246390942,
+        0.02106903614986844
+       ],
+       "precision": [
+        0.14810553410553412,
+        0.3031940553999377
+       ]
+      }
+     },
+     "oracle_center": {
+      "precision": 0.27335640138408307,
+      "precision_vs_normal": 1.0,
+      "recall": 0.16424116424116425,
+      "fp_rate": 0.0,
+      "flagged": 578,
+      "episodes_caught": 69,
+      "episode_catch": 0.35384615384615387,
+      "episodes_caught_by_class": {
+       "A": 50,
+       "C_ext": 2,
+       "B": 5,
+       "C": 6,
+       "D": 6
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.23214285714285715,
+      "precision_vs_normal": 0.4279835390946502,
+      "recall": 0.32432432432432434,
+      "fp_rate": 0.015310056173587399,
+      "flagged": 1344,
+      "episodes_caught": 105,
+      "episode_catch": 0.5384615384615384,
+      "episodes_caught_by_class": {
+       "A": 50,
+       "C": 27,
+       "B": 15,
+       "D": 7,
+       "C_ext": 6
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.4369414101290963,
+      "precision_vs_normal": 1.0,
+      "recall": 0.4573804573804574,
+      "fp_rate": 0.0,
+      "flagged": 1007,
+      "episodes_caught": 134,
+      "episode_catch": 0.6871794871794872,
+      "episodes_caught_by_class": {
+       "A": 50,
+       "C": 40,
+       "C_ext": 11,
+       "B": 16,
+       "D": 17
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 8042,
+     "erroneous_units": 58,
+     "normal_units": 7105,
+     "erroneous_rate": 0.007212136284506341,
+     "episodes": 17,
+     "episode_sequences": 8,
+     "episode_class": {
+      "A": 11,
+      "B": 2,
+      "C": 4
+     },
+     "unit_class": {
+      "A": 38,
+      "B": 3,
+      "C": 17
+     },
+     "temporal_only_episodes": 1,
+     "temporal_only_episodes_by_class": {
+      "B": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 15,
+      "corrective_rate": 0.9333333333333333,
+      "from_context_units": 2,
+      "corrective_rate_from_context": 0.5,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 7791,
+       "B": 89,
+       "C": 162
+      },
+      "centre_unobservable_units": 251,
+      "B_share_of_centre_unobservable": 0.3545816733067729
+     },
+     "ci": {
+      "c": {
+       "recall": [
+        0.0,
+        0.6136800699300698
+       ],
+       "fp_rate": [
+        0.0,
+        0.0019103039451594743
+       ],
+       "precision": [
+        0.0,
+        1.0
+       ]
+      },
+      "t_flag": {
+       "recall": [
+        0.04540513833992095,
+        0.6923076923076923
+       ],
+       "fp_rate": [
+        0.0,
+        0.0019103039451594743
+       ],
+       "precision": [
+        0.2,
+        1.0
+       ]
+      }
+     },
+     "oracle_center": {
+      "precision": 0.6190476190476191,
+      "precision_vs_normal": 0.6842105263157895,
+      "recall": 0.22413793103448276,
+      "fp_rate": 0.000844475721323012,
+      "flagged": 21,
+      "episodes_caught": 5,
+      "episode_catch": 0.29411764705882354,
+      "episodes_caught_by_class": {
+       "A": 5
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.6521739130434783,
+      "precision_vs_normal": 0.7142857142857143,
+      "recall": 0.25862068965517243,
+      "fp_rate": 0.000844475721323012,
+      "flagged": 23,
+      "episodes_caught": 6,
+      "episode_catch": 0.35294117647058826,
+      "episodes_caught_by_class": {
+       "A": 5,
+       "B": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.6896551724137931,
+      "precision_vs_normal": 0.7692307692307693,
+      "recall": 0.3448275862068966,
+      "fp_rate": 0.000844475721323012,
+      "flagged": 29,
+      "episodes_caught": 8,
+      "episode_catch": 0.47058823529411764,
+      "episodes_caught_by_class": {
+       "A": 5,
+       "B": 1,
+       "C": 2
+      }
+     }
+    },
+    "M_motion": {
+     "units": 30100,
+     "erroneous_units": 74,
+     "normal_units": 29365,
+     "erroneous_rate": 0.002458471760797342,
+     "episodes": 41,
+     "episode_sequences": 11,
+     "episode_class": {
+      "C_ext": 7,
+      "A": 15,
+      "B": 6,
+      "D": 4,
+      "C": 9
+     },
+     "unit_class": {
+      "D": 5,
+      "A": 24,
+      "C_ext": 11,
+      "B": 17,
+      "C": 17
+     },
+     "temporal_only_episodes": 11,
+     "temporal_only_episodes_by_class": {
+      "C": 2,
+      "D": 1,
+      "C_ext": 2,
+      "A": 1,
+      "B": 5
+     },
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "D": 766,
+       "A": 22887,
+       "C_ext": 1460,
+       "B": 2650,
+       "C": 2337
+      },
+      "centre_unobservable_units": 6447,
+      "B_share_of_centre_unobservable": 0.41104389638591593
+     },
+     "ci": {
+      "c": {
+       "recall": [
+        0.0,
+        0.05715659340659339
+       ],
+       "fp_rate": [
+        0.017544784349797837,
+        0.031113714353479788
+       ],
+       "precision": [
+        0.0,
+        0.005490172571536738
+       ]
+      },
+      "t_flag": {
+       "recall": [
+        0.13333333333333333,
+        0.48940038684719533
+       ],
+       "fp_rate": [
+        0.02723463244482442,
+        0.048337787635603986
+       ],
+       "precision": [
+        0.005276887980609287,
+        0.03490758166420216
+       ]
+      }
+     },
+     "oracle_center": {
+      "precision": 0.0025380710659898475,
+      "precision_vs_normal": 0.002699055330634278,
+      "recall": 0.02702702702702703,
+      "fp_rate": 0.025166013962199897,
+      "flagged": 788,
+      "episodes_caught": 2,
+      "episode_catch": 0.04878048780487805,
+      "episodes_caught_by_class": {
+       "A": 2
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.01700404858299595,
+      "precision_vs_normal": 0.01837270341207349,
+      "recall": 0.28378378378378377,
+      "fp_rate": 0.038208751915545715,
+      "flagged": 1235,
+      "episodes_caught": 13,
+      "episode_catch": 0.3170731707317073,
+      "episodes_caught_by_class": {
+       "C": 2,
+       "A": 3,
+       "D": 1,
+       "C_ext": 2,
+       "B": 5
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.016818500350385426,
+      "precision_vs_normal": 0.018376722817764167,
+      "recall": 0.32432432432432434,
+      "fp_rate": 0.04365741529031159,
+      "flagged": 1427,
+      "episodes_caught": 15,
+      "episode_catch": 0.36585365853658536,
+      "episodes_caught_by_class": {
+       "C_ext": 3,
+       "C": 2,
+       "A": 3,
+       "D": 2,
+       "B": 5
+      }
+     }
+    }
+   }
+  },
+  "HELD_OUT_VAL": {
+   "distribution": {
+    "frames": 4062,
+    "sequences": 12,
+    "mpjpe_mm": {
+     "median": 53.72317836882297,
+     "p90": 85.3471474308306,
+     "p99": 153.96228333556812
+    },
+    "torso_err_deg": {
+     "median": 9.519488945701884,
+     "p90": 17.46372447758691,
+     "p99": 31.421165690462644
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 11.235651342144939,
+      "p90": 25.494580462519274,
+      "p99": 51.52194517963674
+     },
+     "right arm": {
+      "median": 10.905855450728673,
+      "p90": 27.853971670270358,
+      "p99": 61.09171291470954
+     },
+     "left leg": {
+      "median": 8.023297720473517,
+      "p90": 15.71824011150648,
+      "p99": 32.070185977023705
+     },
+     "right leg": {
+      "median": 9.054643414669684,
+      "p90": 16.693600256464237,
+      "p99": 35.844548212883794
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.06770064007877892,
+     "right arm": 0.08394879369768588,
+     "left leg": 0.012555391432791729,
+     "right leg": 0.016986706056129987,
+     "torso": 0.010585918266863614
+    },
+    "limb_observable_rate": 0.7568931560807484,
+    "torso_observable_rate": 0.9515017232890202,
+    "detector_limb_rate": 0.8809699655342196,
+    "geometry_vs_detector_agreement": 0.8131462333825702,
+    "D_rate": 0.042282127031019204,
+    "camera_alignment": {
+     "torso_err_median_ray": 9.519488945701884,
+     "torso_err_median_noray": 11.19388588696698,
+     "limb_err_median_ray": 9.684569304471811,
+     "limb_err_median_noray": 10.579013055664504
+    }
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 12201,
+     "erroneous": 225,
+     "rate": 0.018441111384312762
+    },
+    "B": {
+     "units": 1476,
+     "erroneous": 66,
+     "rate": 0.044715447154471545
+    },
+    "C": {
+     "units": 1173,
+     "erroneous": 270,
+     "rate": 0.23017902813299232
+    },
+    "C_ext": {
+     "units": 711,
+     "erroneous": 62,
+     "rate": 0.08720112517580872
+    },
+    "D": {
+     "units": 687,
+     "erroneous": 113,
+     "rate": 0.16448326055312956
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 16248,
+     "erroneous_units": 736,
+     "normal_units": 12519,
+     "erroneous_rate": 0.04529788281634663,
+     "episodes": 165,
+     "episode_sequences": 12,
+     "episode_class": {
+      "A": 62,
+      "C": 46,
+      "C_ext": 10,
+      "B": 18,
+      "D": 29
+     },
+     "unit_class": {
+      "D": 113,
+      "A": 225,
+      "C": 270,
+      "C_ext": 62,
+      "B": 66
+     },
+     "temporal_only_episodes": 37,
+     "temporal_only_episodes_by_class": {
+      "C": 17,
+      "B": 11,
+      "C_ext": 5,
+      "D": 4
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 184,
+      "corrective_rate": 0.5489130434782609,
+      "from_context_units": 92,
+      "corrective_rate_from_context": 0.09782608695652174,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "D": 687,
+       "A": 12201,
+       "B": 1476,
+       "C_ext": 711,
+       "C": 1173
+      },
+      "centre_unobservable_units": 3360,
+      "B_share_of_centre_unobservable": 0.4392857142857143
+     },
+     "oracle_center": {
+      "precision": 0.10685249709639953,
+      "precision_vs_normal": 0.19827586206896552,
+      "recall": 0.125,
+      "fp_rate": 0.02971483345315121,
+      "flagged": 861,
+      "episodes_caught": 43,
+      "episode_catch": 0.2606060606060606,
+      "episodes_caught_by_class": {
+       "A": 34,
+       "C": 3,
+       "C_ext": 2,
+       "D": 3,
+       "B": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.12921348314606743,
+      "precision_vs_normal": 0.21723730814639905,
+      "recall": 0.25,
+      "fp_rate": 0.0529595015576324,
+      "flagged": 1424,
+      "episodes_caught": 80,
+      "episode_catch": 0.48484848484848486,
+      "episodes_caught_by_class": {
+       "A": 34,
+       "C": 20,
+       "B": 12,
+       "D": 7,
+       "C_ext": 7
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.22280570142535633,
+      "precision_vs_normal": 0.40684931506849314,
+      "recall": 0.40353260869565216,
+      "fp_rate": 0.034587427110791595,
+      "flagged": 1333,
+      "episodes_caught": 105,
+      "episode_catch": 0.6363636363636364,
+      "episodes_caught_by_class": {
+       "A": 35,
+       "C": 31,
+       "C_ext": 7,
+       "B": 11,
+       "D": 21
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 16248,
+     "erroneous_units": 736,
+     "normal_units": 12519,
+     "erroneous_rate": 0.04529788281634663,
+     "episodes": 165,
+     "episode_sequences": 12,
+     "episode_class": {
+      "A": 62,
+      "C": 46,
+      "C_ext": 10,
+      "B": 18,
+      "D": 29
+     },
+     "unit_class": {
+      "D": 113,
+      "A": 225,
+      "C": 270,
+      "C_ext": 62,
+      "B": 66
+     },
+     "temporal_only_episodes": 24,
+     "temporal_only_episodes_by_class": {
+      "C": 12,
+      "B": 8,
+      "C_ext": 4
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 243,
+      "corrective_rate": 0.9300411522633745,
+      "from_context_units": 101,
+      "corrective_rate_from_context": 0.8316831683168316,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "D": 687,
+       "A": 12201,
+       "B": 1476,
+       "C_ext": 711,
+       "C": 1173
+      },
+      "centre_unobservable_units": 3360,
+      "B_share_of_centre_unobservable": 0.4392857142857143
+     },
+     "oracle_center": {
+      "precision": 0.2595978062157221,
+      "precision_vs_normal": 1.0,
+      "recall": 0.19293478260869565,
+      "fp_rate": 0.0,
+      "flagged": 547,
+      "episodes_caught": 63,
+      "episode_catch": 0.38181818181818183,
+      "episodes_caught_by_class": {
+       "A": 46,
+       "B": 4,
+       "C": 6,
+       "D": 6,
+       "C_ext": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.2533889468196038,
+      "precision_vs_normal": 0.5664335664335665,
+      "recall": 0.33016304347826086,
+      "fp_rate": 0.014857416726575605,
+      "flagged": 959,
+      "episodes_caught": 87,
+      "episode_catch": 0.5272727272727272,
+      "episodes_caught_by_class": {
+       "A": 46,
+       "C": 18,
+       "B": 12,
+       "D": 6,
+       "C_ext": 5
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.42665173572228443,
+      "precision_vs_normal": 1.0,
+      "recall": 0.5176630434782609,
+      "fp_rate": 0.0,
+      "flagged": 893,
+      "episodes_caught": 117,
+      "episode_catch": 0.7090909090909091,
+      "episodes_caught_by_class": {
+       "A": 46,
+       "C": 33,
+       "C_ext": 9,
+       "B": 13,
+       "D": 16
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 4062,
+     "erroneous_units": 43,
+     "normal_units": 3343,
+     "erroneous_rate": 0.010585918266863614,
+     "episodes": 13,
+     "episode_sequences": 4,
+     "episode_class": {
+      "A": 8,
+      "B": 1,
+      "C": 4
+     },
+     "unit_class": {
+      "A": 24,
+      "B": 2,
+      "C": 17
+     },
+     "temporal_only_episodes": 1,
+     "temporal_only_episodes_by_class": {
+      "B": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 9,
+      "corrective_rate": 0.8888888888888888,
+      "from_context_units": 2,
+      "corrective_rate_from_context": 0.5,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 3865,
+       "B": 35,
+       "C": 162
+      },
+      "centre_unobservable_units": 197,
+      "B_share_of_centre_unobservable": 0.17766497461928935
+     },
+     "oracle_center": {
+      "precision": 0.6363636363636364,
+      "precision_vs_normal": 0.6363636363636364,
+      "recall": 0.16279069767441862,
+      "fp_rate": 0.0011965300628178283,
+      "flagged": 11,
+      "episodes_caught": 4,
+      "episode_catch": 0.3076923076923077,
+      "episodes_caught_by_class": {
+       "A": 4
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.6923076923076923,
+      "precision_vs_normal": 0.6923076923076923,
+      "recall": 0.20930232558139536,
+      "fp_rate": 0.0011965300628178283,
+      "flagged": 13,
+      "episodes_caught": 5,
+      "episode_catch": 0.38461538461538464,
+      "episodes_caught_by_class": {
+       "A": 4,
+       "B": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.7777777777777778,
+      "precision_vs_normal": 0.7777777777777778,
+      "recall": 0.32558139534883723,
+      "fp_rate": 0.0011965300628178283,
+      "flagged": 18,
+      "episodes_caught": 7,
+      "episode_catch": 0.5384615384615384,
+      "episodes_caught_by_class": {
+       "A": 4,
+       "B": 1,
+       "C": 2
+      }
+     }
+    },
+    "M_motion": {
+     "units": 15392,
+     "erroneous_units": 46,
+     "normal_units": 14896,
+     "erroneous_rate": 0.0029885654885654887,
+     "episodes": 32,
+     "episode_sequences": 7,
+     "episode_class": {
+      "C_ext": 4,
+      "A": 13,
+      "B": 3,
+      "D": 4,
+      "C": 8
+     },
+     "unit_class": {
+      "D": 5,
+      "A": 20,
+      "C_ext": 5,
+      "B": 5,
+      "C": 11
+     },
+     "temporal_only_episodes": 7,
+     "temporal_only_episodes_by_class": {
+      "D": 1,
+      "C_ext": 1,
+      "A": 1,
+      "B": 3,
+      "C": 1
+     },
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "D": 603,
+       "A": 11652,
+       "C_ext": 668,
+       "B": 1374,
+       "C": 1095
+      },
+      "centre_unobservable_units": 3137,
+      "B_share_of_centre_unobservable": 0.4379980873445968
+     },
+     "oracle_center": {
+      "precision": 0.0035460992907801418,
+      "precision_vs_normal": 0.0038240917782026767,
+      "recall": 0.043478260869565216,
+      "fp_rate": 0.03497583243823845,
+      "flagged": 564,
+      "episodes_caught": 2,
+      "episode_catch": 0.0625,
+      "episodes_caught_by_class": {
+       "A": 2
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.01048951048951049,
+      "precision_vs_normal": 0.011335012594458438,
+      "recall": 0.1956521739130435,
+      "fp_rate": 0.05269871106337272,
+      "flagged": 858,
+      "episodes_caught": 9,
+      "episode_catch": 0.28125,
+      "episodes_caught_by_class": {
+       "A": 3,
+       "D": 1,
+       "C_ext": 1,
+       "B": 3,
+       "C": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.011869436201780416,
+      "precision_vs_normal": 0.013029315960912053,
+      "recall": 0.2608695652173913,
+      "fp_rate": 0.06102309344790548,
+      "flagged": 1011,
+      "episodes_caught": 11,
+      "episode_catch": 0.34375,
+      "episodes_caught_by_class": {
+       "C_ext": 2,
+       "A": 3,
+       "D": 2,
+       "B": 3,
+       "C": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "test_descriptive": {
+  "P_H:TEST": {
+   "distribution": {
+    "frames": 7076,
+    "sequences": 24,
+    "mpjpe_mm": {
+     "median": 64.06086977046118,
+     "p90": 99.92300993993362,
+     "p99": 148.54776630855662
+    },
+    "torso_err_deg": {
+     "median": 10.411419448323162,
+     "p90": 18.83469615175251,
+     "p99": 28.818828708766638
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 12.215554463577492,
+      "p90": 25.97506350750443,
+      "p99": 56.10167616670998
+     },
+     "right arm": {
+      "median": 11.49731950919348,
+      "p90": 25.836547336715277,
+      "p99": 50.20315588438426
+     },
+     "left leg": {
+      "median": 9.755440734846292,
+      "p90": 22.432604473867244,
+      "p99": 36.65955711798161
+     },
+     "right leg": {
+      "median": 10.180308828525584,
+      "p90": 22.71943946801555,
+      "p99": 36.86163898214068
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.071368004522329,
+     "right arm": 0.06571509327303561,
+     "left leg": 0.032645562464669306,
+     "right leg": 0.032362916902204636,
+     "torso": 0.0072074618428490675
+    },
+    "limb_observable_rate": 0.7891464104013567,
+    "torso_observable_rate": 0.996184284906727,
+    "detector_limb_rate": 0.8491732617297908,
+    "geometry_vs_detector_agreement": 0.853907574901074,
+    "D_rate": 0.006006218202374223,
+    "camera_alignment": {
+     "torso_err_median_ray": 10.411419448323162,
+     "torso_err_median_noray": 12.222260727339961,
+     "limb_err_median_ray": 10.870622368277562,
+     "limb_err_median_noray": 11.307081541815473
+    }
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 22220,
+     "erroneous": 581,
+     "rate": 0.02614761476147615
+    },
+    "B": {
+     "units": 2266,
+     "erroneous": 150,
+     "rate": 0.06619593998234775
+    },
+    "C": {
+     "units": 1861,
+     "erroneous": 460,
+     "rate": 0.24717893605588392
+    },
+    "C_ext": {
+     "units": 1787,
+     "erroneous": 218,
+     "rate": 0.12199216564073867
+    },
+    "D": {
+     "units": 170,
+     "erroneous": 21,
+     "rate": 0.12352941176470589
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 28304,
+     "erroneous_units": 1430,
+     "normal_units": 19501,
+     "erroneous_rate": 0.05052289429055964,
+     "episodes": 486,
+     "episode_sequences": 23,
+     "episode_class": {
+      "C": 121,
+      "A": 212,
+      "B": 59,
+      "D": 12,
+      "C_ext": 82
+     },
+     "unit_class": {
+      "C": 460,
+      "D": 21,
+      "C_ext": 218,
+      "A": 581,
+      "B": 150
+     },
+     "temporal_only_episodes": 84,
+     "temporal_only_episodes_by_class": {
+      "C": 19,
+      "B": 32,
+      "C_ext": 33
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 499,
+      "corrective_rate": 0.7735470941883767,
+      "from_context_units": 159,
+      "corrective_rate_from_context": 0.2893081761006289,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 22220,
+       "B": 2266,
+       "C_ext": 1787,
+       "C": 1861,
+       "D": 170
+      },
+      "centre_unobservable_units": 5914,
+      "B_share_of_centre_unobservable": 0.3831586066959757
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 28304,
+       "erroneous": 1430,
+       "normal": 19501,
+       "flagged": 313,
+       "precision": 0.26198083067092653,
+       "precision_vs_normal": 0.38497652582159625,
+       "recall": 0.057342657342657345,
+       "fp_rate": 0.0067176042254243375,
+       "base_rate": 0.05052289429055964,
+       "episodes": 486,
+       "episodes_caught": 46,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 28304,
+       "erroneous": 1430,
+       "normal": 19501,
+       "flagged": 4269,
+       "precision": 0.17240571562426799,
+       "precision_vs_normal": 0.32930648769574944,
+       "recall": 0.5146853146853146,
+       "fp_rate": 0.07686785293061894,
+       "base_rate": 0.05052289429055964,
+       "episodes": 486,
+       "episodes_caught": 279,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.14449638759031025,
+      "precision_vs_normal": 0.27732463295269166,
+      "recall": 0.23776223776223776,
+      "fp_rate": 0.045433567509358494,
+      "flagged": 2353,
+      "episodes_caught": 144,
+      "episode_catch": 0.2962962962962963,
+      "episodes_caught_by_class": {
+       "A": 132,
+       "D": 6,
+       "B": 4,
+       "C": 2
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.1539173349784084,
+      "precision_vs_normal": 0.2828798185941043,
+      "recall": 0.34895104895104895,
+      "fp_rate": 0.06486846828367776,
+      "flagged": 3242,
+      "episodes_caught": 228,
+      "episode_catch": 0.4691358024691358,
+      "episodes_caught_by_class": {
+       "C": 21,
+       "A": 132,
+       "D": 6,
+       "B": 36,
+       "C_ext": 33
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.2246808510638298,
+      "precision_vs_normal": 0.4342105263157895,
+      "recall": 0.5538461538461539,
+      "fp_rate": 0.0529203630583047,
+      "flagged": 3525,
+      "episodes_caught": 309,
+      "episode_catch": 0.6358024691358025,
+      "episodes_caught_by_class": {
+       "C": 79,
+       "A": 133,
+       "D": 6,
+       "B": 34,
+       "C_ext": 57
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 28304,
+     "erroneous_units": 1430,
+     "normal_units": 19501,
+     "erroneous_rate": 0.05052289429055964,
+     "episodes": 486,
+     "episode_sequences": 23,
+     "episode_class": {
+      "C": 121,
+      "A": 212,
+      "B": 59,
+      "D": 12,
+      "C_ext": 82
+     },
+     "unit_class": {
+      "C": 460,
+      "D": 21,
+      "C_ext": 218,
+      "A": 581,
+      "B": 150
+     },
+     "temporal_only_episodes": 57,
+     "temporal_only_episodes_by_class": {
+      "B": 24,
+      "C": 14,
+      "C_ext": 18,
+      "A": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 582,
+      "corrective_rate": 0.9570446735395189,
+      "from_context_units": 115,
+      "corrective_rate_from_context": 0.782608695652174,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 22220,
+       "B": 2266,
+       "C_ext": 1787,
+       "C": 1861,
+       "D": 170
+      },
+      "centre_unobservable_units": 5914,
+      "B_share_of_centre_unobservable": 0.3831586066959757
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 28304,
+       "erroneous": 1430,
+       "normal": 19501,
+       "flagged": 313,
+       "precision": 0.26198083067092653,
+       "precision_vs_normal": 0.38497652582159625,
+       "recall": 0.057342657342657345,
+       "fp_rate": 0.0067176042254243375,
+       "base_rate": 0.05052289429055964,
+       "episodes": 486,
+       "episodes_caught": 46,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 28304,
+       "erroneous": 1430,
+       "normal": 19501,
+       "flagged": 4269,
+       "precision": 0.17240571562426799,
+       "precision_vs_normal": 0.32930648769574944,
+       "recall": 0.5146853146853146,
+       "fp_rate": 0.07686785293061894,
+       "base_rate": 0.05052289429055964,
+       "episodes": 486,
+       "episodes_caught": 279,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.21227272727272728,
+      "precision_vs_normal": 1.0,
+      "recall": 0.3265734265734266,
+      "fp_rate": 0.0,
+      "flagged": 2200,
+      "episodes_caught": 181,
+      "episode_catch": 0.3724279835390947,
+      "episodes_caught_by_class": {
+       "A": 168,
+       "C": 2,
+       "B": 7,
+       "D": 3,
+       "C_ext": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.20630981921304503,
+      "precision_vs_normal": 0.7265917602996255,
+      "recall": 0.406993006993007,
+      "fp_rate": 0.011230193323419312,
+      "flagged": 2821,
+      "episodes_caught": 238,
+      "episode_catch": 0.4897119341563786,
+      "episodes_caught_by_class": {
+       "C": 16,
+       "A": 169,
+       "B": 31,
+       "C_ext": 19,
+       "D": 3
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.27923930269413627,
+      "precision_vs_normal": 1.0,
+      "recall": 0.6160839160839161,
+      "fp_rate": 0.0,
+      "flagged": 3155,
+      "episodes_caught": 327,
+      "episode_catch": 0.6728395061728395,
+      "episodes_caught_by_class": {
+       "C": 65,
+       "A": 169,
+       "B": 33,
+       "C_ext": 56,
+       "D": 4
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 7076,
+     "erroneous_units": 51,
+     "normal_units": 5554,
+     "erroneous_rate": 0.0072074618428490675,
+     "episodes": 31,
+     "episode_sequences": 12,
+     "episode_class": {
+      "A": 29,
+      "B": 2
+     },
+     "unit_class": {
+      "A": 47,
+      "B": 4
+     },
+     "temporal_only_episodes": 1,
+     "temporal_only_episodes_by_class": {
+      "B": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 8,
+      "corrective_rate": 1.0,
+      "from_context_units": 1,
+      "corrective_rate_from_context": 1.0,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 7049,
+       "B": 26,
+       "C_ext": 1
+      },
+      "centre_unobservable_units": 27,
+      "B_share_of_centre_unobservable": 0.9629629629629629
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 7076,
+       "erroneous": 51,
+       "normal": 5554,
+       "flagged": 74,
+       "precision": 0.013513513513513514,
+       "precision_vs_normal": 0.02127659574468085,
+       "recall": 0.0196078431372549,
+       "fp_rate": 0.008282319049333813,
+       "base_rate": 0.0072074618428490675,
+       "episodes": 31,
+       "episodes_caught": 1,
+       "tau_deg": 30.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": 0.875,
+      "precision_vs_normal": 0.875,
+      "recall": 0.13725490196078433,
+      "fp_rate": 0.00018005041411595248,
+      "flagged": 8,
+      "episodes_caught": 6,
+      "episode_catch": 0.1935483870967742,
+      "episodes_caught_by_class": {
+       "A": 6
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.7272727272727273,
+      "precision_vs_normal": 0.8888888888888888,
+      "recall": 0.1568627450980392,
+      "fp_rate": 0.00018005041411595248,
+      "flagged": 11,
+      "episodes_caught": 7,
+      "episode_catch": 0.22580645161290322,
+      "episodes_caught_by_class": {
+       "A": 6,
+       "B": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.75,
+      "precision_vs_normal": 0.9,
+      "recall": 0.17647058823529413,
+      "fp_rate": 0.00018005041411595248,
+      "flagged": 12,
+      "episodes_caught": 8,
+      "episode_catch": 0.25806451612903225,
+      "episodes_caught_by_class": {
+       "A": 6,
+       "B": 2
+      }
+     }
+    },
+    "M_motion": {
+     "units": 26788,
+     "erroneous_units": 85,
+     "normal_units": 26219,
+     "erroneous_rate": 0.0031730625653277585,
+     "episodes": 55,
+     "episode_sequences": 16,
+     "episode_class": {
+      "C": 25,
+      "B": 11,
+      "A": 9,
+      "C_ext": 8,
+      "D": 2
+     },
+     "unit_class": {
+      "C": 45,
+      "B": 13,
+      "A": 14,
+      "C_ext": 11,
+      "D": 2
+     },
+     "temporal_only_episodes": 14,
+     "temporal_only_episodes_by_class": {
+      "B": 8,
+      "C": 4,
+      "C_ext": 1,
+      "A": 1
+     },
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "A": 21279,
+       "B": 2094,
+       "C_ext": 1593,
+       "C": 1688,
+       "D": 134
+      },
+      "centre_unobservable_units": 5375,
+      "B_share_of_centre_unobservable": 0.38958139534883723
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 26788,
+       "erroneous": 85,
+       "normal": 26219,
+       "flagged": 295,
+       "precision": 0.2271186440677966,
+       "precision_vs_normal": 0.26587301587301587,
+       "recall": 0.788235294117647,
+       "fp_rate": 0.007055951790686144,
+       "base_rate": 0.0031730625653277585,
+       "episodes": 55,
+       "episodes_caught": 41,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 26788,
+       "erroneous": 85,
+       "normal": 26219,
+       "flagged": 3680,
+       "precision": 0.017934782608695653,
+       "precision_vs_normal": 0.01913598144389678,
+       "recall": 0.7764705882352941,
+       "fp_rate": 0.1290285670696823,
+       "base_rate": 0.0031730625653277585,
+       "episodes": 55,
+       "episodes_caught": 47,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.00380517503805175,
+      "precision_vs_normal": 0.004016064257028112,
+      "recall": 0.058823529411764705,
+      "fp_rate": 0.04729394713757199,
+      "flagged": 1314,
+      "episodes_caught": 4,
+      "episode_catch": 0.07272727272727272,
+      "episodes_caught_by_class": {
+       "D": 1,
+       "A": 3
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.010793308148947653,
+      "precision_vs_normal": 0.011534025374855825,
+      "recall": 0.23529411764705882,
+      "fp_rate": 0.06537243983370838,
+      "flagged": 1853,
+      "episodes_caught": 18,
+      "episode_catch": 0.32727272727272727,
+      "episodes_caught_by_class": {
+       "B": 8,
+       "C": 4,
+       "C_ext": 1,
+       "A": 4,
+       "D": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.019944341372912802,
+      "precision_vs_normal": 0.021662468513853905,
+      "recall": 0.5058823529411764,
+      "fp_rate": 0.07406842366222968,
+      "flagged": 2156,
+      "episodes_caught": 31,
+      "episode_catch": 0.5636363636363636,
+      "episodes_caught_by_class": {
+       "C": 16,
+       "A": 4,
+       "B": 8,
+       "D": 1,
+       "C_ext": 2
+      }
+     }
+    }
+   }
+  },
+  "P_W:TEST": {
+   "distribution": {
+    "frames": 4876,
+    "sequences": 9,
+    "mpjpe_mm": {
+     "median": 51.52747077179126,
+     "p90": 70.10227269719317,
+     "p99": 106.85315518272571
+    },
+    "torso_err_deg": {
+     "median": 7.5999205966759735,
+     "p90": 12.337909007511138,
+     "p99": 19.883881705430575
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 7.880278063944441,
+      "p90": 15.012809285309725,
+      "p99": 27.138816740126327
+     },
+     "right arm": {
+      "median": 8.20542422578437,
+      "p90": 16.069175846495625,
+      "p99": 30.772209616395912
+     },
+     "left leg": {
+      "median": 6.419643775732347,
+      "p90": 12.098196578745169,
+      "p99": 27.505668567927323
+     },
+     "right leg": {
+      "median": 6.301268104053278,
+      "p90": 11.836054653246501,
+      "p99": 28.556128893410758
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.006562756357670222,
+     "right arm": 0.01066447908121411,
+     "left leg": 0.0075881870385561935,
+     "right leg": 0.007793273174733388,
+     "torso": 0.00020508613617719443
+    },
+    "limb_observable_rate": 0.8444421657095981,
+    "torso_observable_rate": 0.998974569319114,
+    "detector_limb_rate": 0.9003794093519278,
+    "geometry_vs_detector_agreement": 0.8918683347005743,
+    "D_rate": 0.003947908121410992
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 16412,
+     "erroneous": 32,
+     "rate": 0.0019497928345113332
+    },
+    "B": {
+     "units": 1498,
+     "erroneous": 21,
+     "rate": 0.014018691588785047
+    },
+    "C": {
+     "units": 364,
+     "erroneous": 52,
+     "rate": 0.14285714285714285
+    },
+    "C_ext": {
+     "units": 1153,
+     "erroneous": 40,
+     "rate": 0.03469210754553339
+    },
+    "D": {
+     "units": 77,
+     "erroneous": 14,
+     "rate": 0.18181818181818182
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 19504,
+     "erroneous_units": 159,
+     "normal_units": 17882,
+     "erroneous_rate": 0.008152173913043478,
+     "episodes": 36,
+     "episode_sequences": 6,
+     "episode_class": {
+      "C_ext": 3,
+      "B": 6,
+      "A": 13,
+      "C": 12,
+      "D": 2
+     },
+     "unit_class": {
+      "C_ext": 40,
+      "B": 21,
+      "A": 32,
+      "C": 52,
+      "D": 14
+     },
+     "temporal_only_episodes": 6,
+     "temporal_only_episodes_by_class": {
+      "B": 3,
+      "C": 3
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 39,
+      "corrective_rate": 0.5897435897435898,
+      "from_context_units": 20,
+      "corrective_rate_from_context": 0.2,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "C": 364,
+       "A": 16412,
+       "C_ext": 1153,
+       "B": 1498,
+       "D": 77
+      },
+      "centre_unobservable_units": 3015,
+      "B_share_of_centre_unobservable": 0.496849087893864
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 19504,
+       "erroneous": 159,
+       "normal": 17882,
+       "flagged": 436,
+       "precision": 0.034403669724770644,
+       "precision_vs_normal": 0.04983388704318937,
+       "recall": 0.09433962264150944,
+       "fp_rate": 0.015993736718487864,
+       "base_rate": 0.008152173913043478,
+       "episodes": 36,
+       "episodes_caught": 11,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 19504,
+       "erroneous": 159,
+       "normal": 17882,
+       "flagged": 1943,
+       "precision": 0.05815748841996912,
+       "precision_vs_normal": 0.0814121037463977,
+       "recall": 0.710691823899371,
+       "fp_rate": 0.0713007493568952,
+       "base_rate": 0.008152173913043478,
+       "episodes": 36,
+       "episodes_caught": 26,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.049738219895287955,
+      "precision_vs_normal": 0.06551724137931035,
+      "recall": 0.11949685534591195,
+      "fp_rate": 0.015154904373112628,
+      "flagged": 382,
+      "episodes_caught": 8,
+      "episode_catch": 0.2222222222222222,
+      "episodes_caught_by_class": {
+       "B": 1,
+       "A": 5,
+       "D": 2
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.0491183879093199,
+      "precision_vs_normal": 0.06132075471698113,
+      "recall": 0.24528301886792453,
+      "fp_rate": 0.03338552734593446,
+      "flagged": 794,
+      "episodes_caught": 14,
+      "episode_catch": 0.3888888888888889,
+      "episodes_caught_by_class": {
+       "B": 4,
+       "A": 5,
+       "D": 2,
+       "C": 3
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.15833333333333333,
+      "precision_vs_normal": 0.23002421307506055,
+      "recall": 0.5974842767295597,
+      "fp_rate": 0.017783245721955037,
+      "flagged": 600,
+      "episodes_caught": 21,
+      "episode_catch": 0.5833333333333334,
+      "episodes_caught_by_class": {
+       "C": 8,
+       "A": 5,
+       "D": 2,
+       "C_ext": 3,
+       "B": 3
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 19504,
+     "erroneous_units": 159,
+     "normal_units": 17882,
+     "erroneous_rate": 0.008152173913043478,
+     "episodes": 36,
+     "episode_sequences": 6,
+     "episode_class": {
+      "C_ext": 3,
+      "B": 6,
+      "A": 13,
+      "C": 12,
+      "D": 2
+     },
+     "unit_class": {
+      "C_ext": 40,
+      "B": 21,
+      "A": 32,
+      "C": 52,
+      "D": 14
+     },
+     "temporal_only_episodes": 5,
+     "temporal_only_episodes_by_class": {
+      "C": 4,
+      "B": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 34,
+      "corrective_rate": 0.8529411764705882,
+      "from_context_units": 14,
+      "corrective_rate_from_context": 0.6428571428571429,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "C": 364,
+       "A": 16412,
+       "C_ext": 1153,
+       "B": 1498,
+       "D": 77
+      },
+      "centre_unobservable_units": 3015,
+      "B_share_of_centre_unobservable": 0.496849087893864
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 19504,
+       "erroneous": 159,
+       "normal": 17882,
+       "flagged": 436,
+       "precision": 0.034403669724770644,
+       "precision_vs_normal": 0.04983388704318937,
+       "recall": 0.09433962264150944,
+       "fp_rate": 0.015993736718487864,
+       "base_rate": 0.008152173913043478,
+       "episodes": 36,
+       "episodes_caught": 11,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 19504,
+       "erroneous": 159,
+       "normal": 17882,
+       "flagged": 1943,
+       "precision": 0.05815748841996912,
+       "precision_vs_normal": 0.0814121037463977,
+       "recall": 0.710691823899371,
+       "fp_rate": 0.0713007493568952,
+       "base_rate": 0.008152173913043478,
+       "episodes": 36,
+       "episodes_caught": 26,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.18691588785046728,
+      "precision_vs_normal": 1.0,
+      "recall": 0.12578616352201258,
+      "fp_rate": 0.0,
+      "flagged": 107,
+      "episodes_caught": 10,
+      "episode_catch": 0.2777777777777778,
+      "episodes_caught_by_class": {
+       "B": 1,
+       "A": 8,
+       "D": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.0776255707762557,
+      "precision_vs_normal": 0.11971830985915492,
+      "recall": 0.2138364779874214,
+      "fp_rate": 0.013980539089587294,
+      "flagged": 438,
+      "episodes_caught": 15,
+      "episode_catch": 0.4166666666666667,
+      "episodes_caught_by_class": {
+       "C": 4,
+       "B": 2,
+       "A": 8,
+       "D": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.2680965147453083,
+      "precision_vs_normal": 1.0,
+      "recall": 0.6289308176100629,
+      "fp_rate": 0.0,
+      "flagged": 373,
+      "episodes_caught": 23,
+      "episode_catch": 0.6388888888888888,
+      "episodes_caught_by_class": {
+       "C": 11,
+       "D": 1,
+       "B": 1,
+       "A": 8,
+       "C_ext": 2
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 4876,
+     "erroneous_units": 1,
+     "normal_units": 4679,
+     "erroneous_rate": 0.00020508613617719443,
+     "episodes": 1,
+     "episode_sequences": 1,
+     "episode_class": {
+      "A": 1
+     },
+     "unit_class": {
+      "A": 1
+     },
+     "temporal_only_episodes": 0,
+     "temporal_only_episodes_by_class": {},
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 0,
+      "corrective_rate": null,
+      "from_context_units": 0,
+      "corrective_rate_from_context": null,
+      "corrective_rate_from_centre": null
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 4871,
+       "B": 5
+      },
+      "centre_unobservable_units": 5,
+      "B_share_of_centre_unobservable": 1.0
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 4876,
+       "erroneous": 1,
+       "normal": 4679,
+       "flagged": 75,
+       "precision": 0.013333333333333334,
+       "precision_vs_normal": 0.01639344262295082,
+       "recall": 1.0,
+       "fp_rate": 0.012823252831801668,
+       "base_rate": 0.00020508613617719443,
+       "episodes": 1,
+       "episodes_caught": 1,
+       "tau_deg": 30.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": null,
+      "precision_vs_normal": null,
+      "recall": 0.0,
+      "fp_rate": 0.0,
+      "flagged": 0,
+      "episodes_caught": 0,
+      "episode_catch": 0.0,
+      "episodes_caught_by_class": {}
+     },
+     "oracle_temporal": {
+      "precision": null,
+      "precision_vs_normal": null,
+      "recall": 0.0,
+      "fp_rate": 0.0,
+      "flagged": 0,
+      "episodes_caught": 0,
+      "episode_catch": 0.0,
+      "episodes_caught_by_class": {}
+     },
+     "oracle_unrestricted": {
+      "precision": null,
+      "precision_vs_normal": null,
+      "recall": 0.0,
+      "fp_rate": 0.0,
+      "flagged": 0,
+      "episodes_caught": 0,
+      "episode_catch": 0.0,
+      "episodes_caught_by_class": {}
+     }
+    },
+    "M_motion": {
+     "units": 18832,
+     "erroneous_units": 4,
+     "normal_units": 18441,
+     "erroneous_rate": 0.00021240441801189465,
+     "episodes": 4,
+     "episode_sequences": 3,
+     "episode_class": {
+      "A": 3,
+      "C_ext": 1
+     },
+     "unit_class": {
+      "C_ext": 1,
+      "A": 3
+     },
+     "temporal_only_episodes": 0,
+     "temporal_only_episodes_by_class": {},
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "C": 346,
+       "A": 15940,
+       "C_ext": 1063,
+       "B": 1412,
+       "D": 71
+      },
+      "centre_unobservable_units": 2821,
+      "B_share_of_centre_unobservable": 0.500531726338178
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 18832,
+       "erroneous": 4,
+       "normal": 18441,
+       "flagged": 422,
+       "precision": 0.0071090047393364926,
+       "precision_vs_normal": 0.008645533141210375,
+       "recall": 0.75,
+       "fp_rate": 0.018654086004012797,
+       "base_rate": 0.00021240441801189465,
+       "episodes": 4,
+       "episodes_caught": 3,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": {
+       "units": 18832,
+       "erroneous": 4,
+       "normal": 18441,
+       "flagged": 1770,
+       "precision": 0.0011299435028248588,
+       "precision_vs_normal": 0.0012399256044637321,
+       "recall": 0.5,
+       "fp_rate": 0.08735968765251342,
+       "base_rate": 0.00021240441801189465,
+       "episodes": 4,
+       "episodes_caught": 2,
+       "tau_deg": null
+      }
+     },
+     "oracle_center": {
+      "precision": 0.0025380710659898475,
+      "precision_vs_normal": 0.0026246719160104987,
+      "recall": 0.25,
+      "fp_rate": 0.020606257795130416,
+      "flagged": 394,
+      "episodes_caught": 1,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.001639344262295082,
+      "precision_vs_normal": 0.0017421602787456446,
+      "recall": 0.25,
+      "fp_rate": 0.031072067675288757,
+      "flagged": 610,
+      "episodes_caught": 1,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.001443001443001443,
+      "precision_vs_normal": 0.001579778830963665,
+      "recall": 0.25,
+      "fp_rate": 0.034271460332953745,
+      "flagged": 693,
+      "episodes_caught": 1,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 1
+      }
+     }
+    }
+   }
+  },
+  "P_X:TEST": {
+   "distribution": {
+    "frames": 2728,
+    "sequences": 6,
+    "mpjpe_mm": {
+     "median": 100.16850853389673,
+     "p90": 131.63809014501277,
+     "p99": 173.571882052742
+    },
+    "torso_err_deg": {
+     "median": 12.55547167571237,
+     "p90": 24.263539933105474,
+     "p99": 45.63588628651275
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 13.87843078093581,
+      "p90": 26.42405065384832,
+      "p99": 49.66773611710757
+     },
+     "right arm": {
+      "median": 13.766166140093661,
+      "p90": 29.297093335800827,
+      "p99": 67.51433579120099
+     },
+     "left leg": {
+      "median": 10.075170535682403,
+      "p90": 17.232012349995376,
+      "p99": 31.01731396777623
+     },
+     "right leg": {
+      "median": 11.324308884568438,
+      "p90": 19.24727057118551,
+      "p99": 37.86367245325299
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.07294721407624634,
+     "right arm": 0.09604105571847507,
+     "left leg": 0.012829912023460411,
+     "right leg": 0.016495601173020527,
+     "torso": 0.047653958944281524
+    },
+    "limb_observable_rate": 0.7435850439882697,
+    "torso_observable_rate": 1.0,
+    "detector_limb_rate": 0.0,
+    "geometry_vs_detector_agreement": null,
+    "D_rate": null,
+    "camera_alignment": {
+     "torso_err_median_ray": 12.55547167571237,
+     "torso_err_median_noray": 14.327579688355904,
+     "limb_err_median_ray": 12.111064063923692,
+     "limb_err_median_noray": 12.059527988078058
+    }
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 8114,
+     "erroneous": 267,
+     "rate": 0.03290608824254375
+    },
+    "B": {
+     "units": 243,
+     "erroneous": 26,
+     "rate": 0.10699588477366255
+    },
+    "C": {
+     "units": 1357,
+     "erroneous": 138,
+     "rate": 0.1016949152542373
+    },
+    "C_ext": {
+     "units": 1198,
+     "erroneous": 110,
+     "rate": 0.09181969949916527
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 10912,
+     "erroneous_units": 541,
+     "normal_units": 7390,
+     "erroneous_rate": 0.049578445747800584,
+     "episodes": 174,
+     "episode_sequences": 6,
+     "episode_class": {
+      "C_ext": 34,
+      "C": 69,
+      "A": 68,
+      "B": 3
+     },
+     "unit_class": {
+      "C_ext": 110,
+      "A": 267,
+      "C": 138,
+      "B": 26
+     },
+     "temporal_only_episodes": 5,
+     "temporal_only_episodes_by_class": {
+      "C_ext": 2,
+      "B": 1,
+      "C": 2
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 206,
+      "corrective_rate": 0.7087378640776699,
+      "from_context_units": 72,
+      "corrective_rate_from_context": 0.16666666666666666,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 8114,
+       "C_ext": 1198,
+       "C": 1357,
+       "B": 243
+      },
+      "centre_unobservable_units": 2798,
+      "B_share_of_centre_unobservable": 0.08684774839170836
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 10912,
+       "erroneous": 541,
+       "normal": 7390,
+       "flagged": 2004,
+       "precision": 0.09580838323353294,
+       "precision_vs_normal": 0.1415929203539823,
+       "recall": 0.35489833641404805,
+       "fp_rate": 0.15751014884979703,
+       "base_rate": 0.049578445747800584,
+       "episodes": 174,
+       "episodes_caught": 77,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": 0.13009708737864079,
+      "precision_vs_normal": 0.1950509461426492,
+      "recall": 0.2476894639556377,
+      "fp_rate": 0.07483085250338295,
+      "flagged": 1030,
+      "episodes_caught": 36,
+      "episode_catch": 0.20689655172413793,
+      "episodes_caught_by_class": {
+       "A": 32,
+       "C_ext": 1,
+       "B": 2,
+       "C": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.15968992248062017,
+      "precision_vs_normal": 0.23198198198198197,
+      "recall": 0.3807763401109057,
+      "fp_rate": 0.09228687415426251,
+      "flagged": 1290,
+      "episodes_caught": 41,
+      "episode_catch": 0.23563218390804597,
+      "episodes_caught_by_class": {
+       "A": 32,
+       "C_ext": 3,
+       "B": 3,
+       "C": 3
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.16335978835978837,
+      "precision_vs_normal": 0.2502532928064843,
+      "recall": 0.4565619223659889,
+      "fp_rate": 0.10013531799729364,
+      "flagged": 1512,
+      "episodes_caught": 80,
+      "episode_catch": 0.45977011494252873,
+      "episodes_caught_by_class": {
+       "C": 31,
+       "A": 32,
+       "C_ext": 14,
+       "B": 3
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 10912,
+     "erroneous_units": 541,
+     "normal_units": 7390,
+     "erroneous_rate": 0.049578445747800584,
+     "episodes": 174,
+     "episode_sequences": 6,
+     "episode_class": {
+      "C_ext": 34,
+      "C": 69,
+      "A": 68,
+      "B": 3
+     },
+     "unit_class": {
+      "C_ext": 110,
+      "A": 267,
+      "C": 138,
+      "B": 26
+     },
+     "temporal_only_episodes": 3,
+     "temporal_only_episodes_by_class": {
+      "C_ext": 1,
+      "C": 2
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 232,
+      "corrective_rate": 0.9525862068965517,
+      "from_context_units": 55,
+      "corrective_rate_from_context": 0.8,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 8114,
+       "C_ext": 1198,
+       "C": 1357,
+       "B": 243
+      },
+      "centre_unobservable_units": 2798,
+      "B_share_of_centre_unobservable": 0.08684774839170836
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 10912,
+       "erroneous": 541,
+       "normal": 7390,
+       "flagged": 2004,
+       "precision": 0.09580838323353294,
+       "precision_vs_normal": 0.1415929203539823,
+       "recall": 0.35489833641404805,
+       "fp_rate": 0.15751014884979703,
+       "base_rate": 0.049578445747800584,
+       "episodes": 174,
+       "episodes_caught": 77,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": 0.5057142857142857,
+      "precision_vs_normal": 1.0,
+      "recall": 0.32717190388170053,
+      "fp_rate": 0.0,
+      "flagged": 350,
+      "episodes_caught": 50,
+      "episode_catch": 0.28735632183908044,
+      "episodes_caught_by_class": {
+       "A": 39,
+       "C_ext": 3,
+       "C": 5,
+       "B": 3
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.4803312629399586,
+      "precision_vs_normal": 0.8821292775665399,
+      "recall": 0.4288354898336414,
+      "fp_rate": 0.004194857916102842,
+      "flagged": 483,
+      "episodes_caught": 53,
+      "episode_catch": 0.3045977011494253,
+      "episodes_caught_by_class": {
+       "A": 39,
+       "C_ext": 4,
+       "C": 7,
+       "B": 3
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.5826645264847512,
+      "precision_vs_normal": 1.0,
+      "recall": 0.6709796672828097,
+      "fp_rate": 0.0,
+      "flagged": 623,
+      "episodes_caught": 105,
+      "episode_catch": 0.603448275862069,
+      "episodes_caught_by_class": {
+       "C_ext": 22,
+       "C": 41,
+       "A": 39,
+       "B": 3
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 2728,
+     "erroneous_units": 130,
+     "normal_units": 1713,
+     "erroneous_rate": 0.047653958944281524,
+     "episodes": 48,
+     "episode_sequences": 5,
+     "episode_class": {
+      "A": 48
+     },
+     "unit_class": {
+      "A": 130
+     },
+     "temporal_only_episodes": 0,
+     "temporal_only_episodes_by_class": {},
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 28,
+      "corrective_rate": 1.0,
+      "from_context_units": 0,
+      "corrective_rate_from_context": null,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 2728
+      },
+      "centre_unobservable_units": 0,
+      "B_share_of_centre_unobservable": null
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 2728,
+       "erroneous": 130,
+       "normal": 1713,
+       "flagged": 876,
+       "precision": 0.05251141552511415,
+       "precision_vs_normal": 0.08288288288288288,
+       "recall": 0.35384615384615387,
+       "fp_rate": 0.2971395213076474,
+       "base_rate": 0.047653958944281524,
+       "episodes": 48,
+       "episodes_caught": 27,
+       "tau_deg": 30.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": 0.24561403508771928,
+      "precision_vs_normal": 0.3888888888888889,
+      "recall": 0.2153846153846154,
+      "fp_rate": 0.02568593111500292,
+      "flagged": 114,
+      "episodes_caught": 9,
+      "episode_catch": 0.1875,
+      "episodes_caught_by_class": {
+       "A": 9
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.24561403508771928,
+      "precision_vs_normal": 0.3888888888888889,
+      "recall": 0.2153846153846154,
+      "fp_rate": 0.02568593111500292,
+      "flagged": 114,
+      "episodes_caught": 9,
+      "episode_catch": 0.1875,
+      "episodes_caught_by_class": {
+       "A": 9
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.24561403508771928,
+      "precision_vs_normal": 0.3888888888888889,
+      "recall": 0.2153846153846154,
+      "fp_rate": 0.02568593111500292,
+      "flagged": 114,
+      "episodes_caught": 9,
+      "episode_catch": 0.1875,
+      "episodes_caught_by_class": {
+       "A": 9
+      }
+     }
+    },
+    "M_motion": {
+     "units": 10268,
+     "erroneous_units": 70,
+     "normal_units": 9605,
+     "erroneous_rate": 0.006817296455005843,
+     "episodes": 24,
+     "episode_sequences": 5,
+     "episode_class": {
+      "C_ext": 6,
+      "C": 7,
+      "A": 8,
+      "B": 3
+     },
+     "unit_class": {
+      "C_ext": 13,
+      "C": 9,
+      "A": 29,
+      "B": 19
+     },
+     "temporal_only_episodes": 6,
+     "temporal_only_episodes_by_class": {
+      "A": 2,
+      "C": 1,
+      "B": 2,
+      "C_ext": 1
+     },
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "A": 7671,
+       "C_ext": 1114,
+       "C": 1272,
+       "B": 211
+      },
+      "centre_unobservable_units": 2597,
+      "B_share_of_centre_unobservable": 0.08124759337697343
+     },
+     "condition_A": {
+      "A1_instability": {
+       "units": 10268,
+       "erroneous": 70,
+       "normal": 9605,
+       "flagged": 1941,
+       "precision": 0.034518289541473464,
+       "precision_vs_normal": 0.03983353151010702,
+       "recall": 0.9571428571428572,
+       "fp_rate": 0.168141592920354,
+       "base_rate": 0.006817296455005843,
+       "episodes": 24,
+       "episodes_caught": 23,
+       "tau_deg": 45.0
+      },
+      "A2_detector_low_conf": null
+     },
+     "oracle_center": {
+      "precision": 0.018367346938775512,
+      "precision_vs_normal": 0.022670025188916875,
+      "recall": 0.12857142857142856,
+      "fp_rate": 0.040395627277459656,
+      "flagged": 490,
+      "episodes_caught": 2,
+      "episode_catch": 0.08333333333333333,
+      "episodes_caught_by_class": {
+       "A": 2
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.04059539918809202,
+      "precision_vs_normal": 0.04862236628849271,
+      "recall": 0.42857142857142855,
+      "fp_rate": 0.06111400312337324,
+      "flagged": 739,
+      "episodes_caught": 8,
+      "episode_catch": 0.3333333333333333,
+      "episodes_caught_by_class": {
+       "A": 4,
+       "C": 1,
+       "B": 2,
+       "C_ext": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.042821158690176324,
+      "precision_vs_normal": 0.05089820359281437,
+      "recall": 0.4857142857142857,
+      "fp_rate": 0.06600728787090057,
+      "flagged": 794,
+      "episodes_caught": 12,
+      "episode_catch": 0.5,
+      "episodes_caught_by_class": {
+       "C": 4,
+       "A": 4,
+       "B": 2,
+       "C_ext": 2
+      }
+     }
+    }
+   }
+  },
+  "POOLED_3DPW_TEST": {
+   "distribution": {
+    "frames": 11952,
+    "sequences": 24,
+    "mpjpe_mm": {
+     "median": 58.81336768587825,
+     "p90": 90.50172186389881,
+     "p99": 138.38252475979456
+    },
+    "torso_err_deg": {
+     "median": 9.032863741220087,
+     "p90": 16.782605756115125,
+     "p99": 27.591782285406566
+    },
+    "limb_err_deg": {
+     "left arm": {
+      "median": 10.006394529349414,
+      "p90": 21.971403453702138,
+      "p99": 50.596094478930965
+     },
+     "right arm": {
+      "median": 9.766605695463587,
+      "p90": 22.0446587390482,
+      "p99": 45.6948252641873
+     },
+     "left leg": {
+      "median": 8.047208025297762,
+      "p90": 19.462802706960552,
+      "p99": 34.398427302883654
+     },
+     "right leg": {
+      "median": 8.345793225227801,
+      "p90": 19.818313401978937,
+      "p99": 34.74399250959717
+     }
+    },
+    "erroneous_rate": {
+     "left arm": 0.044929718875502005,
+     "right arm": 0.04325635876840696,
+     "left leg": 0.02242302543507363,
+     "right leg": 0.022339357429718876,
+     "torso": 0.004350736278447122
+    },
+    "limb_observable_rate": 0.8117051539491299,
+    "torso_observable_rate": 0.9973226238286479,
+    "detector_limb_rate": 0.8700635876840697,
+    "geometry_vs_detector_agreement": 0.8693942436412316,
+    "D_rate": 0.005166499330655957,
+    "camera_alignment": {
+     "torso_err_median_ray": 9.032863741220087,
+     "torso_err_median_noray": 12.222260727339961,
+     "limb_err_median_ray": 8.982815654886002,
+     "limb_err_median_noray": 11.307081541815473
+    }
+   },
+   "limb_error_rate_by_class": {
+    "A": {
+     "units": 38632,
+     "erroneous": 613,
+     "rate": 0.015867674466763303
+    },
+    "B": {
+     "units": 3764,
+     "erroneous": 171,
+     "rate": 0.04543039319872476
+    },
+    "C": {
+     "units": 2225,
+     "erroneous": 512,
+     "rate": 0.2301123595505618
+    },
+    "C_ext": {
+     "units": 2940,
+     "erroneous": 258,
+     "rate": 0.08775510204081632
+    },
+    "D": {
+     "units": 247,
+     "erroneous": 35,
+     "rate": 0.1417004048582996
+    }
+   },
+   "families": {
+    "R_relation": {
+     "units": 47808,
+     "erroneous_units": 1589,
+     "normal_units": 37383,
+     "erroneous_rate": 0.033237115127175365,
+     "episodes": 522,
+     "episode_sequences": 23,
+     "episode_class": {
+      "C": 133,
+      "A": 225,
+      "B": 65,
+      "D": 14,
+      "C_ext": 85
+     },
+     "unit_class": {
+      "C_ext": 258,
+      "B": 171,
+      "A": 613,
+      "C": 512,
+      "D": 35
+     },
+     "temporal_only_episodes": 90,
+     "temporal_only_episodes_by_class": {
+      "C": 22,
+      "B": 35,
+      "C_ext": 33
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 538,
+      "corrective_rate": 0.7602230483271375,
+      "from_context_units": 179,
+      "corrective_rate_from_context": 0.27932960893854747,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "C": 2225,
+       "A": 38632,
+       "C_ext": 2940,
+       "B": 3764,
+       "D": 247
+      },
+      "centre_unobservable_units": 8929,
+      "B_share_of_centre_unobservable": 0.42154776570724606
+     },
+     "ci": {
+      "c": {
+       "recall": [
+        0.11186061990062311,
+        0.38050998034175104
+       ],
+       "fp_rate": [
+        0.02330038751710932,
+        0.04101008200840343
+       ],
+       "precision": [
+        0.06551028463922925,
+        0.21670039997752166
+       ]
+      },
+      "t_flag": {
+       "recall": [
+        0.21103443512075318,
+        0.4905391300858582
+       ],
+       "fp_rate": [
+        0.04041608301924163,
+        0.0623534489189021
+       ],
+       "precision": [
+        0.08232633149568934,
+        0.20263560102132255
+       ]
+      }
+     },
+     "oracle_center": {
+      "precision": 0.13126142595978063,
+      "precision_vs_normal": 0.23680738786279684,
+      "recall": 0.22592825676526118,
+      "fp_rate": 0.030949897012010806,
+      "flagged": 2735,
+      "episodes_caught": 152,
+      "episode_catch": 0.29118773946360155,
+      "episodes_caught_by_class": {
+       "A": 137,
+       "D": 8,
+       "B": 5,
+       "C": 2
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.13330029732408324,
+      "precision_vs_normal": 0.22416666666666665,
+      "recall": 0.33857772183763374,
+      "fp_rate": 0.04980873659149881,
+      "flagged": 4036,
+      "episodes_caught": 242,
+      "episode_catch": 0.46360153256704983,
+      "episodes_caught_by_class": {
+       "C": 24,
+       "A": 137,
+       "D": 8,
+       "B": 40,
+       "C_ext": 33
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.21503030303030304,
+      "precision_vs_normal": 0.3965131873044256,
+      "recall": 0.5582127123977344,
+      "fp_rate": 0.036112671535189794,
+      "flagged": 4125,
+      "episodes_caught": 330,
+      "episode_catch": 0.632183908045977,
+      "episodes_caught_by_class": {
+       "C": 87,
+       "A": 138,
+       "D": 8,
+       "B": 37,
+       "C_ext": 60
+      }
+     }
+    },
+    "J_articulation": {
+     "units": 47808,
+     "erroneous_units": 1589,
+     "normal_units": 37383,
+     "erroneous_rate": 0.033237115127175365,
+     "episodes": 522,
+     "episode_sequences": 23,
+     "episode_class": {
+      "C": 133,
+      "A": 225,
+      "B": 65,
+      "D": 14,
+      "C_ext": 85
+     },
+     "unit_class": {
+      "C_ext": 258,
+      "B": 171,
+      "A": 613,
+      "C": 512,
+      "D": 35
+     },
+     "temporal_only_episodes": 62,
+     "temporal_only_episodes_by_class": {
+      "B": 25,
+      "C": 18,
+      "C_ext": 18,
+      "A": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 616,
+      "corrective_rate": 0.9512987012987013,
+      "from_context_units": 129,
+      "corrective_rate_from_context": 0.7674418604651163,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "C": 2225,
+       "A": 38632,
+       "C_ext": 2940,
+       "B": 3764,
+       "D": 247
+      },
+      "centre_unobservable_units": 8929,
+      "B_share_of_centre_unobservable": 0.42154776570724606
+     },
+     "ci": {
+      "c": {
+       "recall": [
+        0.20212232785624004,
+        0.4120952954500512
+       ],
+       "fp_rate": [
+        0.0,
+        0.0
+       ],
+       "precision": [
+        0.14285528853285862,
+        0.2772917343456771
+       ]
+      },
+      "t_flag": {
+       "recall": [
+        0.2864577582807571,
+        0.497776419595616
+       ],
+       "fp_rate": [
+        0.007641920250178589,
+        0.017878891000356216
+       ],
+       "precision": [
+        0.1323081814499203,
+        0.25420341783018885
+       ]
+      }
+     },
+     "oracle_center": {
+      "precision": 0.21109666233203295,
+      "precision_vs_normal": 1.0,
+      "recall": 0.3064820641913153,
+      "fp_rate": 0.0,
+      "flagged": 2307,
+      "episodes_caught": 191,
+      "episode_catch": 0.36590038314176243,
+      "episodes_caught_by_class": {
+       "A": 176,
+       "D": 4,
+       "C": 2,
+       "B": 8,
+       "C_ext": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.1890150352868978,
+      "precision_vs_normal": 0.567741935483871,
+      "recall": 0.3876651982378855,
+      "fp_rate": 0.012545809592595564,
+      "flagged": 3259,
+      "episodes_caught": 253,
+      "episode_catch": 0.4846743295019157,
+      "episodes_caught_by_class": {
+       "C": 20,
+       "A": 177,
+       "D": 4,
+       "B": 33,
+       "C_ext": 19
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.2780612244897959,
+      "precision_vs_normal": 1.0,
+      "recall": 0.617369414726243,
+      "fp_rate": 0.0,
+      "flagged": 3528,
+      "episodes_caught": 350,
+      "episode_catch": 0.6704980842911877,
+      "episodes_caught_by_class": {
+       "C": 76,
+       "A": 177,
+       "B": 34,
+       "C_ext": 58,
+       "D": 5
+      }
+     }
+    },
+    "O_orientation": {
+     "units": 11952,
+     "erroneous_units": 52,
+     "normal_units": 10233,
+     "erroneous_rate": 0.004350736278447122,
+     "episodes": 32,
+     "episode_sequences": 12,
+     "episode_class": {
+      "A": 30,
+      "B": 2
+     },
+     "unit_class": {
+      "A": 48,
+      "B": 4
+     },
+     "temporal_only_episodes": 1,
+     "temporal_only_episodes_by_class": {
+      "B": 1
+     },
+     "corrective_temporal_oracle": {
+      "flagged_erroneous_units": 8,
+      "corrective_rate": 1.0,
+      "from_context_units": 1,
+      "corrective_rate_from_context": 1.0,
+      "corrective_rate_from_centre": 1.0
+     },
+     "observability_profile": {
+      "all_units": {
+       "A": 11920,
+       "B": 31,
+       "C_ext": 1
+      },
+      "centre_unobservable_units": 32,
+      "B_share_of_centre_unobservable": 0.96875
+     },
+     "ci": {
+      "c": {
+       "recall": [
+        0.058823529411764705,
+        0.2407567049808429
+       ],
+       "fp_rate": [
+        0.0,
+        0.00033857108977851006
+       ],
+       "precision": [
+        0.6,
+        1.0
+       ]
+      },
+      "t_flag": {
+       "recall": [
+        0.07997368421052632,
+        0.2545454545454545
+       ],
+       "fp_rate": [
+        0.0,
+        0.00033857108977851006
+       ],
+       "precision": [
+        0.45454545454545453,
+        1.0
+       ]
+      }
+     },
+     "oracle_center": {
+      "precision": 0.875,
+      "precision_vs_normal": 0.875,
+      "recall": 0.1346153846153846,
+      "fp_rate": 9.77230528681716e-05,
+      "flagged": 8,
+      "episodes_caught": 6,
+      "episode_catch": 0.1875,
+      "episodes_caught_by_class": {
+       "A": 6
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.7272727272727273,
+      "precision_vs_normal": 0.8888888888888888,
+      "recall": 0.15384615384615385,
+      "fp_rate": 9.77230528681716e-05,
+      "flagged": 11,
+      "episodes_caught": 7,
+      "episode_catch": 0.21875,
+      "episodes_caught_by_class": {
+       "A": 6,
+       "B": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.75,
+      "precision_vs_normal": 0.9,
+      "recall": 0.17307692307692307,
+      "fp_rate": 9.77230528681716e-05,
+      "flagged": 12,
+      "episodes_caught": 8,
+      "episode_catch": 0.25,
+      "episodes_caught_by_class": {
+       "A": 6,
+       "B": 2
+      }
+     }
+    },
+    "M_motion": {
+     "units": 45620,
+     "erroneous_units": 89,
+     "normal_units": 44660,
+     "erroneous_rate": 0.0019508987286277948,
+     "episodes": 59,
+     "episode_sequences": 17,
+     "episode_class": {
+      "C": 25,
+      "B": 11,
+      "A": 12,
+      "C_ext": 9,
+      "D": 2
+     },
+     "unit_class": {
+      "C_ext": 12,
+      "A": 17,
+      "C": 45,
+      "B": 13,
+      "D": 2
+     },
+     "temporal_only_episodes": 14,
+     "temporal_only_episodes_by_class": {
+      "B": 8,
+      "C": 4,
+      "C_ext": 1,
+      "A": 1
+     },
+     "corrective_temporal_oracle": null,
+     "observability_profile": {
+      "all_units": {
+       "C": 2034,
+       "A": 37219,
+       "C_ext": 2656,
+       "B": 3506,
+       "D": 205
+      },
+      "centre_unobservable_units": 8196,
+      "B_share_of_centre_unobservable": 0.4277696437286481
+     },
+     "ci": {
+      "c": {
+       "recall": [
+        0.012982850482850484,
+        0.1466931818181818
+       ],
+       "fp_rate": [
+        0.030116234614429273,
+        0.044464897450127674
+       ],
+       "precision": [
+        0.000602709438205662,
+        0.007135498051669334
+       ]
+      },
+      "t_flag": {
+       "recall": [
+        0.135327903091061,
+        0.37256365232660227
+       ],
+       "fp_rate": [
+        0.04205381727520687,
+        0.06098888098186268
+       ],
+       "precision": [
+        0.00526671537978001,
+        0.012634091660496036
+       ]
+      }
+     },
+     "oracle_center": {
+      "precision": 0.00351288056206089,
+      "precision_vs_normal": 0.0036900369003690036,
+      "recall": 0.06741573033707865,
+      "fp_rate": 0.036274070756829375,
+      "flagged": 1708,
+      "episodes_caught": 5,
+      "episode_catch": 0.0847457627118644,
+      "episodes_caught_by_class": {
+       "A": 4,
+       "D": 1
+      }
+     },
+     "oracle_temporal": {
+      "precision": 0.008526187576126675,
+      "precision_vs_normal": 0.009098786828422877,
+      "recall": 0.23595505617977527,
+      "fp_rate": 0.051209135691894316,
+      "flagged": 2463,
+      "episodes_caught": 19,
+      "episode_catch": 0.3220338983050847,
+      "episodes_caught_by_class": {
+       "C": 4,
+       "A": 5,
+       "B": 8,
+       "D": 1,
+       "C_ext": 1
+      }
+     },
+     "oracle_unrestricted": {
+      "precision": 0.015444015444015444,
+      "precision_vs_normal": 0.01680672268907563,
+      "recall": 0.4943820224719101,
+      "fp_rate": 0.05763546798029557,
+      "flagged": 2849,
+      "episodes_caught": 32,
+      "episode_catch": 0.5423728813559322,
+      "episodes_caught_by_class": {
+       "C": 16,
+       "A": 5,
+       "B": 8,
+       "D": 1,
+       "C_ext": 2
+      }
+     }
+    }
+   }
+  }
+ },
+ "episode_counts": {
+  "trainval": {
+   "families": [
+    "J_articulation",
+    "M_motion",
+    "O_orientation",
+    "R_relation"
+   ],
+   "episodes": 448
+  },
+  "test": {
+   "families": [
+    "J_articulation",
+    "M_motion",
+    "O_orientation",
+    "R_relation"
+   ],
+   "episodes": 1555
+  }
+ },
+ "visual_review": {
+  "sheets": 26,
+  "by_class": {
+   "O_orientation|A": 2,
+   "R_relation|C": 3,
+   "R_relation|A": 2,
+   "R_relation|C_ext": 2,
+   "R_relation|D": 3,
+   "J_articulation|A": 2,
+   "O_orientation|B": 2,
+   "M_motion|C": 2,
+   "M_motion|B": 2,
+   "O_orientation|C": 1,
+   "R_relation|B": 3,
+   "J_articulation|B": 2
+  },
+  "location": "user_eval/W157_temporal_observability (private)"
+ }
+}

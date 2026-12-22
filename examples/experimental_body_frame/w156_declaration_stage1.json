@@ -1,0 +1,57 @@
+{
+ "schema": "animcv.w156.declaration.stage1.v1",
+ "batch": "W156 reconstruction error-grounded semantic understanding",
+ "frozen_before": "any orientation decoder training or prediction, any native orientation answer, and any TEST (EVAL_FRESH / HIST_DEV) census number; only feature extraction (no metric) had run",
+ "stage0_outcome_known_at_freeze": {
+  "selected": "F2_orientation (declared rule)",
+  "declared_oracle_gate": "PASS: pooled TRAIN+VAL S 0.474 (CI [0.0, 0.9]), precision 0.643, FP 0.0005; VAL S 0.75, precision 1.0, FP 0.0",
+  "effective_sample_audit": "19 erroneous torso units in 5 (actor, track) pairs; the F2-flagged ones are 2 independent facing-flip episodes (VAL courtyard_dancing_00: 3 frames; TRAIN courtyard_dancing_01: 6 frames); 7 more units (rangeOfMotions_00) are 30-39 deg torso errors with < 15 deg facing difference",
+  "other_families": "F1 S 0.021 precision 0.15; F3 S 0.076 precision 0.49 (FP 0.0); F5 S 0.020 precision 0.06; F4 not evaluated",
+  "attribution": "TRAIN+VAL erroneous limb units 238 of 18,540 (1.3 %); 79 % hard to observe (low keypoint confidence / outside crop), 10 % GT-observation mismatch, 12 % observable"
+ },
+ "capability": "F2 orientation from one person crop: upper-body (shoulder) and lower-body (hip) facing yaw relative to the camera (8 x 45 deg bins; continuous yaw), torso pitch toward / away from the camera (+-15 deg, 3 classes) and upper-lower twist (+-20 deg, 3 classes). Static and large-scale; no temporal context is needed, so every condition sees a single frame",
+ "conditions": {
+  "PRIOR": "A: TRAIN_ADAPT majority bin (upper / lower) and majority pitch / twist class; order-blind by construction",
+  "NB": "B: frozen native Qwen3-VL-8B, one 8-option letter question on upper-body facing (image-relative wording, seeded rotated option order, letter log-prob argmax); VAL / EVAL_FRESH / HIST_DEV every 2nd planned frame",
+  "ND": "native with the W154 LoRA (step 1000), same items; reported, not a primary condition",
+  "O_A": "C: frozen vision tokens (256 px, 64 tokens) + orientation head",
+  "O_B24": "D: frozen VLM layer-24 joint-marker latents (256 px) + orientation head",
+  "O_C24": "E: W154-LoRA VLM layer-24 latents (256 px) + orientation head",
+  "O_A512p / O_B24_512": "limited resolution comparison: the same bbox re-cropped at 512 px from the original image; vision tokens 2x2-pooled to 64 so the decoder is identical; frames whose native crop side < 512 px are upsampled and reported separately (no new information claimed for them)",
+  "ORACLE": "reference orientation (upper bound for the detection tables)"
+ },
+ "contract_difference": "native answers one 8-way upper-body question without training; the heads are trained on TRAIN_ADAPT reference orientation (upper + lower bins, sin/cos yaw, pitch, twist). Native is compared on upper-body facing only",
+ "head": "W155 FrameEnc (A-type for A / A512p: 24 learned queries over 64 tokens; B-type for B24 / C24 / B24_512) + mean pool + MLP -> 8 + 8 logits and 6 regressions; loss CE(upper) + CE(lower) + 2 x L1(sin/cos yaw, pitch/45, twist/45); 2,000 steps, batch 64, AdamW 3e-4, wd 0.01, warm-up 100 + cosine, seed 156; checkpoint at 25/50/75/100 % by VAL mean (upper, lower) bin accuracy; predicted label = bin of the regressed yaw",
+ "populations": {
+  "train": "TRAIN_ADAPT 3,980 frames (42 pairs)",
+  "select": "VAL_SELECT 655 frames (7 pairs): checkpoint, secondary detection threshold, Stage-2 gate",
+  "evaluate": "TEST: EVAL_FRESH 831 frames (4 sequences) and HIST_DEV 2,025 planned frames (every other valid frame, 5 sequences incl. W150 fencing); pooled 9 sequence clusters for verdicts; each population reported"
+ },
+ "evidence": {
+  "1_observable": "torso visibility (both shoulders and hips confident, inside the crop) and GT-observation agreement on TEST frames",
+  "2_recoverable": "VAL upper / lower bin accuracy of each head (selection metric) and TRAIN fit",
+  "3_extracted": "TEST: upper-yaw bin accuracy, front/back accuracy (|yaw| < 90 vs >= 90), within-45 deg rate, median |yaw error|, lower-yaw bin accuracy, pitch / twist BA; per sequence",
+  "4_counterfactual": "(a) same person, different facing: frame pairs of one pair window with reference upper-yaw difference >= 90 deg -> prediction changed (>= 45 deg) rate and both-within-45 deg rate; (b) source swap: WHAM of frame t judged with the image of frame u (same person, reference differs >= 90 deg) -> flag agreement with the reference truth of (u vs WHAM t); (c) image removed: BLANK features -> constant prediction, its accuracy; (d) horizontal mirror (VAL + EVAL_FRESH, A / B24 / C24): predicted yaw should negate; mirror-consistency = |wrap(yaw_mirror + yaw)| < 45 deg rate and accuracy against the negated reference; order reversal is not applicable to a static capability",
+  "5_error_utility": "detector = the F2 oracle rule with a condition's predicted orientation in place of the reference (native: upper-body facing bins only); TEST torso units: precision, recall (coverage), FP on normal units, flag rate, error-size bins, frame level, per sequence; secondary rule: the smallest |d yaw| threshold in {45, 67.5, 90, 135} with VAL FP <= 0.05; ORACLE and PRIOR rows; synthetic errors (WHAM root rotated about the body up axis by 90 and 180 deg on TEST frames with normal torso units) reported separately from real errors"
+ },
+ "uncertainty": "sequence-cluster bootstrap over the 9 TEST sequences (2,000, seed 156); episodes = runs of consecutive erroneous torso frames in one pair (gap <= 5 frames)",
+ "criteria": {
+  "Q1_capability_extracted": "per condition: EXTRACTED if TEST upper bin accuracy - PRIOR >= 0.30 (CI lo > 0.20) and front/back accuracy >= 0.90; PARTIAL if bin accuracy - PRIOR CI lo > 0 only; ABSENT otherwise",
+  "Q2_latent_vs_native": "O_B24 - NB upper bin accuracy on the native items: ADVANTAGE >= 0.10 (CI lo > 0); NONE if CI includes 0; NATIVE BETTER if CI hi < 0",
+  "Q3_lm_path_and_finetune": "O_B24 - O_A and O_C24 - O_B24 upper bin accuracy: better >= 0.05 (CI lo > 0); no difference if |point| <= 0.01; unclear otherwise",
+  "Q4_resolution": "O_A512p - O_A and O_B24_512 - O_B24 on frames with native crop side >= 512: HELPS >= 0.03 (CI lo > 0); NO GAIN if CI includes 0 or point <= 0",
+  "Q5_source_grounding": "O_B24: GROUNDED if counterfactual (a) both-within-45 >= 0.60 and mirror consistency >= 0.80 and blank accuracy <= PRIOR + 0.05; PARTIAL if one of the first two; NOT GROUNDED otherwise",
+  "Q6_real_error_utility": "requires >= 20 erroneous TEST torso units from >= 3 independent episodes, else INCONCLUSIVE (insufficient samples). Then for the best of O_A / O_B24 / O_C24 by VAL bin accuracy: SUCCESS if recall >= 0.5 x ORACLE recall, FP <= 0.05 and precision >= 0.5; PARTIAL if recall > 0 with FP <= 0.05; FAILURE otherwise.  Synthetic results never decide Q6"
+ },
+ "stage2": {
+  "conditions": {
+   "1_oracle_utility": "declared Stage-0 gate PASS; because the effective-sample audit shows 2 independent episodes, the agent does not start Stage 2 on its own: the human is asked after Stage 1, before any adaptation",
+   "2_deficiency": "VAL only: the best frozen head (O_B24 / O_C24 / O_A by VAL upper bin accuracy) has VAL upper bin accuracy < 0.85 or VAL front/back accuracy < 0.97",
+   "3_data": "TRAIN_ADAPT reference orientation (source-disjoint from VAL / TEST); met by construction",
+   "4_budget": "W156 GPU used so far + 2,500 s <= 7,200 s"
+  },
+  "plan_if_run": "structured supervision (not multiple-choice QA): LoRA q/v r16 on the language-model layers 1-24 of the frozen Qwen3-VL-8B, trained through the frozen-feature orientation head loss (O_B24 design, initialised from the frozen-run head) on TRAIN_ADAPT crops; pilot 300 steps then VAL gate: upper bin accuracy >= frozen O_B24 VAL + 0.03, else stop; full run <= 1,000 steps; GPU <= 2,500 s; frozen O_B24 and O_A stay the baselines; evaluated with the Stage-1 metrics"
+ },
+ "do_not": "no production integration; no WHAM / hmr_native / retargeting / camera change; no threshold change after results; no TEST use for training, selection or gates",
+ "amendments": []
+}

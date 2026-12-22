@@ -1,0 +1,46 @@
+{
+ "schema": "animcv.w156.declaration.stage0.v1",
+ "batch": "W156 reconstruction error-grounded semantic understanding",
+ "branch": "Dual_Stage_Generator",
+ "frozen_before": "any W156 census number (no W156 error, flag or oracle statistic computed); TEST roles are not read by the selection",
+ "compute": "vislab70 (CPU for the census); GPU later only on the RTX 3080 Ti device 1, W156 GPU wall-time cap 7,200 s; no downloads; no paid compute",
+ "data": {
+  "paired_arrays": "W152 paired WHAM / 3DPW arrays (read only): TRAIN_ADAPT 42 (actor, track) pairs / 30 sequences, VAL_SELECT 7 pairs / 5 sequences, EVAL_FRESH 6 pairs / 4 TEST sequences, HIST_DEV 12 pairs / 5 TEST sequences (incl. W150 fencing); per frame WHAM and reference local rotations + rest offsets (camera frame), crop, ViTPose keypoints (crop-normalised), crop-inside fraction",
+  "gt_projection": "W153 reference uv in the crop frame (read only), used only for the GT-observation agreement check",
+  "caveat": "the frozen WHAM release was trained with 3DPW TRAIN: TRAIN_ADAPT errors are real WHAM outputs but not held-out errors; VAL_SELECT errors are held-out; both are reported separately and pooled for the selection as the spec asks (TRAIN/VAL error frequency)",
+  "selection_roles": ["TRAIN_ADAPT", "VAL_SELECT"],
+  "test_roles": "EVAL_FRESH and HIST_DEV census only after the Stage-1 declaration is frozen; never used for selection, thresholds or gates"
+ },
+ "error_contract": {
+  "units": "limb unit = (frame, limb) for left / right arm (shoulder, elbow, wrist) and left / right leg (hip, knee, ankle); torso unit = frame (global hip-based body frame)",
+  "limb_error": "mean camera-frame angle of the two limb segments (root->mid, mid->end), WHAM vs reference, deg",
+  "torso_error": "geodesic angle between the WHAM and reference hip-based body frames (camera frame), deg",
+  "classes": "ERRONEOUS >= 30 deg; NORMAL < 15 deg; intermediate otherwise (excluded from precision-denominators of FP / recall but counted in flag counts)",
+  "frame_level": "frame erroneous if any limb or torso unit is erroneous; normal if all are normal",
+  "also_reported": "root-relative MPJPE (mm), limb end-effector error after root alignment (mm), error-size bins 0-15 / 15-30 / 30-45 / 45-90 / >90 deg, per sequence"
+ },
+ "attribution": {
+  "reconstruction": "WHAM vs reference in the same camera frame (unit errors above)",
+  "hard_to_observe": "erroneous limb unit whose three ViTPose joints are not all confident (>= 0.5) and inside the crop, or crop-inside < 0.9 (torso: both shoulders and hips)",
+  "gt_observation_mismatch": "visible erroneous limb unit whose reference 2D projection is > 0.15 (crop half-width units) from a confident ViTPose joint",
+  "retargeting": "not a reconstruction error: reported from the W151 referenced evaluation (transfer error of the rig vs its own input, A full vs B full_chain, and final vs WHAM-SMPL error); no W156 retargeting change; W151 full_chain stays opt-in",
+  "fencing_lean": "the W150/W151 whole-body backward lean is checked as camera-frame torso pitch WHAM vs reference on the HIST_DEV fencing pair (TEST, historical, reporting only)"
+ },
+ "families": {
+  "F1_placement": "limb mid / end joint relative to its root joint in each skeleton's own body frame, 3 axes x {-, 0, +} with a 5 cm band; oracle flag = an axis with opposite non-zero signs",
+  "F2_orientation": "upper (shoulder) and lower (hip) body facing yaw in the camera, 8 x 45 deg bins; torso pitch toward / away from the camera (+-15 deg); upper-lower twist (+-20 deg); flag = a facing bin differs with |d yaw| >= 45 deg, or opposite decisive pitch / twist",
+  "F3_articulation": "elbow / knee bend class straight < 30, bent 30-90, strongly bent >= 90 deg; flag = classes differ with |d bend| >= 30 deg; plus left/right limb swap (mirror match better by >= 20 deg per limb on average) flags both limbs of the pair",
+  "F4_support_contact": "not computable from the paired arrays (no root translation / ground / contact annotation): reported as NOT EVALUATED, not as a failure",
+  "F5_motion": "limb end-effector displacement over 8 frames in the body frame; static < 3 cm; flag = both moving with angle >= 90 deg, or one static and the other >= 9 cm"
+ },
+ "oracle": "the reference-derived semantic label replaces a perfect semantic predictor; a flag is raised when the WHAM reconstruction's label decisively disagrees with it",
+ "prior": "frequency prior: the TRAIN_ADAPT majority reference label per unit element; flag when the WHAM label decisively disagrees with that majority; reported as oracle - prior",
+ "metrics": "per family on its own units: precision = P(erroneous | flag); recall (coverage) = P(flag | erroneous); FP rate = P(flag | normal); observable catch S = P(flag and observable and GT-observation agree | erroneous); flag rate; error-size bins; frame-level precision / recall / FP; sequence-cluster bootstrap CIs (1,000, seed 156) on pooled TRAIN+VAL",
+ "selection_rule": {
+  "eligible": "pooled TRAIN+VAL oracle FP rate <= 0.05 and precision >= 0.5",
+  "choose": "the eligible family with the largest pooled observable catch S",
+  "oracle_gate": "PASS if selected S >= 0.15 (pooled) and on VAL alone S >= 0.10, precision >= 0.5, FP <= 0.05",
+  "if_no_family_or_gate_fails": "stop condition: no fine-tuning; Stage 1 may still be reported for the best family as diagnostic only"
+ },
+ "amendments": []
+}

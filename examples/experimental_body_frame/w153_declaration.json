@@ -1,0 +1,96 @@
+{
+ "schema": "animcv_w153_declaration_v1",
+ "batch": "W153 Source-grounded whole-body spatial and motion understanding",
+ "status": "FROZEN before any readout training, prediction or relation metric (after label census, Stage 0 and while frozen features were being cached)",
+ "branch": "Dual_Stage_Generator (local commits only)",
+ "machine": {"gpu": "vislab70 NVIDIA GeForce RTX 3080 Ti (device 1) only, as specified by the batch", "cpu": "vislab70 (labels, analysis)", "not_used": ["RTX 3090", "LabServer63"]},
+ "rights": "3DPW TRAIN / VALIDATION training authorised by the licensee (2026-12-21, non-commercial); TEST evaluation only; all arrays, caches, checkpoints and predictions private on vislab70; Qwen3-VL-8B-Instruct revision 0c351dd0... from the existing cache; no download",
+ "populations": {
+  "source": "W152 paired arrays unchanged (same splits, windows, crops, association): /ssd/nd/animcv-w152/{data,data_hist}",
+  "TRAIN_ADAPT": "42 pairs, 30 sequences (24 TRAIN + 6 VALIDATION); static 3980 frames, temporal 1799 (every 2nd t)",
+  "VAL_SELECT": "7 pairs, 5 VALIDATION sequences; static 655, temporal 596; readout checkpoint / layer selection and the Stage 2 decision only",
+  "EVAL_FRESH": "6 pairs, 4 TEST sequences (downtown_car_00, downtown_walkUphill_00, downtown_warmWelcome_00, flat_guitar_01); static 831, temporal 775; official evaluation",
+  "HIST_DEV": "15 pairs, 5 TEST sequences (W146B Group B + W150 fencing); static every 2nd frame (2025); reported separately",
+  "history": "EVAL_FRESH was evaluated in W152 (geometry-input models) and probed by a frozen VLM in W148; HIST_DEV outcomes examined in W146B / W150 / W152; neither is an untouched population",
+  "wham_disclosure": "frozen WHAM (used only for the relation comparison) was trained with 3DPW TRAIN",
+  "samples_rule": "static = every sample-valid frame (HIST_DEV every 2nd); temporal = (t, t+8) both sample-valid in the same pair (TRAIN_ADAPT every 2nd t); same-actor different-pose partner t' = nearest sample to t +/- 75 among frames >= 45 away (W152 rule)"
+ },
+ "label_contract": {
+  "module": "scripts/w153_relations.py",
+  "labels_from": "3DPW reference joints (camera frame, root-relative) and official intrinsics; supervision and offline evaluation only",
+  "camera_space": "OpenCV axes (+x right, +y down, +z away). depth = z_i - z_j (276 pairs), h = x_i - x_j, v = y_i - y_j (orthographic image-plane relations)",
+  "image_space": "uv = perspective projection (3DPW K) into the crop frame [-1, 1]",
+  "body_frame": "x = unit(L_hip - R_hip), y = neck - pelvis orthogonalised, z = x cross y; bone directions (23), front sign = body-frame z of each bone",
+  "flex": "left/right knee, elbow (3-joint angles), left/right hip (trunk vs thigh), left/right shoulder (trunk-down vs upper arm), trunk bend (pelvis->spine2 vs neck->head)",
+  "dist": "pair distance / (pelvis-neck + left thigh + left shank)",
+  "temporal": "first presented frame a, second b, |t_b - t_a| = 8 frames: dchange = dist_b - dist_a, flexchange, body-relative displacement of joints 1..23 (each frame's own body frame -> camera motion removed) classified into 6 dominant directions when >= 3 cm",
+  "decisive_bands": {"depth": "|dz| >= 5 cm (moderate 5-15, clear >= 15)", "h_v": ">= 3 cm", "front": "|z| >= 0.25", "dchange": ">= 0.03", "flexchange": ">= 5 deg", "motion": ">= 3 cm"},
+  "strata": {"boundary": "below the band (reported, not scored)", "collapsed_2d": "image-plane separation < 5 cm and |dz| >= 15 cm", "truncated": "either joint projects outside the crop", "occlusion": "not available in 3DPW; not fabricated"},
+  "supported": "positions of all 24 joints (leaf rotations 10, 11, 22, 23 move no joint); no relation uses a leaf rotation",
+  "census_before_freeze": "EVAL_FRESH decisive fraction depth 0.86, h 0.87, v 0.95, front 0.54, dchange 0.19, flexchange 0.48, moving 0.47; collapsed-2D clear-depth 0.5% of depth labels"
+ },
+ "input_contract": "models receive the 256x256 person crop(s) only (WHAM detection bbox, as W152); no reference / WHAM geometry, pose error, camera pose or label; the text prompt is fixed and contains only joint names",
+ "models": {
+  "A_prior": "per-label TRAIN_ADAPT frequency (binary), mean (regression), normalised mean direction (bone_dir), per-joint majority (motion); temporal prior from forward + reversed TRAIN pairs",
+  "B_vision": "frozen Qwen3-VL vision encoder tokens (64 per image after the merger, 4096-d) -> LN + Linear 4096->256 + learned 8x8 position and image-index embeddings -> 24 learned joint queries, 2-layer Transformer decoder (d 256) -> shared heads; static 3.71 M, temporal 3.72 M params",
+  "C_frozen_vlm": "the same crop(s) through frozen Qwen3-VL-8B (NF4); prompt lists the 24 joints as <|object_ref_start|>name<|object_ref_end|>; hidden states at the 24 <|object_ref_end|> positions of layer 12, 24 or the final layer (chosen by VAL_SELECT loss) -> LN + Linear 4096->256 + joint-identity embedding -> 2-layer Transformer encoder -> shared heads; 3.17 M params",
+  "D_adapted_vlm": "conditional (Stage 2): C + LoRA r16 / alpha 32 / dropout 0.05 on q, k, v, o of the LLM layers up to C's selected layer; readout initialised from C; static relations only",
+  "shared_heads": "uv (24x2), pair MLP -> depth / h / v logits + dist (+ dchange), bone MLP -> direction + front logit, flex MLP (+ flexchange), motion 6-way (temporal)",
+  "wham_relations": "the same relations computed from the frozen WHAM reconstruction (FK of its rotations and shaped rest offsets, root-relative camera frame); comparison only, never an input",
+  "multi_frame": "temporal models see (frame a, frame b) and also predict the static relations of the first presented frame; evaluated against the single-frame model on the same samples",
+  "readout_training": "AdamW lr 3e-4 wd 0.01, batch 64, 2000 steps, 100-step warm-up + cosine, dropout 0.1, seed 153; temporal readouts trained on forward and reversed pairs with labels relative to presentation order; checkpoint by VAL_SELECT loss at 25/50/75/100%",
+  "loss": "BCE (decisive only) for depth, h, v, front, dchange, flexchange; 5 x L1 dist; 1 - cos bone direction; L1 flex / 30 deg; L1 uv (joints within 1.5 crop units); CE motion (moving joints)"
+ },
+ "stage2_rule": {
+  "decided_on": "VAL_SELECT only (EVAL_FRESH metrics are not computed before the decision)",
+  "run_if_all": ["frozen C lacks source-grounded success (criteria below, evaluated on VAL_SELECT) on depth or on at least 2 of front / bone_dir / flex / dist",
+                  "learning signal: C VAL_SELECT depth balanced accuracy >= 0.52 or B VAL_SELECT depth balanced accuracy >= 0.52",
+                  "remaining GPU budget >= 2200 s"],
+  "config": "LoRA as in D_adapted_vlm; batch 8; lr 1e-4 (LoRA and readout); 50-step warm-up + cosine; steps = min(1000, floor(1500 s / Stage-0 step time at the selected depth)); checkpoint by VAL_SELECT loss at 25/50/75/100%; no sweep",
+  "stage0_step_s": {"36": 1.76, "24": 1.22, "12": 0.68}
+ },
+ "metrics": {
+  "binary": "balanced accuracy per label (labels with >= 5 positives and >= 5 negatives among decisive instances), macro-averaged per family; accuracy; ECE (10 bins)",
+  "multiclass": "motion accuracy and 6-class balanced accuracy on moving joints",
+  "regression": "uv error (px in the 256 crop), dist abs error, bone direction angle (deg), flex abs error (deg)",
+  "breakdowns": "per joint / body region (torso, arms, legs; within-region vs cross-limb pairs), LR pairs, depth bands, collapsed-2D, truncated",
+  "uncertainty": "sequence-level cluster bootstrap (2000, seed 153) recomputing macro BA from resampled per-sequence counts; per-sequence results"
+ },
+ "interventions": {
+  "static": "matched; same-actor different-pose (prediction from frame t' scored on instances whose label differs between t and t': follow rate = agreement with t'); different-sequence source (another EVAL_FRESH sequence, deterministic map) vs labels of t; blank grey source",
+  "temporal": "forward (t, t+8); reversed (t+8, t) with labels relative to presentation (temporal labels flip, static labels become those of t+8); duplicated (t, t) -> no change expected; flip rate of temporal predictions between forward and reversed",
+  "note": "a changed hidden state is not counted; only readout predictions are scored"
+ },
+ "criteria": {
+  "above_prior": "binary family: macro BA - 0.5 >= 0.05 with bootstrap CI lower > 0 and BA > 0.5 in >= 3 of 4 EVAL_FRESH sequences; regression family: error <= 0.9 x prior error with CI upper of (model - prior) < 0; motion: BA - 1/6 >= 0.05 with CI lower > 0",
+  "source_following": "static: follow rate on label-changed instances >= 0.60 with CI lower > 0.5",
+  "order_use": "temporal binary: flip rate between forward and reversed on decisive instances >= 0.60 with CI lower > 0.5; motion: on moving joints, P(reversed prediction = opposite direction of the forward prediction) - P(reversed prediction = same direction) > 0 with CI lower > 0. Temporal accuracy / BA is computed on forward + reversed pooled (labels exactly balanced; an order-blind model cannot exceed 0.5 accuracy on a fwd/rev pair)",
+  "source_grounded_success": "above_prior AND (source_following for static families | order_use for temporal binary families); regression families additionally require the same-actor swap to increase error vs matched (CI lower > 0)"
+ },
+ "hypotheses": {
+  "H1_anatomical_grounding": "uv, h (incl. LR pairs), v. SUPPORTED: best VLM model (C or D) succeeds on all three; PARTIALLY: on 1-2; NOT SUPPORTED: none; INCONCLUSIVE: CIs straddle thresholds with point estimates passing",
+  "H2_whole_body_3d": "depth (camera space) + body-relative front, bone_dir, flex, dist. SUPPORTED: depth AND >= 2 body-relative families; PARTIALLY: depth or >= 1 body-relative; NOT SUPPORTED: none. Depth must also exceed prior on the clear band; the collapsed-2D stratum is reported (INCONCLUSIVE if n too small) and is required before any claim that depth is understood beyond 2D layout",
+  "H3_temporal_motion": "dchange, flexchange, motion. SUPPORTED: >= 2 families with source-grounded success incl. order use; PARTIALLY: 1; NOT SUPPORTED: none. Multi-frame static effect reported separately",
+  "H4_vlm_and_adaptation": "VLM value: (C or D) - B >= 0.03 BA with CI lower > 0 on >= 2 of the 3D / temporal binary families; adaptation: D - C >= 0.03 with CI lower > 0 on >= 2 static families; each reported SUPPORTED / NOT SUPPORTED / INCONCLUSIVE (D not run -> INCONCLUSIVE for adaptation)",
+  "H5_complementarity_to_wham": "on WHAM-wrong decisive instances: P(model correct) - P(prior correct) >= 0.05 with CI lower > 0 on >= 1 static family, AND WHAM-error detection AUC(model) - AUC(prior) >= 0.05 with CI lower > 0; regression risk P(model confidently wrong | WHAM right) reported",
+  "H6_pose_consistency": "binary relation log-likelihood score of a pose hypothesis under the model: GT vs plausible other pose (same actor, t') and GT vs 2D-preserving depth flip each >= 0.60 pairwise accuracy with CI lower > 0.5 AND above the prior's pairwise accuracy, and cross-source (P_t, P_t') x (S_t, S_t') both-correct >= 0.40 with CI lower > 0.25; obvious artificial error and GT-vs-WHAM reported; relation oracle (GT labels) reported as the contract's separability"
+ },
+ "pose_consistency_protocol": {
+  "score": "mean over depth / h / v / front relations of log p_model(sign of the hypothesis' relation); the relation set for a comparison = relations decisive (declared bands) in either compared hypothesis, so both are scored on the same set",
+  "hypotheses": {"GT": "reference joints at t", "WHAM": "frozen-WHAM FK joints at t (root-relative camera frame)",
+                  "obvious_error": "GT reflected vertically (y -> -y about the pelvis: head below the feet)",
+                  "other_pose": "GT of the same actor at the far frame t' (W152 rule)",
+                  "depth_flip": "GT with one limb reflected in camera depth about its root (w153_relations.depth_flip_limb; identical orthographic 2D); the limb among left/right shoulder (16/17) and left/right hip (1/2) that changes the most decisive depth relations"},
+  "baselines": "prior probabilities (source-independent) and the relation oracle (p = 0.99 for the GT sign of decisive relations, 0.5 otherwise)",
+  "population": "EVAL_FRESH static samples with a far partner; sequence-bootstrap CI"
+ },
+ "hypotheses_scoring_population": "EVAL_FRESH; HIST_DEV reported separately and not used for verdicts",
+ "budget": {"gpu_seconds_ceiling": 7200, "accounting": "wall time of every GPU job", "allocation_s": {"stage0": 110, "cache": 1400, "readouts": 700, "stage2": 2500, "reserve": 2490}, "no_downloads": true, "no_paid_compute": true},
+ "known_before_freeze": [
+  "label census (counts / balance / bands) for all populations",
+  "Stage 0: 24 markers, grids 1x16x16, sequence 221 (static) / 300 (temporal); cache 0.072 / 0.101 s per sample; LoRA step 1.76 / 1.22 / 0.68 s at depth 36 / 24 / 12; hidden state changes with blank source (0.43) and frame order (0.067)",
+  "Stage 0 reported base digest changed after LoRA steps: instrumentation error (the digest was taken with the model truncated to 12 layers, hiding layers 12-35); fixed to full depth before any further run; base parameters requiring grad = 0",
+  "W152 results on EVAL_FRESH (geometry-input models) are known"
+ ],
+ "amendments": []
+}

@@ -1,0 +1,83 @@
+{
+ "schema": "animcv_w154_declaration_v1",
+ "batch": "W154 Targeted VLM fine-tuning for temporal spatial understanding (native Qwen3-VL output)",
+ "status": "FROZEN after Stage 0 (feasibility only) and before any frozen-model evaluation, fine-tuning or result",
+ "branch": "Dual_Stage_Generator (local commits only)",
+ "machine": {"gpu": "vislab70 NVIDIA GeForce RTX 3080 Ti (device 1) only, as specified by the batch", "cpu": "vislab70 (data, items, analysis)", "not_used": ["RTX 3090", "LabServer63"]},
+ "rights": "3DPW TRAIN / VALIDATION training authorised by the licensee (2026-12-21, non-commercial); TEST evaluation only; arrays, crops, items/answers, checkpoints and predictions private on vislab70; Qwen3-VL-8B-Instruct 0c351dd0... from the existing cache; no download",
+ "populations": {
+  "TRAIN_ADAPT": "W153 TRAIN_ADAPT temporal pairs (42 W152 pairs, 30 sequences, (t, t+8), 1,799 pairs); online items, training only",
+  "VAL_SELECT": "W153 VAL_SELECT temporal pairs every 5th t: 122 pairs, 5 sequences, 976 items (primary families, forward + reversed, seen templates); checkpoint selection and the Stage 2 gate only",
+  "EVAL_FRESH": "W153 EVAL_FRESH temporal pairs every 4th t: 196 pairs, 4 sequences, 7,989 items (full battery)",
+  "EVAL_UNUSED": "the 8 3DPW TEST sequences never used by W149-W153 nor by any motion question (downtown_bar_00, crossStreets_00, downstairs_00, enterShop_00, upstairs_00, walkBridge_01, weeklyMarket_00, office_phoneCall_00); one centred 150-frame window per actor (11 windows), every 8th t: 142 pairs, 2,556 items (primary + 2D families, forward / reversed / duplicated); fixed before any result",
+  "history": "every 3DPW TEST sequence has been touched before: EVAL_FRESH was evaluated in W152/W153 and probed in W148; the EVAL_UNUSED sequences were in W148's NEW set (frozen-VLM probes on ~7 frames per sequence, no motion questions, no fine-tuning); no TEST frame enters training or selection",
+  "eval_unused_crops": "square box around the dataset-provided OpenPose detections (3DPW poses2d, not the reference) x1.25, 9-frame median smoothing, 256 px; differs from the WHAM-detection crops of the other populations (disclosed)",
+  "wham": "not used by W154 (no reconstruction input or comparison)"
+ },
+ "qa_contract": {
+  "module": "scripts/w154_qa.py",
+  "relations": "W153 relation contract (w153_relations) for distance change, flexion change, body-relative motion; camera-space depth change and image-plane (uv in the crop, relative to the pelvis) relations added with the bands below; W153 decisive bands unchanged",
+  "bands": {"A_lr": "uv x-difference >= 8 px", "A_depth": "|dz| >= 5 cm (W153)", "A_flex": "< 140 deg bent / > 160 deg straight (knees, elbows)",
+            "B_mot2": ">= 8 px dominant image axis; none < 3 px", "B_dist2": ">= 8 px; none < 3 px", "C_dist": ">= 0.03 (W153); none < 0.01",
+            "C_flex": ">= 5 deg (W153); none < 2 deg", "C_motion": ">= 3 cm (W153 classes); none < 1.5 cm", "C_depth": "|d(z_X - z_Y)| >= 5 cm; none < 2 cm",
+            "D_limb": "top body part mean body-relative displacement >= 3 cm and >= 2 cm above the second; none: top < 1.5 cm", "between bands": "AMBIGUOUS, never asked"},
+  "subjects": "13 joints (head, shoulders, elbows, wrists, hips, knees, ankles); 64 non-rigid pairs; 9 flexion angles; 9 motion joints (head, elbows, wrists, knees, ankles)",
+  "temporal_semantics": "first image a, second image b; labels are b minus a; reversed presentation flips directional classes and keeps 'none'; body-relative displacement in each frame's own body frame (camera motion is not body motion; not a world displacement); net change only, no trajectory",
+  "prompt": "fixed templates: 2 seen (0, 1; training and evaluation) and 1 held-out ('h'; evaluation only, paraphrased question, options and temporal preamble); options lettered A..G in a seeded permutation of the item key, identical across forward / reversed / duplicated / blank variants; final line 'Answer with the letter of the correct option only.'; no numbers from the reference, no file name or metadata in the text",
+  "item_selection": "per source pair and family: uniform over the classes present, then a subject with that class (seeded); 2D items linked to the 3D item's subject when its 2D label is decisive; static anchors linked to the C_depth pair (A_depth) and C_flex joint (A_flex) on both frames, plus independent A_lr / A_depth / A_flex on frame a",
+  "answers_separation": "the model job reads <pop>.items.json (text, frames) only; answers are in <pop>.answers.json and are read by the analysis and (VAL_SELECT only) by checkpoint selection"
+ },
+ "native_output": "scoring = log-softmax of the next token after '<|im_start|>assistant\\n' restricted to the item's letters (prediction = argmax); full-vocabulary mass on the letters and top-1-is-letter recorded; every 40th item also decoded greedily (6 tokens) and parsed strictly (format / parsing evidence)",
+ "controls": {
+  "A_prior": "per (family, subject) TRAIN_ADAPT majority class over forward + reversed presentations (order-blind; static: per (family, subject) majority)",
+  "B_frozen": "frozen Qwen3-VL-8B (NF4), same items, same scoring",
+  "C_w153_readout": "W153 C_temporal readout logits on EVAL_FRESH (t, t+8) forward / reversed for C_dist, C_flex, C_motion; compared on directional items with a forced directional choice (W153 has no 'none' output)",
+  "diagnostic_static_difference": "W153 C_static readout predictions at t and t+8 differenced (distance, flexion) -> forced directional choice; offline, EVAL_FRESH",
+  "D_finetuned": "the declared candidate below"
+ },
+ "candidate": {
+  "trainable": "LoRA rank 16, alpha 32, dropout 0.05 on q_proj and v_proj of all 36 language-model layers (W147 adapter configuration); 7,667,712 parameters; vision tower, merger, LM head and all base weights frozen",
+  "objective": "cross-entropy (full vocabulary) on the answer letter token; primary families C_dist, C_flex, C_motion, C_depth only (no static, 2D, whole-body, duplicated or blank items in training); each step = 4 source pairs x (forward, reversed) with the same question and option order; family uniform per step; seen templates only",
+  "optimiser": "AdamW lr 1e-4, 10-step linear warm-up then constant, weight decay 0, clip 1.0, batch 8, seed 154",
+  "stage1_pilot": "400 steps; VAL_SELECT metric at 200 and 400",
+  "stage2_gate": "extend if VAL metric (best of 200 / 400) - frozen VAL metric >= 0.03 and the remaining budget allows: total steps = min(1300, 400 + floor((7200 - used - 1300 reserved for the final evaluation - 300 for VAL marks - 60) / 2.02)); VAL marks every 300 steps after 400 and at the end",
+  "selection": "D = checkpoint with the highest VAL metric among all marks; evaluated on the evaluation populations even if the gate fails",
+  "val_metric": "mean over the 4 primary families of balanced accuracy (forward + reversed items pooled)",
+  "no_sweep": "no rank / lr / layer / prompt iteration"
+ },
+ "metrics": {
+  "item": "prediction = argmax letter; class via the option order",
+  "family": "accuracy; balanced accuracy = mean recall over the classes present; per subject / body region; by class (directional vs none)",
+  "paired": "PAIRED fwd/rev correctness = forward AND reversed answers both equal their labels (a fixed 'reverse the answer' rule or an order-blind model cannot exceed the forward accuracy; order-blind directional = 0)",
+  "directional_forced": "on directional items: argmax restricted to the directional options (comparable with W153)",
+  "controls": "duplicated (t, t): 'none' rate; blank second image: agreement with the forward label and 'none' rate; far pair (t, t'), W153 same-actor partner ~75 frames: accuracy / BA with its own labels; held-out templates: BA and paired correctness",
+  "linked": "static anchors correct on both frames vs change correct; 2D change correct vs 3D change correct on the same subject; C_motion predictions equal to the prior's main axis",
+  "format": "parse success, parsed-vs-scored agreement, letter mass",
+  "uncertainty": "sequence-cluster bootstrap (2000, seed 154); primary population = EVAL_FRESH + EVAL_UNUSED pooled (12 sequences) for the forward / reversed / duplicated primary and 2D items; EVAL_FRESH (4) for the other controls; per-sequence results"
+ },
+ "criteria": {
+  "S1_3d_paired_gain": "paired fwd/rev correctness macro over the 4 primary families: D - B >= 0.10 with CI lower > 0, and D - prior >= 0.05 with CI lower > 0 (pooled 12 sequences)",
+  "S2_family_breadth": "balanced accuracy D - B >= 0.05 with CI lower > 0 in >= 2 of C_dist, C_flex, C_motion (pooled)",
+  "S3a_unseen_interval": "far-pair macro BA over the primary families D - B >= 0.05 with CI lower > 0 (EVAL_FRESH)",
+  "S3b_needs_source": "blank second image: D's agreement with the forward label is lower than D's matched forward accuracy by >= 0.10 with CI lower > 0 (EVAL_FRESH)",
+  "S3c_duplicate": "reported: D's 'none' rate on duplicated frames vs B (pooled)",
+  "format_vs_understanding": "if the frozen letter mass is >= 0.99 and parse success >= 0.95, gains are not counted as format gains; otherwise gains are split by the parse analysis",
+  "verdict": "SUCCESS: S1 and S2 and S3a and S3b; PARTIAL: S1 or S2 (not all four); FAILURE: neither S1 nor S2 and point estimates below half of the thresholds; INCONCLUSIVE: neither S1 nor S2 but point estimates at or above the thresholds",
+  "secondary": {
+   "2D_transfer": "B_mot2 / B_dist2 D - B paired correctness and BA (not trained)",
+   "3D_beyond_2D": "on linked items, P(3D correct | 2D correct) and P(3D correct | 2D wrong), D vs B",
+   "static_retention": "static anchors D - B: regression = drop >= 0.05 with CI upper < 0; improvement = gain >= 0.05 with CI lower > 0",
+   "heldout_phrasing": "held-out paired-correctness gain >= half of the seen-template gain (point) and CI lower > 0",
+   "unused_population": "S1 statistic on EVAL_UNUSED alone (8 sequences)",
+   "whole_body": "D_limb accuracy and forward/reversed agreement, D vs B (EVAL_FRESH)",
+   "optimisation_vs_architecture": "training accuracy curve: final train accuracy < 0.5 -> optimisation / capacity limited under this budget; high train accuracy with flat VAL -> generalisation limited; both are reported, neither is called an architecture limit on this evidence alone"
+  }
+ },
+ "budget": {"gpu_seconds_ceiling": 7200, "stage0_used_s": 111.3, "plan_s": {"frozen_eval": 1150, "pilot": 1040, "extension": "<= 2140", "final_eval": 1150}},
+ "known_before_freeze": [
+  "Stage 0: letters A-G single tokens (ids 32-38); chat template ends '<|im_start|>assistant\\n' (no thinking block); greedy answers parse 32/32; scored-vs-generated agreement 0.97 on 32 items; letter mass 0.99999; scoring 0.094 s / temporal item, 0.055 s / static item; train step 2.02 s (batch 8, 36 layers); LoRA gradients non-zero; base parameters requiring grad 0; base digest unchanged",
+  "item counts per population and family; EVAL_UNUSED crop contact sheet (projection overlay sanity check)",
+  "no frozen or fine-tuned accuracy on any population"
+ ],
+ "amendments": []
+}

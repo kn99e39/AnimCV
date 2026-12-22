@@ -1,0 +1,67 @@
+{
+ "schema": "animcv.w155.declaration.v1",
+ "batch": "W155 latent semantic decoding and temporal information attribution",
+ "branch": "Dual_Stage_Generator",
+ "frozen_before": "any decoder training, any decoder prediction, and any native swap / clarified-flexion answer",
+ "compute": "vislab70 RTX 3080 Ti device 1 only; GPU wall-time cap 7,200 s; no downloads; no paid compute; no VLM / LoRA / vision-encoder weight update",
+ "representations": {
+  "A": "frozen Qwen3-VL vision encoder tokens (64 per 256 px crop, after the merger)",
+  "B24": "frozen Qwen3-VL-8B (NF4) hidden states at the 24 <|object_ref_end|> joint markers, layer 24 (W153 static prompt listing the 24 joints)",
+  "C24": "the same model with the W154 LoRA (q/v r16, step 1000) loaded and frozen; same prompt, crop, token identity and positions, layer 24",
+  "B36 / C36": "final (normed) layer of B / C; limited diagnostic (spatial readout and T0 only)",
+  "extraction": "A, B and C re-extracted in one job with identical batching (16 consecutive frames of one actor window); the W153 cache is used only for the identity check, the W153 two-image joint-input diagnostic and the W153 static-difference reproduction",
+  "native": "W154 native letter answers (frozen NB / step-1000 LoRA ND), existing scores for the W154 items; new native scores only for the swap and clarified-flexion items"
+ },
+ "inputs": "per frame: the 256 px person crop and the fixed joint-list text only; no WHAM output, reference geometry, pose error, metadata or camera pose; reference joints supervise readouts / decoders and define labels",
+ "data": {
+  "train": "3DPW TRAIN windows of the W153 plan (TRAIN_ADAPT, 42 actor windows, 3,980 frames); T1 pairs (t, t+d), d in +-[4..16] (91,384 presented pairs)",
+  "selection": "VAL_SELECT (7 windows, 655 frames); readout checkpoints by VAL loss at 25/50/75/100 % (W153 recipe); T1 checkpoints by VAL macro BA over the primary families on (t, t+-8) at 25/50/75/100 %; T0 'none' threshold tau per (source, family) from {0.2, 0.4, 0.6, 0.8, 1.0} x directional band by VAL BA",
+  "evaluation": "W154 EVAL_FRESH (4 TEST sequences) and EVAL_UNUSED (8 TEST sequences, now historical) items, unchanged: fwd / rev / dup / blank / far; pooled 12 sequence clusters for the verdicts; each population also reported",
+  "swap": "898 items: first frame and joint query fixed, second frame u from the same actor window (|u - t| in [4, 16], u != t+8) whose label differs from the matched (t, t+8) label; contrast priority opposite > moving-vs-still > other direction; seed 155",
+  "flexc": "676 clarified-flexion native items (explicit angle semantics) for the W154 C_flex fwd / rev groups; same option order and labels; separate from the historical W154 result"
+ },
+ "labels": "W154 QA contract (w154_qa.temporal_labels) unchanged: C_dist / C_flex / C_motion / C_depth (primary), B_mot2 / B_dist2 (2D control); W153 static targets + continuous zcam (root-relative camera depth, m) and body (joints in the frame's own body frame, m)",
+ "decoders": {
+  "spatial_readout": "per frame: W153 encoder design (A: 24 learned joint queries over the vision tokens; B / C: 24 joint hidden states + identity embedding + 2-layer encoder, d 256) + W153 static heads + zcam / body heads; W153 recipe (2,000 steps, batch 64, AdamW 3e-4, wd 0.01, warm-up 100 + cosine, VAL-loss checkpoint); identical for A, B24, C24, B36, C36",
+  "T0": "explicit static difference of the per-frame readouts (w155_decode.py): C_dist = dist_b - dist_a; C_depth = -(dz_b - dz_a); C_flex = (flex_b - flex_a) x FLEX_MORE; C_motion = body_b - body_a (dominant axis); B_dist2 / B_mot2 from uv; 'none' if |value| < tau (VAL-chosen); forced = sign / axis.  Antisymmetric by construction: forward / reversed agreement is structural and is not counted as learned knowledge",
+  "T1": "one ordered latent decoder: shared per-frame encoder (same design as the readout encoder), frame-order embeddings, 2-layer encoder over the 48 joint tokens of the two frames, per-joint relation MLP on [z_first, z_second, z_second - z_first], QA-class heads (with 'none'); trained with masked cross-entropy on all six temporal families; 3,000 steps, batch 64, AdamW 3e-4, wd 0.01, warm-up 100 + cosine; identical for A, B24, C24; seed 155",
+  "T1_single": "single-frame control: T1 with the second frame replaced by a learned 'absent' token set; same capacity / data / steps",
+  "J_B24": "diagnostic: W153 two-image joint-input hidden states (layer 24, one 24-token set) -> same relation MLP + heads; trained on TRAIN (t, t+8) forward / reversed; EVAL_FRESH fwd / rev / dup only"
+ },
+ "controls": ["order-blind prior (W154 prior.json)", "chance per family", "T1_single", "dup / blank / far / swap counterfactuals", "native NB / ND", "W153 static-difference reproduction (W153 C_static predictions)"],
+ "metrics": {
+  "BA": "balanced accuracy with the 'none' class, fwd + rev pooled; macro over the four primary families = BA_macro",
+  "directional_only": "accuracy of the unforced prediction on directional-label items",
+  "FDIR": "forced directional accuracy on directional-label items minus the family chance (binary 0.5; C_motion 1/6; B_mot2 1/4), macro over primary families",
+  "FPAIR": "forced directional paired correctness (fwd and rev both correct) on directional pairs, macro (structural for T0)",
+  "paired": "fwd and rev both correct with the 'none' class",
+  "none": "precision / recall of the 'none' class",
+  "continuous": "T0 absolute change error vs the reference change (C_dist normalised, C_flex deg, C_depth m, C_motion m vector); readout MAE per quantity",
+  "breakdowns": "per family, body region, motion-magnitude bin (|reference change| / directional band: <1 none band, 1-2, 2-4, >4), sequence, population, camera (C_depth) vs body (C_motion) convention",
+  "SWAP": "macro over primary families of swap groups where the matched (t, t+8) item and the swap (t, u) item are both correct; also: prediction changed between the two",
+  "GROUND": "FDIR(T1) - FDIR(T1_single) of the same source",
+  "static": "per frame (EVAL_FRESH + EVAL_UNUSED): depth / h / v / front BA (W153 decisiveness masks; macro = S_BIN), uv / dist / flex / zcam / body MAE, joint identity (predicted uv nearest to its own reference joint), per region pair; W154 static anchor items (A_lr / A_depth / A_flex) from the readouts vs native",
+  "uncertainty": "sequence-cluster bootstrap (2,000, seed 155) over the pooled 12 sequences (EVAL_FRESH only: 4 for EVAL_FRESH-only metrics)"
+ },
+ "criteria": {
+  "Q1_finetune_latent": "C24 vs B24 (same decoders). SUCCESS: FDIR(C - B) >= 0.03 with CI lo > 0 for T0 or T1 and no static reduction (S_BIN C - B CI hi < -0.02 counts as reduction). PARTIAL: only BA_macro (>= 0.03, CI lo > 0) or only S_BIN (>= 0.02, CI lo > 0) improves. FAILURE: no C - B difference meets an improvement rule (maintained or reduced). INCONCLUSIVE: improvement and reduction together",
+  "Q2_vision_vs_vlm": "B24 - A per decoder (T0, T1) on FDIR: 'needed' if >= 0.03 with CI lo > 0; 'not needed' if the point difference <= 0.01; else unclear. LM path NEEDED (success) if needed for both; NOT NEEDED (failure) if not needed for both; PARTIAL if one needed and one not needed; INCONCLUSIVE otherwise.  Static S_BIN / MAE reported alongside",
+  "Q3_static_difference": "T0_B24: SUCCESS if FDIR >= 0.10 with CI lo > 0 and BA_macro >= BA_macro(ND) - 0.02; PARTIAL if FDIR CI lo > 0 otherwise; FAILURE if the FDIR CI includes 0",
+  "Q4_T1_over_T0": "same source (B24 decides; A / C24 reported). SUCCESS: FDIR(T1 - T0) >= 0.03 with CI lo > 0, BA_macro(T1 - T0) >= 0 and GROUND(T1) >= 0.10 with CI lo > 0. PARTIAL: BA_macro(T1 - T0) >= 0.03 (CI lo > 0) or SWAP(T1 - T0) >= 0.05 (CI lo > 0) with FDIR(T1 - T0) > -0.02. FAILURE: FDIR(T1 - T0) <= 0 and BA_macro(T1 - T0) < 0.03 (points). INCONCLUSIVE otherwise",
+  "Q5_latent_vs_native": "T0_B24 or T1_B24 vs ND. SUCCESS: FDIR and FPAIR both >= ND + 0.10 with CI lo > 0 and BA_macro >= BA_macro(ND) - 0.02. PARTIAL: one of FDIR / FPAIR. FAILURE: neither",
+  "Q6_source_grounding": "T1_B24: SUCCESS if GROUND >= 0.10 (CI lo > 0), SWAP(T1) - SWAP(ND) >= 0.10 (CI lo > 0) and dup 'none' rate >= 0.80. PARTIAL: one of GROUND / SWAP. FAILURE: neither.  T0 swap / dup reported separately (frame use is structural for T0); blank is reported but never decides source dependence",
+  "completion": "Q1 -> latent improvement by W154; Q5 -> latent decoder vs native; Q4 + Q6 (+ T0 FPAIR / SWAP vs native) -> explicit temporal comparison and ordering / grounding; Q4 -> learned decoder vs static difference; Q2 -> need for the language-model path"
+ },
+ "stages": {
+  "stage0": "feature identity vs the W153 cache, LoRA provenance (step 1000, 7,667,712 params, frozen), vision invariance under the LoRA, base digest, timing; W153 static-difference reproduction (CPU)",
+  "stage1": "spatial readouts A / B24 / C24 / B36 / C36 and T0",
+  "stage2": "T1 + T1_single (A, B24, C24) and J_B24, if used GPU + 2,500 s <= 7,200 s; native swap / clarified-flexion scoring if the remaining budget allows; stage 1 and 2 decoders run in the same jobs once the extraction is done"
+ },
+ "known_before_freeze": [
+  "stage0: re-extracted B vs W153 cache relative difference 0.021 (min cos 0.999), vision 0.028 (batching); LoRA step 1000, 7,667,712 params; vision tokens identical with the LoRA (max diff 0.0); LoRA changes layer-24 joint hidden states by ~0.20 and final-layer by ~0.54 (relative norm); base digest unchanged; 0.104 s / frame",
+  "label counts: TRAIN 91,384 presented pairs, VAL 1,192; swap 898 items (contrast mix by family); flexc 676; queries 11,094",
+  "W154 results (historical, unchanged) including the W153 static-difference forced paired 0.600 / 0.592 on EVAL_FRESH",
+  "no decoder, readout or W155 native result"
+ ],
+ "amendments": []
+}

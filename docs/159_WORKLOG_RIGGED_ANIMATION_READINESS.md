@@ -247,3 +247,35 @@ Values above 1 at 6 fps mostly reflect jitter between keys (k02 A 1.99).
 - Camera-relative orientation without gravity. No root motion. Foot contact and ground cannot be judged.
 - The mesh is a low-poly mannequin. Skin quality on a production character was not tested.
 - The C6 comparison uses only frames where WHAM tracked the actor (coverage 39–100 %).
+
+## 12. Human review (2026-12-23, after the report)
+
+**Finding (human):** the rigged poses do not match the source. Examples:
+- a man walking who brings his hand to his nose: the rig's hand does not get near the nose;
+- a man walking while holding his bag strap: the rig's hand stays well away from the shoulder.
+
+**Diagnosis (human):** the path copies only joint rotations, so the result reproduces the source only if every bone length (and proportion) is identical. Keeping the rig's bone lengths fixed so the result is usable as an animation therefore loses where the hand lands relative to the body.
+
+**Measurements added after the review (descriptive, not a verdict):**
+- **Rotation transfer per bone.** After removing one global rotation, the angle between each rig bone and its SMPL segment is:
+  - 0.5–3.5° for limbs, hands, feet, neck and clavicles (k01 G / A, k08 G / C);
+  - 5–48° for `spine_01` / `spine_03`, from the W151 chain mapping of 3 SMPL spine segments onto 5 rig bones.
+  - So the rotations are carried; the mismatch is not a broken transfer.
+- **Proportions** (segment / leg length, k01 subject vs BaseRig):
+
+  | Segment | Subject | Rig |
+  |---|---|---|
+  | upper arm | 0.304 | 0.325 |
+  | forearm | 0.315 | 0.319 |
+  | clavicle | 0.153 | 0.208 (+36 %) |
+  | neck→head | 0.123 | 0.060 (half) |
+  | shoulder width | 0.468 | 0.444 |
+
+  Each subject also has their own betas, while the rig is the same for everyone.
+- **Hand–body relations, GT motion through the same retargeting** (no estimation error; joint level):
+  - wrist-to-head distance changes by p95 7–18 % of leg length (≈ 6–15 cm) between the subject's skeleton and the rig;
+  - wrist-to-same-shoulder distance changes by 1–5 % (≈ 1–4 cm).
+- **Not measured: surface contact.** Joint distances cannot show whether the hand touches the nose or the strap at the shoulder surface. The mannequin's body and head surface differ from the subject's, and the hand and finger rotations are HMR's own (W159 contract: not observable from 17 joints).
+- **Estimation error adds to this.** A / B / C differ from G at the same frames (e.g. k03 right wrist-head closest approach: G 36 cm, A 25 cm).
+
+These measurements do not change the declared verdicts in §5 (limb **directions** survive). They do bound what those verdicts mean: preserving directions with fixed bone lengths does not preserve where hands and feet land relative to the body, and the review rejects the result on that ground.

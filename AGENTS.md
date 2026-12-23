@@ -2,7 +2,7 @@
 
 ## Product north star — mandatory for all agents
 
-Read [PRODUCT_VISION.md](PRODUCT_VISION.md) **before** proposing architecture changes or the next Worklog batch.
+Read [PRODUCT_VISION.md](PRODUCT_VISION.md) §4.2 and [docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md](docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md) **before** proposing architecture changes or the next Worklog batch.
 
 **AnimCV is an animation creation framework, not a pose-estimation research project.** Video motion reconstruction is an input capability; the enduring product goal includes **reconstructing expressive animation style, transferring/changing style, and directly authoring editable rig animation from user intent**. Do not let a reconstruction-only research loop displace those goals.
 
@@ -13,11 +13,14 @@ In planning and reviewing:
 - Preserve historical checkpoints/Worklogs and GT-free runtime contracts; compare real rig outputs when animation quality is at issue.
 - When a narrow technical diagnostic stops informing useful product progress, reconsider priority rather than endlessly patching the same mechanism.
 - Do not automatically initiate a large generative/style subsystem: each step still needs explicit scope, control and acceptance.
+- 2026-12-23 confirmed priority: design for iterative Agentic Animation Authoring; establish a bounded rig-independent motion / rig-aware realization foundation first, then multimodal Motion Grounding, conditional Motion Editing, and interactive authoring integration. Do not equate rotation transfer with preserved body-relative/end-effector relations; actual rig/mesh and user intent matter.
+- Treat shared video/text/motion semantic intelligence with a specialized motion decoder/solver as the target hypothesis, not a demonstrated VLM ability or an authorization to train. Preserve modality-specific detail and manual bone/keyframe edit context.
+- Use evidence-driven staged compute investment; do not impose arbitrary fixed GPU-time caps by default. Preserve explicit server/device constraints and meaningful stop conditions; longer training requires evidence of value, not an artificial time limit.
 
 ## Multiple machines, same branch
 
 This project is actively worked on from more than one machine (at least
-one macOS session and one Windows session), often both against the
+one macOS session and one Windows session), historically often both against the
 `On_Work` branch. Nothing enforces that only one of them is active at a
 time.
 
@@ -74,20 +77,21 @@ Temporal Pose Baseline consume it; neither owns it. Its formulas are
 pinned bitwise by `tests/test_canonical_pose_parity.py` because A9-A16 and
 F0-F2 are defined by exactly those expressions — do not "clean up" one.
 
-## Branch layout (confirmed 2026-11-08)
+## Branch layout (2026-12-23 status; 2026-11-08 history retained)
 
 - `main`: intentionally lean; not the active research branch.
 - `On_Work`: earlier full development branch and preserved history, **not** the current active branch despite prior text.
-- `arch/single_frame_first`: the **human-confirmed active research and development branch** as of 2026-11-08. Preserve existing commits and historical Worklogs on this branch.
+- `arch/single_frame_first`: prior human-confirmed research and development branch as of 2026-11-08; preserve its history.
+- `Dual_Stage_Generator`: existing active development context for W139–W159 and the 2026-12-23 agentic transition plan. Documentation reflects that branch, not authorization to create/switch branches.
 - Do **not** create, switch, delete, merge, rebase, reset or force-push branches without explicit human approval. This branch confirmation is not permission for future branch operations. Always inspect the remote HEAD and concurrent worker changes before a write.
 
 ## Architecture decision and milestone documentation
 
 - When the human confirms a **major architecture decision**, update the appropriate normative/central document **before** treating it as an implementation baseline. Product purpose/system direction belongs in `PRODUCT_VISION.md`; FramePose perception contracts belong in `Architecture_v3_FramePose.md`; surviving legacy downstream contracts remain in `Architecture_v2.md`. Coordinate semantics belong in `COORDINATE_CONVENTIONS.md`.
-- When a **meaningful milestone** is reached, refresh `docs/00_마스터_플랜.md`, `docs/01_프레임워크_현황.md`, and the documentation index as applicable. Keep a dated evidence/status distinction: implemented module vs scratch experiment vs Production integration vs product goal.
+- When a **meaningful milestone** is reached, refresh `docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md` and the documentation index as applicable. The earlier `00_마스터_플랜.md` and `01_프레임워크_현황.md` are historical snapshots in `docs/Summary_1_140/`. Keep a dated evidence/status distinction: implemented module vs scratch experiment vs Production integration vs product goal.
 - Never rewrite an old Worklog, CASE, frozen evaluation, model/checkpoint or existing experiment to make the roadmap appear current. Amend living documents with dated supersession/precedence notes and cite the Worklog evidence.
 - If the proposed documentation would contradict an unresolved human decision or observed code behavior, flag the conflict for the human; do not silently select a new policy. Documentation synchronization is not authorization to implement downstream systems.
-- The approved *directional* flow is in `PRODUCT_VISION.md` §4.1. W123's learned uncertainty hypothesis is a bounded **scratch assessment**, not permission to implement the future Conditional Motion Generator or modify Production schema.
+- The current approved *directional* flow is in `PRODUCT_VISION.md` §4.2 and the Agentic Animation Authoring plan; §4.1 records the historical W123-era direction. W123's learned uncertainty hypothesis is bounded scratch evidence, not permission to implement the future Conditional Motion Generator or modify Production schema. No Batch is issued by the new plan; automation remains paused.
 
 ## Worklog conventions
 

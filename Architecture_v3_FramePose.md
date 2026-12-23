@@ -2,6 +2,8 @@
 
 ## Reading the implementation-status statements (2026-11-08)
 
+**2026-12-23 product direction notice:** [PRODUCT_VISION.md §4.2](PRODUCT_VISION.md#42-confirmed-agentic-animation-authoring-direction-2026-12-23) and the [Agentic Animation Authoring plan](docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md) now own the directional full-system target and development priority. W149–W159 experimental results are not a migration of this document's normative perception contracts. The W123-era description below is historical; no Production or numerical contract change, training or new Batch is authorized by the transition plan.
+
 This document stays **normative for perception/FramePose**, not for the complete future Animation Authoring stack. Statements such as “Layer B–E not implemented” record the scope **at the original v3 migration**, and must not be interpreted as an up-to-date inventory of every later module. Later Worklogs implemented or tested bounded Animation Semantics, root/rig ownership, FK/IK and semantic editing. They do **not** establish a single integrated Production path.
 
 The human-confirmed overall target direction is recorded in [PRODUCT_VISION.md](PRODUCT_VISION.md) §4.1: Pose Hypothesis plus a **candidate learned per-frame/joint uncertainty signal** → proposed Reliability-Aware Animation Base → future Conditional Motion Generator → Semantic Constraints and actual Rig Evaluator. W123 is issued to test reliability prediction around a **frozen** FramePose model with no Production change. Nothing in this notice changes FramePose numerical contracts, makes temporal lifting primary again, or pre-authorizes Generator training.

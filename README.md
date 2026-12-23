@@ -1,11 +1,13 @@
 # AnimCV
 
 > **Product north star:** AnimCV is an **animation creation framework**, not only a video-to-pose or motion-capture tool. Its long-term goal includes **editable rig animation, reference-style reconstruction and transfer, and user-directed animation authoring**. Motion reconstruction is a means to that end. See [PRODUCT_VISION.md](PRODUCT_VISION.md) for the normative product direction and maturity distinctions.
+>
+> **2026-12-23 direction:** Agentic Animation Authoring — iterative user-directed motion generation/editing from video, language, existing motion and manual bone/keyframe edits, with shared motion-grounded semantics and rig-aware execution. Implementation priority is reliable rig-aware motion realization before broader semantic editing and Agentic integration. See [transition plan and evidence](docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md). This is an approved direction, not a shipped capability.
 
-Assisted video-to-armature motion capture and retargeting tool. See
-[Architecture_v2.md](Architecture_v2.md) for the full design.
+The existing video-to-armature motion capture and retargeting tool remains a foundation. See
+[Architecture_v2.md](Architecture_v2.md) for the v2 technical design and [Architecture_v3_FramePose.md](Architecture_v3_FramePose.md) for the current normative perception contracts.
 
-Status: **All 7 milestones from Architecture_v2.md section 11 are
+Historical v2 foundation status (not the current authoring roadmap): **All 7 milestones from Architecture_v2.md section 11 are
 implemented, plus a post-v2 quality pass (rest-pose axis correction,
 depth-assisted 3D retargeting, 2-bone IK — see "Beyond v2" below).**
 Core data model/JSON serialization, the video/pose pipeline, an

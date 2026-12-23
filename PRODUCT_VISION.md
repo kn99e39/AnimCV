@@ -1,7 +1,7 @@
 # AnimCV — Product Vision and Animation Authoring North Star
 
 **Status:** Normative product direction, not a claim of implemented functionality.  
-**Confirmed:** 2026-10-19.  
+**Confirmed:** 2026-10-19; agentic authoring transition and execution priorities confirmed 2026-12-23 (§4.2).  
 **Applies to:** Product decisions, architecture trade-offs, engineering priorities and Agent/Codex task planning.
 
 ## 1. Non-negotiable product purpose
@@ -73,7 +73,9 @@ Existing ownership remains intact:
 
 Do not redefine primitive 3D pose accuracy, root/world movement, contact inference and expressive style as if they were interchangeable.
 
-## 4.1 Confirmed architecture direction (2026-11-08)
+## 4.1 Confirmed architecture direction (2026-11-08; historical direction)
+
+The W123-era directional flow is retained for provenance. The current product architecture and priority are specified in §4.2; technical contracts and recorded evidence are not retroactively changed.
 
 The human confirmed the following **target architecture direction** on the existing research/development branch `arch/single_frame_first`. This is a product/system direction, **not** an assertion that the complete path has been implemented, integrated, trained, or accepted for Production.
 
@@ -98,6 +100,17 @@ Video / Reference (immutable source, timestamps, provenance)
 - No future module, schema migration, generator training, new constraint type, solver policy, or branch operation is authorized merely by this diagram. Preserve official historical Worklog CASEs and require a separately bounded decision before implementation.
 
 **Evidence maturity (as of 2026-11-08):** FramePose, legacy MotionGraph/retargeting and some semantics/FK/IK modules exist; the standard CLI/GUI retarget path remains legacy MotionGraph-based. W116-W122 constraint experiments are scratch. W123 is **issued, not reported complete**. Learned Reliability, an integrated Animation Base, Conditional Motion Generator, and full authoring/style functionality must not be claimed as shipped.
+
+## 4.2 Confirmed agentic animation authoring direction (2026-12-23)
+
+The human confirmed a transition from a one-way Video-to-Animation converter to an **Agentic Animation Authoring System**: video/reference, natural language, selected bones/time ranges, manual keyframe/bone edits and existing motion can jointly condition iterative reconstruction, generation and editing. A user must be able to change the motion itself, not merely provide a prompt to a static pipeline. Reference video is optional for long-term authoring.
+
+- **Unified semantic intelligence, specialized motion execution.** A shared multimodal semantic model for video/text/motion/edit context is the preferred architectural hypothesis. Its motion-grounded representation may directly condition a specialized Motion Decoder; no mandatory language round trip or independently intelligent prompt Agent. A language head can handle dialogue while a motion head/decoder and rig-aware solver perform numerical motion realization. Frozen VLM capability, alignment, fine-tuning, and separate temporal/geometry/motion encoders where warranted remain empirical questions. Video and text need not collapse every detail to the same vector.
+- **Rig-independent motion intent, rig-aware realization.** Preserve source motion and provenance, semantic body/chain/end-effector relations, timing, uncertainty and available root/contact context independently of target bone proportions. Realize the motion for a specific Rig Profile, respecting rest/bind state, bone lengths, skinning, feasible reach and explicit user constraints. A shared semantic representation is not a guarantee of identical local rotations, surface contact or perfect world motion.
+- **Persistent editable state and user ownership.** Bone/keyframe manipulation and prompt jointly define edit conditions. Preserve locked/unmodified motion unless authorized, show affected ranges, evaluate the actual target mesh/animation, propose before accepting and support reversal. Keep observations, proposals and approved edits distinct; do not use the model latent as the sole source of truth.
+- **Evidence and maturity.** W158 supports motion-only correction for HMR 2.0b on the tested 3DPW distribution, not frozen VLM benefit or a general motion decoder. W159 preserves limb direction gains on BaseRig but user review rejected full motion fidelity (hand/body relationships change even for GT transfer); root/world/contact and default exporter remain unresolved. The existing HMR-native paths and edit transactions are evidence/enablers, not a shipped agentic system.
+
+**Approved development priority:** design for agentic authoring now; implement/validate rig-independent motion and rig-aware realization first (bounded real-rig utility, not universal retargeting perfection), then multimodal motion grounding, conditional motion editing, and interactive authoring integration. The current living execution and evaluation plan is [docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md](docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md). Its staged priority supersedes the old directional roadmap where they conflict; it does not change numerical, source-of-truth, Production or interchange contracts. No automatic downstream implementation, training, branch changes or Batch issuance is authorized.
 
 ## 5. Engineering priority rules
 
@@ -126,6 +139,8 @@ Neither axis substitutes for the other. Full product acceptance requires both, e
 
 ## 7. Roadmap interpretation
 
+**Current priority (2026-12-23):** follow §4.2 and the [Agentic Animation Authoring plan](docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md). The former reconstruction-only sequence below is background, not the current execution order. Preserve completion, root/camera/contact, style and export as required capabilities without making perfection in all of them a prerequisite for a bounded authoring experiment.
+
 Near-term work may continue on genuine blockers to a runtime-safe video → 3D pose → rig animation pipeline, such as GT-free root orientation, native-frame-cadence replay, broader body coverage, completion and reliable export. These are **enablers**, not a redefinition of the destination.
 
 As the pipeline becomes usable, the roadmap must explicitly add bounded **animation editing, reference-style reconstruction/transfer and user-directed authoring** milestones. Their exact representation, UI and algorithm are not yet specified; select them from real user editing tasks and evidence, not by assuming a particular model architecture.
@@ -137,7 +152,7 @@ Existing Worklogs and technical architecture remain historical evidence. This do
 - **This document owns product purpose and long-term success criteria.**
 - [Architecture_v3_FramePose.md](Architecture_v3_FramePose.md) owns the current perception / FramePose technical contracts.
 - [Architecture_v2.md](Architecture_v2.md) remains the historical/standing technical source for areas not superseded by v3, especially Motion Graph, mapping, retargeting and Blender output.
-- [docs/00_마스터_플랜.md](docs/00_마스터_플랜.md) records the current staged execution plan; its older reconstruction-focused gates are necessary but **not sufficient** for the product vision.
+- [docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md](docs/AGENTIC_ANIMATION_AUTHORING_PLAN.md) owns the current staged execution plan (2026-12-23). [Historical master plan](docs/Summary_1_140/00_마스터_플랜.md) and [framework status snapshot](docs/Summary_1_140/01_프레임워크_현황.md) retain earlier evidence and priorities; their reconstruction gates are necessary but **not sufficient** for the product vision.
 - [AGENTS.md](AGENTS.md) instructs future agents to read and honor this vision before scoping work.
 
 **When technical choices conflict, preserve existing measured contracts unless a separately scoped change is authorized. When priorities conflict, use the product north star above to decide what is worth building next.**

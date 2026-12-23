@@ -2,7 +2,9 @@
 
 ## Status
 
-**Deferred required product stage — not abandoned.**
+**Required product capability — not abandoned.**
+
+**2026-12-23 update:** [W158](158_WORKLOG_CONDITIONAL_MOTION_COMPLETION.md) established motion-only correction utility for a bounded HMR 2.0b population, not a general completion solution or a Production change. [W159](159_WORKLOG_RIGGED_ANIMATION_READINESS.md) evaluated the resulting limb direction corrections on BaseRig; hidden motion and faithful rig-level behavior remain incomplete. The current development priority is defined in the [Agentic Animation Authoring plan](AGENTIC_ANIMATION_AUTHORING_PLAN.md). The earlier order below is historical; completion remains a required part of the new system. Specialized decoding may receive motion-grounded latent conditioning directly from a shared multimodal model; the historical VLM scope below does not preclude that. Actual numerical trajectories remain the responsibility of the motion decoder/rig realization, not an unvalidated language answer.
 
 AnimCV must eventually recover usable motion when direct joint observation is temporarily unavailable because of occlusion, out-of-frame motion, or short tracking loss.
 
@@ -146,7 +148,7 @@ It must never be serialized or interpreted as:
 - automatic linear interpolation;
 - valid observed pose.
 
-## Planned project order
+## Earlier planned project order (superseded by 2026-12-23 transition plan)
 
 The current project should first close the Animation Semantics contract and establish the minimal canonical-pose → target-rig path.
 

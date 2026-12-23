@@ -1,0 +1,57 @@
+{
+ "schema": "animcv_exp_w159_declaration_v1",
+ "batch": "W159 Rigged Animation Readiness",
+ "declared_before": "any rig state, Action, render or metric of any comparison group; only the clip plan (from W158 review index, GT yaw and A0 / GT speed rules) and the HMR 2.0b FK identity check (5.4e-7 m) were computed",
+ "compute": {
+  "server": "vislab70 RTX 3080 Ti (PCI index 1) for WHAM inference only (human choice); CPU for states",
+  "local": "local PC Blender 5.1 (human choice). Local GPU is used only when idle and after agreement with the ReST-GI session (ReST-GI has priority; no concurrent use). Agreement: ReST-GI WL141 chain ends ~22:10 local, it messages 'GPU free'.",
+  "caps": "none (batch policy); every job's time, device and peak memory is logged"
+ },
+ "asset": {
+  "skeletal_mesh": "examples/skinned_mannequin/BaseRig_Skinned.fbx",
+  "fbx_sha256": "c2947ba7f0d088aa47dbf0e04729a991699f24c649acce252b7b902740bb61d7",
+  "rest_json_sha256": "1dcdc8268777bd433d1b73d56acef9a3f67b30f16456a80618d76fb6e70f9358",
+  "calibration_sha256": "a2b8594d9301a2258446859bb4cb3f702de8ae940c509c20dd24ba6b18b0f69b",
+  "why": "the only skinned mesh in the project (51-bone BaseRig + 698-vertex skin, weights 1-4 normalised, rest matrices equal to BaseRig.fbx within 4.8e-7); it is the hmr_native default target (transfer.BASERIG_FBX) used by W146B and W149-W151. Other FBX files in examples/ are unskinned demo Actions of the same BaseRig.",
+  "unchanged": "rig, rest pose, bind pose, skin weights and bone lengths are identical for every group; nothing is edited per group"
+ },
+ "groups": {
+  "A": "HMR 2.0b (W97 frozen, single frame) native SMPL rotations: global_orient rotated onto the box-centre ray (W157 est_hmr), body_pose, betas -> Human Motion State (6 fps keys = every 5th native frame)",
+  "B": "A + W158-B (selected checkpoint step 1500, P_H/TEST predictions preds/B.pkl) by w159_swing_on_native_v1",
+  "D": "A + W158 A1 (Gaussian over real time, sigma 0.1 s, the W158 selected smoothing) by the same w159_swing_on_native_v1 (isolates completion vs smoothing under one conversion)",
+  "C": "WHAM native (fresh inference, W146A/W152 frozen condition, unchanged w152_data.py wham runner) 30 fps; associated to the 3DPW actor by w146b_evaluate.associate (dominant track in the clip); W158-B is NOT applied to WHAM",
+  "C6": "C restricted to the HMR 2.0b rows (rate-matched control)",
+  "G": "3DPW reference SMPL (IMU + video fit) through the same transfer: DIAGNOSTIC ONLY, never in the primary review videos, never an input"
+ },
+ "position_to_rotation": {
+  "contract": "w159_swing_on_native_v1 (scripts/w159_core.py): original HMR native rotations + minimal swing corrections that make every 17-joint-observable segment direction equal the target; root by Kabsch of pelvis->{hips, spine1}, spine1 by the spine1->spine3 chord, spine3 by Kabsch of spine3->{neck, shoulders}; thighs, shanks, upper arms, forearms and neck->head by swing",
+  "kept_native_not_observable": ["axial twist of every segment", "spine2", "collars", "ankle / foot", "wrist / hand", "head about the neck->head axis", "segment lengths"],
+  "no_bone_scaling": true,
+  "identity": "targets = own FK -> rotations unchanged (tested; real data: B/D pipeline run with the A positions must change rotations by < 1e-9)",
+  "reported": "direction residual (must be < 1e-6 deg), position residual vs the W158 targets (bone-length mismatch), target vs rig-state bone-length temporal std"
+ },
+ "retargeting": "src/hmr_native unchanged: chain_transfer with CHAIN_SCOPES['full_chain'] (W151 smpl24_to_baserig_full_chain_v1), rest projection polar, rig_alignment; Object rotation = root orientation in the 3DPW camera frame; no translation / root motion is produced (hmr_native and W158 contract: camera-relative translation is not verified world motion)",
+ "sampling": {
+  "keys": "A/B/D/C6 keyed at their real rows (6 fps; real gaps kept), C at 30 fps; the Animation Assets keep the hmr_native CONSTANT-key contract",
+  "display": "for side-by-side playback the 6 fps groups are ALSO shown slerp-interpolated to 30 fps (root + locals, gaps <= 15 frames; longer gaps held and flagged), labelled '6 fps keys, slerp'. This is display interpolation, NOT recovered 30 fps motion. A stepped (CONSTANT) version of one clip is provided as a diagnostic.",
+  "timestamps": "Blender frame = native frame - clip first + 1 at 30 fps for every group (same time axis)"
+ },
+ "clips": "result/w159/plan.json (12 clips, all 3DPW TEST, HMR 2.0b rows exist only on 3DPW): k00 the longest W158 review-case track whole (bus_00 a1, 72.6 s; W158 case 3), k01-k09 every other W158 review case +-150 frames (merged per track), k10 largest GT facing-yaw range window (cafe_00 a1, 449 deg), k11 lowest A0 MPJPE window with GT end-effector speed >= the median window (sitOnStairs_00 a1). User videos (W150 fencing, S1) have no HMR 2.0b rows: A/B/D are NOT RUN there by construction (reported).",
+ "stage0": {
+  "smoke": "one A Action on BaseRig_Skinned: Blender build + fresh readback (Blender vs Python FK <= 1e-4 m), existing export_fbx + stock re-import readback (bone head/tail deviation <= 1e-3 m at every keyed frame, same frame count / fps, mesh with skin present after re-import)",
+  "stop_if": "the asset cannot be loaded / bound, FK or export contract fails beyond tolerance"
+ },
+ "metrics": {
+  "primary_human": "side-by-side videos (source crop | A | B | C | D) in source-camera, side and 3/4 views on the same mesh / scale / lights; questions per clip in user_eval/W159_rigged_animation/README.md; the agent does not grade naturalness",
+  "secondary_rig": ["bone-length preservation on the rig (readback)", "limb-bone angular speed distribution and steps > 1000 deg/s (discontinuity)", "angular jerk (mean |second difference| per s^2)", "elbow / knee: hyperextension (hinge angle past straight) rows and off-hinge rotation", "forearm / shank axial twist relative to rest (|twist| > 90 deg rows)", "end-effector (hands, feet) path length in the pelvis frame vs the G rig (amplitude ratio)", "Export / re-import deviation", "mesh: per-frame evaluated edge strain |l/l0-1| p99 and max, triangles with area ratio < 0.25 (collapse)", "time and memory"],
+  "tertiary_gt": ["state-level 17-joint MPJPE (root-relative) at HMR rows: W158 positions vs the rig-ready rotation state (conversion loss)", "rig-level limb bone direction error vs the G rig at the same rows (A, B, C6, D)", "retained fraction = rig-level (A - B) / state-level (A - B) direction error"]
+ },
+ "questions": {
+  "Q1_usable_asset": "per group: contract integrity (no stop), export / re-import within tolerance, no systematic skinning collapse; final usability = human review (pending)",
+  "Q2_w158_survives_rig": "retained fraction of B's limb-direction gain over A on the rig vs at state level: >= 0.8 retained, 0.5-0.8 partly lost, < 0.5 lost (then Stage 2 attribution); plus B - A rig-level direction error with sequence-cluster bootstrap CI (clips as clusters)",
+  "Q3_groups": "A vs B vs C(6) vs D on every secondary metric (descriptive) + human review",
+  "Q4_layer": "attribute remaining problems to reconstruction (state vs G), rotation state (conversion residual, unobservable twist), retargeting (rig vs state direction fidelity), rigging / skinning (mesh strain)"
+ },
+ "stage2": "only if Q2 < 0.8: attribute the loss to position->rotation (direction residual / bone length), twist / local axis, joint mapping, sampling / interpolation, or W158 amplitude; a candidate fix is allowed only inside the rotation / retargeting contract with a controlled A/B",
+ "do_not": ["change rig / skin / rest / bone length per group", "edit existing checkpoints, predictions, states or historical results", "apply W158-B to WHAM", "fit thresholds after results", "use GT as an input or in primary videos", "train", "branch / worktree / push", "recommend a next batch or architecture", "use the local GPU while ReST-GI uses it"]
+}

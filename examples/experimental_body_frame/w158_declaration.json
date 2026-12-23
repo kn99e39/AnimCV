@@ -1,0 +1,188 @@
+{
+ "schema": "animcv_exp_w158_declaration_v1",
+ "batch": "W158 Conditional Motion Completion",
+ "declared_before": "any model training, feature extraction, A1 sigma selection or model output; Stage-0 contract and A0 population counts only",
+ "compute": {
+  "server": "vislab70",
+  "gpu": "RTX 3080 Ti (nvidia-smi / PCI index 1) only; RTX 3090 and LabServer63 never used",
+  "gpu_cap_s": 7200,
+  "plan_s": {
+   "pretrain_incl_smoke": 1500,
+   "feature_smoke": 150,
+   "features": 1800,
+   "finetune_B_C_D_each": 500,
+   "predict_and_synth_total": 600
+  },
+  "rule": "cumulative gpu_jobs.jsonl seconds; no job is started that cannot finish under the cap; never extend a schedule after seeing results"
+ },
+ "representation_contract": {
+  "skeleton": "17-joint FrameBank (w157_semantics.J17), SMPL-family joint regressor for every source (3DPW jointPositions, AMASS SMPL+H FK, HMR 2.0b joints24)",
+  "frame": "OpenCV camera frame (x right, y down, z forward), metres, root-relative (pelvis = 0); global root trajectory and camera are out of scope",
+  "not_claimed": "a joint-position state, NOT the HMR-native rotation state; no rotation reconstruction or rig export in this batch",
+  "time": "rows at real timestamps (frame / native fps); no resampling; every velocity / acceleration uses the real gap; pairs with gap > 1.5x the nominal row period are excluded",
+  "estimator_input": "HMR 2.0b joints24 -> 17 joints, rotated onto the full-camera ray through the box centre (W157 est_hmr; reproduces W157 limb errors to 8.7e-6 deg)",
+  "inference_inputs": [
+   "estimator pose",
+   "shipped OpenPose confidence on the 12 mapped limb joints (benchmark_detector_observation; unknown elsewhere / on 3DHP)",
+   "real time offsets",
+   "frozen visual features (Stage 2 only)"
+  ],
+  "never_inputs": [
+   "GT pose",
+   "GT visibility / occlusion",
+   "GT error mask",
+   "W157 class labels"
+  ],
+  "output": "y = x + delta per row (zero-initialised delta => untrained model == identity), re-rooted; inference uses the centre row (index 7) of a 16-row window centred on each row, context rows only within +-2.0 s"
+ },
+ "data": {
+  "stage0_contract": "stage0_contract.json + stage0_amass_full.json + stage0_population.json (vislab70, copied to result/w158)",
+  "geometry_prior": {
+   "AMASS": "full raw SMPL+H corpus by own FK (30 fps integer stride), subset split of scripts/prepare_amass.py: TRAIN 11 subsets 10,497 seq / 3,954,891 frames / 36.6 h; VALIDATION HumanEva+SFU 72 seq / 42,694 frames (smoke gate + synthetic eval); HOLDOUT SSM+Transitions unused. The existing prepared corpus (999 clips, 112,886 frames = 1.0 h, frame-capped) is reused only as the joint-definition check (rigid MPJPE median 3.0 mm, max 7.0 mm).",
+   "3DPW_TRAIN_GT": "24 sequences (W157 tracks, 30 fps, camera frame, real OpenPose confidence); TRAIN only",
+   "BEDLAM": "NOT used: on disk are SMPL-X GT parameters (30 scene dirs) without rendered images; its motions are retargeted AMASS motions (no new motion content) and its SMPL-X joint regressor differs from the SMPL-family 17-joint contract",
+   "mix": "AMASS 0.6 / 3DPW TRAIN 0.4 per batch"
+  },
+  "real_HMR": {
+   "estimator": "HMR 2.0b W97 frozen predictions (single frame; no 3DPW / AMASS in its training). The HMR 2.0b checkpoint is not on vislab70, so no new HMR 2.0b rows can be produced; rows are 3DPW VAL every 3rd frame (10 fps) and TEST every 5th (6 fps).",
+   "P_H/VAL_FIT": "9 sequences, 11 tracks, 2,721 rows; 541 erroneous limb units / 118 episodes -> condition-2 fine-tuning",
+   "P_H/VAL_SELECT": "sorted VAL sequence positions 1, 5, 9 (courtyard_dancing_00, courtyard_rangeOfMotions_01, outdoors_golf_00): 3 sequences, 5 tracks, 686 rows -> checkpoint and A1 sigma selection only",
+   "P_H/TEST": "24 sequences, 37 tracks, 7,076 rows, A0 MPJPE 68.9 mm, 1,430 erroneous limb units / 486 episodes (A 581, B 150, C_ext 218, C 460, D 21 units) -> primary evaluation (natural distribution + error-enriched subsets); never used for selection",
+   "P_X/TEST": "MPI-INF-3DHP TS1-6, 2,728 rows (TS1-4 2.5 fps, TS5-6 50 fps), 174 episodes; descriptive only (HMR 2.0b trained on 3DHP S1-S8; no detector confidence)",
+   "P_W/TEST": "WHAM W152 TEST windows, 4,876 rows at 30 fps, 36 episodes; descriptive only, a separate error distribution (WHAM trained on AMASS, BEDLAM, 3DPW TRAIN); no WHAM row is used for training"
+  },
+  "overlap": "3DPW splits are the official sequence splits; 3DPW subjects recur across splits (no subject-disjoint split exists). AMASS is not in HMR 2.0b training. TEST rows never enter training, selection, thresholds or corruption statistics."
+ },
+ "architecture": {
+  "core": "Completer: Linear(17x3 pose x2 scale + 17 conf*known + 17 known -> 256) + time MLP(sinusoids of real offsets at 0.25-8 Hz) -> 4-layer pre-norm Transformer encoder (4 heads, FF 512, dropout 0.1) over 16 rows with padding mask -> LayerNorm -> Linear(256 -> 51) zero-initialised residual; 2.56 M parameters",
+  "visual_projection": "C and D share one FeatureProj: LayerNorm(4096) -> Linear(4096 -> 256) -> 1-query 4-head attention pool -> Linear(256 -> 256), added to the row token; rows without a feature get a learned null vector; per-row embedding computed once per row",
+  "features": {
+   "C": "A: frozen Qwen3-VL vision-encoder tokens, 64 x 4096 per row",
+   "D": "B24: frozen Qwen3-VL-8B (NF4) LM layer-24 hidden states at the 24 joint-marker positions of the W153 static prompt, 24 x 4096 per row",
+   "crop": "256 px square crop, side max(w, h) of the W97 HMR 2.0b box (built from dataset detections, no GT)",
+   "path": "W155 / W156 extraction (w153_model.VLM), forward truncated after layer 25"
+  },
+  "differs_from_existing": "No existing completion module fits this contract: training/temporal_lifter.py is a 2D->3D lifter, framepose/context_refiner.py refines the H0 Frame-Pose centre frame from 2D, CondMDI / UniMate / MotionBricks (W132-W139) are rig-space generative in-betweeners that need keyframes. W158 reuses the W157 tracks / ray rotation / units / classes / episodes, the AMASS subset split and the W155 feature path."
+ },
+ "corruption": {
+  "applied_to": "clean GT windows (after a random camera yaw / +-15 deg pitch for AMASS windows only; 3DPW TRAIN windows keep their real camera and real detector confidence)",
+  "clean_windows": "15 %: jitter only (sigma U(0, 4 mm))",
+  "others": "global scale U(0.93, 1.07) and per-bone N(0, 3 %) lengths; low-frequency tilt N(0, 5 deg) + per-row wobble N(0, 1.5 deg); per-joint jitter sigma U(3, 20 mm); 0 / 1 / 2 limb events with p 0.35 / 0.45 / 0.20: depth flip of the limb bones (0.32), whole-limb rotation U(20, 70 deg) (0.30), lower-bone rotation U(20, 60 deg) (0.28), left-right limb swap (0.10); 1-10 rows; per-row flicker on half the events; limb choice weight 1 + 6 x mean(1 - conf) of its joints; with p 0.5 the event is centred on the limb's lowest-confidence row when that confidence deficit > 0.3",
+  "rates": "row stride from 30 fps GT: 1/2/3/5/6 with p 0.15/0.15/0.30/0.25/0.15 (30, 15, 10, 6, 5 fps)",
+  "context_dropout": "10 % of windows keep only the centre row (makes the centre-only control in-distribution)"
+ },
+ "schedule": {
+  "pretrain": "20,000 steps, batch 256, AdamW lr 3e-4 (500 warm-up, cosine), weight decay 0.01, grad clip 1.0, loss = mean joint distance + 0.5 x consecutive-row displacement difference, seed 158; checkpoint = final step (no selection) -> B_syn",
+  "finetune": "from B_syn, identical for B, C, D: 3,000 steps, batch 128 = 64 real P_H/VAL_FIT windows (row stride 1 / 2 with p 0.6 / 0.4 = 10 / 5 fps) + 64 synthetic windows, AdamW lr 1e-4 (100 warm-up, constant), same seeds and window order; C / D: feature dropout 0.2 per real window (synthetic windows have no feature); checkpoints at 0, 500, ..., 3000; chosen = min P_H/VAL_SELECT MPJPE (ties earlier)",
+  "A1": "Gaussian smoothing over real time, |dt| <= 3 sigma, sigma from {0.033, 0.067, 0.1, 0.15, 0.2, 0.3} s by P_H/VAL_SELECT MPJPE; A1c = same with per-joint weight 0.1 + detector confidence (1 when unknown); A1* = the one with lower VAL_SELECT MPJPE"
+ },
+ "smoke_gate": {
+  "when": "pretrain step 2,000, AMASS VALIDATION subsets, 4,096 fixed synthetic windows (seed 158), centre row",
+  "pass_if_all": {
+   "corrupted_mpjpe_reduction_vs_identity": ">= 0.25",
+   "event_joint_error_reduction": ">= 0.30",
+   "clean_window_mpjpe_increase": "<= 2.0 mm",
+   "centre_only_over_full_context_event_error": ">= 1.10",
+   "clean_bone_length_error_increase": "<= 1.0 mm"
+  },
+  "fail": "stop Stage 1 (structural infeasibility under this design); report"
+ },
+ "metrics": {
+  "spatial": [
+   "MPJPE",
+   "PA-MPJPE",
+   "region MPJPE (arms / legs / torso-head)",
+   "limb orientation error (W157 limb_error)",
+   "elbow / knee interior-angle error",
+   "bone-length error",
+   "bone-length temporal std"
+  ],
+  "temporal": [
+   "velocity error vs GT (mm/s, real gaps)",
+   "acceleration error vs GT (uniform triplets)",
+   "W157 motion-discontinuity unit rate at the W157 motion dt",
+   "end-effector path-length ratio pred / GT (1 = amplitude kept; < 1 lost motion; > 1 jitter)",
+   "fast rows = GT end-effector speed >= the population's 90th percentile: MPJPE, limb error"
+  ],
+  "correction": "W157 units (row x limb) and episodes on P_H/TEST, VAL_SELECT and P_X: erroneous (A0 >= 30 deg) fixed < 30, to normal < 15, mean delta, improved / worsened (5 deg); episode mean corrected; by class A / B / C_ext / C / D (D and C read separately as low-observability / low-reference-confidence)",
+  "preservation": "A0-normal units (< 15 deg): new major (>= 30) rate, >= 15 rate, worsened >= 5 / >= 10 deg; rows improved / worsened by 5 mm with worsening magnitude",
+  "uncertainty": "sequence-cluster bootstrap (2,000 resamples, seed 158) of mean row differences"
+ },
+ "controls": {
+  "A0": "identity (frozen HMR)",
+  "A1 / A1c": "declared smoothing",
+  "temporal": [
+   "centre_only (in-distribution via context dropout)",
+   "duplicate centre (all rows = centre pose, real times)",
+   "shuffled context (centre fixed)"
+  ],
+  "visual": [
+   "matched",
+   "removed (null, in-distribution via feature dropout)",
+   "wrong frame of the same actor (|dt| >= 2 s, else the farthest row; OOD-aware reading)"
+  ],
+  "extension": "B_syn = geometry-only with more data (no real fine-tune): reported separately as the synthetic-to-real transfer result"
+ },
+ "verdict_rules": {
+  "P_primary": "P_H/TEST, all rows (natural distribution)",
+  "Q1_completion_total_B_minus_A0": {
+   "success": "MPJPE diff <= -3.0 mm with CI95 upper < 0, limb-error diff CI upper < 0, and the preservation contract holds",
+   "partial": "MPJPE CI upper < 0 but |diff| < 3.0 mm, or 'success' minus exactly one of the other two conditions",
+   "not_supported": "MPJPE CI includes 0 or B worse"
+  },
+  "Q2_learned_beyond_smoothing_B_minus_A1star": {
+   "success": "MPJPE diff <= -1.5 mm, CI upper < 0, B fast-row MPJPE <= A1* fast-row MPJPE (CI upper < 0.5 mm) and B path ratio closer to 1 than A1*",
+   "partial": "CI upper < 0 but smaller, or one fast-motion condition fails",
+   "not_supported": "otherwise"
+  },
+  "preservation_contract": "B on A0-normal units: new major >= 30 deg <= 1.0 %, worsened >= 10 deg <= 3.0 %; and rows worsened >= 5 mm <= rows improved >= 5 mm",
+  "Q3_actual_error_correction": {
+   "success": "A0-erroneous units: mean delta <= -5 deg, fixed < 30 >= 0.15 and episodes corrected >= 0.15",
+   "partial": "mean delta < 0 and fixed >= 0.05",
+   "not_supported": "otherwise"
+  },
+  "Q4_synthetic_to_real_B_syn_minus_A0": "same thresholds as Q1",
+  "Q5_vision_C_minus_B / Q6_vlm_D_minus_B": {
+   "success": "diff <= -1.5 mm CI upper < 0, and matched beats wrong-frame (<= -1.0 mm, CI upper < 0) and removed (CI upper < 0)",
+   "partial": "diff CI upper < 0 but smaller, or one counterfactual not resolved",
+   "not_supported": "diff CI includes 0 or worse",
+   "inconclusive": "not run / not enough data"
+  },
+  "Q7_D_minus_C": "LM path better if <= -1.0 mm with CI upper < 0; vision better if >= +1.0 mm with CI lower > 0; otherwise unresolved",
+  "Q8_temporal_context_use": "B - B:centre_only <= -1.0 mm with CI upper < 0 = temporal context used",
+  "reading": "Synthetic recovery never counts as real improvement. Lower acceleration / jitter alone never counts as better motion. Differences between B_syn and B / C / D are not attributed to a single information source when data or capacity differ."
+ },
+ "stage2_gate": "run C / D when the smoke gate passed, B trained, and features exist for every P_H row (even if B's real gain is limited); stop if the GPU cap would be exceeded",
+ "qualitative": "P_H/TEST after evaluation, declared picks: 3 episodes with the largest B improvement, 3 with the largest B worsening, 2 A0-normal rows with the largest B worsening, 2 fastest-motion windows, 2 random (seed 158); per case a 9-row strip on one time axis: source crop, GT, A0, A1*, B, C, D (not-run conditions marked) + an animated GIF",
+ "stop_conditions": [
+  "data / GT correspondence integrity failure",
+  "output-contract violation",
+  "smoke-gate failure",
+  "invalid control",
+  "GPU cap reached"
+ ],
+ "do_not": [
+  "tune HMR / retargeting parameters",
+  "set thresholds after results",
+  "select on TEST",
+  "use GT masks as inputs",
+  "integrate into Production",
+  "retrain HMR",
+  "download models / data",
+  "branch / worktree / push",
+  "recommend next batch or architecture"
+ ],
+ "amendments": [
+  {
+   "id": 1,
+   "utc": "2026-12-23T07:30Z",
+   "after_seeing": "the step-2,000 smoke-gate result only (AMASS VALIDATION synthetic windows; no real HMR row, no TEST row, no model output on any 3DPW population)",
+   "observed": "gate failed: corrupted MPJPE reduction 0.169 (>= 0.25), event-joint reduction 0.089 (>= 0.30), centre-only ratio 1.067 (>= 1.10); clean increase 1.43 mm and bone-length 0.34 mm passed. CPU diagnosis: no implementation fault found; the step-2,000 model had corrected mostly global tilt / scale (MPJPE 39.7 -> 32.8 mm, PA-MPJPE 21.7 -> 21.0 mm, event-limb error 30.5 -> 28.9 deg).",
+   "change": "the SAME gate (same thresholds, same 4,096 windows, seed 158) is re-evaluated at the end of the already-declared 20,000-step schedule (resumed from the step-2,000 state, optimizer / RNG restored) instead of at step 2,000; failure there stops Stage 1",
+   "unchanged": "all thresholds, corruption, architecture, schedules, fine-tune / selection rules, verdict rules",
+   "approved_by": "human (AskUserQuestion: '선언된 20k까지 재판정')",
+   "disclosure": "post-hoc change of the gate checkpoint; reported as such",
+   "incident": "the first pretrain launch was killed after 652 s wall (CPU RAM exhaustion from re-reading an npz member per clip; GPU idle at 4 MiB). Fixed (read once, 2.4 GB peak); its 652 s are counted against the GPU cap"
+  }
+ ]
+}

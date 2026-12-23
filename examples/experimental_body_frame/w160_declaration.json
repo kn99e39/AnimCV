@@ -1,0 +1,89 @@
+{
+ "schema": "animcv_w160_declaration_v1",
+ "batch": "W160 Rig-Aware Motion Reconstruction and Spatial Relation Preservation",
+ "date": "2026-12-23",
+ "declared_before": "any candidate (A1) realization of real or reference motion, any relation metric of A0 or A1, any render. Computed before this declaration: rig inspection (BaseRig_Skinned skin / weights / bones, Blender riginfo), source surface landmarks from the W159 states (SMPL vertices, vislab70 CPU), the candidate code (scripts/w160_core.py) and nothing else.",
+ "compute": {
+  "local": "CPU for all solving and metrics; Blender 5.1 on the local PC (human choice) only after a local GPU idle check, ReST-GI has priority, no concurrent use",
+  "server": "vislab70 CPU only (human choice) for SMPL vertex landmarks; no GPU",
+  "caps": "none; every Blender call and server job logged"
+ },
+ "inputs": {
+  "source_states": "W159 Human Motion States, unchanged (result/w159/states, private): G30 (3DPW reference, oracle), Ai (HMR 2.0b, 6 fps keys slerp-displayed at 30 fps), Bi (HMR 2.0b + W158-B, same), C30 (WHAM native 30 fps, tracked frames only)",
+  "baseline_A0": "the W159 realization of the same state: hmr_native chain_transfer('full_chain', polar), the existing rig channel values result/w159/states/<clip>/<group>/rig_values.npz (no re-derivation)",
+  "target_rig": "examples/skinned_mannequin/BaseRig_Skinned.fbx sha c2947ba7... with rest JSON examples/e2e_demo/baserig_blender_rest.json sha 1dcdc826...; never edited",
+  "clips": "the 12 W159 clips (k00-k11), same intervals, timestamps, coverage, interpolation and held / gap flags"
+ },
+ "contract": {
+  "A_source_native": "unchanged state: SMPL-24 native rotations, per-frame rest offsets, joints, camera-relative root orientation, real timestamps; + surface/region landmarks (face = SMPL vertex 332, head_c = centroid of head-dominant vertices, hand_c_l/r = centroid of wrist/hand-dominant vertices), each rigidly re-anchored to its own joint of the state (neutral SMPL with per-frame least-squares betas from the state's own rest skeleton; GT used gendered models: neutral-fit posed-joint residual 20-33 mm, absorbed by the re-anchoring)",
+  "B_transferable": {
+   "frame": "pelvis-relative armature axes (exactly the hmr_native mapping p = A Bx^T G0^T (x - x0)); no camera, no gravity, no root translation",
+   "landmark_correspondence": "joint landmarks: SMPL joint <-> BaseRig bone head (pelvis_mid = mean of hips <-> mean of thigh heads; neck <-> neck_01; shoulders <-> upperarm heads; elbows <-> lowerarm heads; wrists <-> hand heads; hips/knees/ankles <-> thigh/calf/foot heads); thorax = SMPL spine3 at its normalised rest arc position <-> the point at the same arc position on spine_01..05 + neck_01 (W151 arc correspondence); face <-> the most forward (-y) vertex of the BaseRig head region (neck_02-dominant vertices) rigid with neck_02 (approximate: the mannequin has no modelled nose); head_c <-> centroid of that region; hand_c <-> centroid of hand + finger dominant vertices rigid with hand_*",
+   "relations": "for each effector (wrist_l/r, ankle_l/r) and each declared reference r: offset_r = k (e_s - L_s(r)), k = target limb length / source limb length (upper + lower segment); weight_r = softmax(-d_r / tau), d_r = |e_s - L_s(r)| / source limb length, tau = 0.2. Wrist references: own shoulder, other shoulder, neck, thorax, pelvis_mid, head_c, face, other wrist. Ankle references: own hip, other hip, pelvis_mid, other ankle",
+   "interface": "Relation(effector, ref, offset (T,3) target units, weight (T,), origin) - any producer may supply relations; the source producer is one of them",
+   "unknown": "surface contact, hand / finger pose, axial twist beyond the baseline, world / gravity, root translation, ground contact"
+  },
+  "C_realization": {
+   "start": "A0 (W159 realization)",
+   "changes": "ONLY the two-bone chains upperarm/lowerarm (+ hand local) and thigh/calf (+ foot local); spine, neck, head, clavicles, object rotation identical to A0",
+   "solver": "deterministic per frame: desired effector = sum_r w_r (L_t(r) + offset_r) with target landmarks from the current target pose; closed-form two-bone IK with the target's own fixed lengths, pole = the A0 elbow / knee (swivel kept), minimal swings of the upper and lower bone from A0, hand / foot keep the A0 armature-space rotation; 2 passes (wrist-to-wrist and ankle-to-ankle references use the previous pass); flexion limit 150 deg (existing W116 constant); fully extended at (1 - 1e-4) reach",
+   "status": "per frame and effector: SOLVED / UNREACHABLE (clamped at full reach) / FLEX_LIMIT (clamped at the limit) / POLE_FALLBACK (rest bend plane); per relation residual |(e_t - L_t(r)) - offset_r| reported",
+   "no": "no smoothing, no temporal filter, no per-clip parameter, no bone-length / rest / bind / mesh / weight change, no root translation, no camera or lean correction"
+  },
+  "attribution_control_A1c": "identical solver with references restricted to the own chain root (own shoulder / own hip): isolates the multi-landmark relation objective from the IK machinery and the limb-length scaling"
+ },
+ "populations": {
+  "A_known_source": "G30 (3DPW reference) as oracle source motion, 12 clips: A0 vs A1 vs A1c, identical input and target",
+  "B_reconstructed": "Ai, Bi, C30 as source motion, same 12 clips, A0 vs A1 vs A1c per path; metrics vs the path's own source and, as diagnostic, vs the GT source at the same native frames",
+  "C_rig_variation": "real BaseRig + controlled synthetic variants of its rest JSON (NOT real assets, numerical evaluation only): V1 long_arms (upperarm, lowerarm x1.25), V2 short_arms_long_neck (upperarm, lowerarm x0.8, neck_01, neck_02 x2.0, clavicles x0.75), V3 spine3 (spine_02 merged into spine_01, spine_04 into spine_03: 5 -> 3 spine bones; A0 via chain_transfer with a matching ChainSpec), same-structure control S (target = the source's own SMPL skeleton; A0 = source rotations), oracle G30 motion",
+  "unavailable": "no second real skinned humanoid rig exists in the project; no user-video reconstruction for HMR 2.0b (checkpoint absent)"
+ },
+ "case_selection": {
+  "rule": "computed from the GT source (G30) relations only, before any A0/A1 relation metric: per clip and relation type the frame of minimum GT normalised distance among (wrist, head_c|face) [hand-to-head] and (wrist, shoulder_l|shoulder_r) [hand-to-shoulder]; an event exists when that minimum < 0.35 limb length; window +-45 frames (1.5 s)",
+  "review": "all 12 clips keep full videos; close-up event clips = every hand-to-head and hand-to-shoulder event (no ranking by candidate performance); categories reported per clip from W159: k01 ordinary walking / previously improved, k08 fast, k10 turning, k11 sitting/standing, k06/k07 stairs (torso inclination), k02/k09 conversation / phone"
+ },
+ "metrics": {
+  "primary_human": "synchronized videos: source | A0 | A1 for each source path, source-camera / side / 3/4 + upper-body close-up, actual skinned mesh; questions per case in user_eval/W160_rig_aware_realization/README.md",
+  "relation_fidelity": "per EVAL pair (wrist-head_c, wrist-face, wrist-own/other shoulder, wrist-thorax, wrist-pelvis, wrist-wrist, ankle-ankle, ankle-pelvis): normalised offset deviation |(a_t-b_t)/s_t - (a_s-b_s)/s_s| and distance deviation |d_t/s_t - d_s/s_s| in % of limb length (and cm at the source scale); ALL frames and ACTIVE frames (source normalised distance < 0.35); closest approach per event; surface-level (hand_c) pairs reported separately (hand_c is not an IK target)",
+  "preservation": "limb bone direction change vs A0 and vs the source segment; elbow / knee interior angle change; effector path ratio vs source (normalised); limb angular speed p95 and steps > 1000 deg/s; unchanged channels (exact); A1 status shares",
+  "rig_validity": "bone lengths (FK), rest/bind/hierarchy (rest JSON + FBX sha, riginfo after the batch), skin weights identity (riginfo), rotation validity, Python vs Blender readback, evaluated mesh edge strain / collapsed triangles vs A0, export / re-import with the W159 simplify-0 configuration (reported separately)",
+  "gt_diagnostic": "Population B: relation deviation of the realization vs the GT source relations; limb direction error vs the G rig (W159 metric)"
+ },
+ "numerical_validity": {
+  "V1_bone_length": "every rig bone length in FK equals rest within 1e-9 relative",
+  "V2_locality": "all non-chain channels and the object channel identical to A0 (max abs difference 0)",
+  "V3_rotation": "all keyed rotations orthonormal within 1e-9, det +1",
+  "V4_solver_fk": "realized effector (FK) equals the clamped desired effector within 1e-6 target units on every frame",
+  "V5_status": "every frame with desired distance outside [d_min, d_max] is flagged (100 %); SOLVED frames residual <= 1e-6",
+  "V6_blender": "Blender readback bone vectors vs Python FK <= 1e-4 m (W159 tolerance); asset sha and riginfo unchanged after the batch",
+  "stop_if": "any V1-V6 failure on the real rig that cannot be attributed to a bounded implementation bug"
+ },
+ "controlled_acceptance": {
+  "C1_same_structure": "target = source's own SMPL skeleton: A1 = A0 = source joints within 1e-6 cm",
+  "C2_single_relation": "one explicit reachable relation (e.g. wrist at face + offset) realized within 1e-6 cm; all other channels unchanged",
+  "C3_proportions": "V1/V2: A1 reduces the GT active-frame normalised offset deviation vs A0 (reported, no threshold)",
+  "C4_unreachable": "relations beyond reach / inside the flexion limit flagged 100 %, finite output",
+  "C5_conflict": "two equally weighted references with incompatible targets: realized between them; both per-relation residuals reported (CONFLICT = both weights >= 0.25 and both residuals > 2 cm)",
+  "C6_topology": "V3 (3 spine bones) runs with the same code; landmarks and A0/A1 valid"
+ },
+ "acceptance_A1": {
+  "relation_gain": "Population A: per-clip mean ACTIVE-frame normalised offset deviation over the hand pairs (wrist-head_c, wrist-face, wrist-own shoulder, wrist-other shoulder, wrist-wrist), A1 - A0 < 0 with the clip-cluster bootstrap 95 % CI upper bound < 0 (2,000 resamples, seed 160)",
+  "attribution": "A1c - A0 on the same quantity has |mean| <= 20 % of |A1 - A0|",
+  "preservation": "steps > 1000 deg/s of A1 <= A0 per clip; normalised effector path ratio |A1/source - 1| <= |A0/source - 1| + 0.10 pooled; 0 rows beyond the flexion limit; unchanged channels exact",
+  "reconstructed": "Population B reported with the same quantities; no acceptance threshold (estimator error dependence is the question)",
+  "verdict_terms": "SUPPORTED (relation_gain + attribution + preservation all hold on A), PARTIAL (relation_gain holds, another fails), NOT SUPPORTED (relation_gain fails), INCONCLUSIVE (data / validity insufficient)",
+  "human_review": "final animation quality is the human's judgment; numerical acceptance is not an animation-quality verdict"
+ },
+ "further_investigation_if": "relation_gain fails: separate reachability (UNREACHABLE / FLEX_LIMIT share), landmark correspondence (face / head_c), conflicts and the source; no parameter sweep, tau / weights / references are fixed",
+ "amendments_before_evaluation": [
+  {"id": "AM1", "what": "C_realization.solver '2 passes': replaced by a single IK pass with the left/right partner reference (other wrist / other ankle) solved exactly in closed form (w160_core.joint_desired: x_e = (u_e + a_e u_f) / (1 - a_e a_f)); purely mutual pairs (a_e a_f > 1 - 1e-9) keep the partner at A0 and are flagged DEGENERATE_PAIR",
+   "why": "controlled test C1 (identical structure, perturbed baseline) left 2-37 cm ankle errors: the other-ankle reference weight is ~0.9, so two fixed-point passes keep ~w^2 of the A0 error and make A1 depend on A0's other-limb error",
+   "evidence": "tests/test_w160_rig_aware.py::test_c1_recovers_effectors_from_perturbed_baseline (synthetic only)"},
+  {"id": "AM2", "what": "contract.C_realization: non-chain channels are copied from A0 bit-identically (previously recomputed from the pose, ~1e-16 rounding); V2 'identical (max abs difference 0)' unchanged",
+   "why": "V2 locality test"},
+  {"id": "AM3", "what": "controlled_acceptance.C1 is implemented as an identical-structure / equivalent-rest control: the source landmarks are generated by the target rig itself (no SMPL-structured rig with the BaseRig bone semantics exists); the mapping to the SMPL source is tested separately (Source = 100 x FK of the native pelvis-relative rotations, A0 limb directions vs Source segments)",
+   "why": "construction of the declared control"}
+ ],
+ "amendment_rule": "all amendments made from synthetic controls only, before any A0 / A1 relation metric or realization of a real clip; tau, weights, references, flexion limit, active threshold, metrics and acceptance unchanged",
+ "do_not": ["edit rig / rest / bind / mesh / weights", "change production defaults or the exporter", "retrain any estimator / W158", "use GT at inference for Population B", "per-clip tuning or result-driven sweeps", "branch / worktree operations", "recommend a next batch or architecture", "use the local GPU while ReST-GI uses it"]
+}

@@ -458,7 +458,9 @@ def cmd_evidence(a):
                                                     for k in ("A0", "A1", "A1c")} for cid, cr in V["clips"].items()}}
     ev["variants"]["S_identical_structure"] = {cid: cr["S_identical_structure"] for cid, cr in V["clips"].items()}
     ev["cases"] = cases
-    for p in ("check.json", "blender_jobs.jsonl", "videos.json"):
+    if (OUT / "events.json").exists():           # per-event closest approach / deviation (scripts/w160_events.py)
+        ev["events"] = json.loads((OUT / "events.json").read_text())
+    for p in ("check.json", "blender_jobs_vislab70.jsonl", "videos.json"):
         if (OUT / p).exists():
             if p.endswith(".jsonl"):
                 jobs = [json.loads(x) for x in (OUT / p).read_text().splitlines() if x.strip()]
@@ -467,7 +469,20 @@ def cmd_evidence(a):
                                              for m in sorted({j["mode"] for j in jobs})}}
             else:
                 ev[p[:-5]] = json.loads((OUT / p).read_text())
-    ev["compute"] = {"realize_seconds_cpu": M["seconds"]}
+    ev["compute"] = {"realize_seconds_cpu": M["seconds"],
+                     "blender": "Blender 5.1.0 linux-x64 (sha256 7f247599...) in Docker on vislab70, RTX 3080 Ti (index 1) only, headless "
+                                "NVIDIA EGL; server renders vs local Windows W159 renders of the same blend/frames: max 3/255 per channel",
+                     "local_blender_calls": "1 build (k00 G30 A0) on the local RTX 5080 before the ReST-GI hand-over; its blend was discarded and rebuilt on vislab70"}
+    if "check" in ev:
+        c = ev["check"]
+        ev["validity"]["V6_blender_vs_python_bone_vector_max_m"] = max(r["blender_vs_python_bone_vector_max_m"] for r in c.values())
+        ev["validity"]["V6_pass_all"] = all(r["V6_pass"] for r in c.values())
+        ev["validity"]["reimport_simplify0_bone_head_max_m"] = max(r[k]["bone_head_max_dev_m"] for r in c.values() for k in ("re_skinned_s0", "re_bound_s0") if k in r)
+        ev["validity"]["reimport_simplify0_vertex_max_m"] = max(r[k].get("vertex_max_dev_m") or 0 for r in c.values() for k in ("re_skinned_s0", "re_bound_s0") if k in r)
+        pairs = [(r["A1"]["edge_strain_p99_max"], r["A0_w159"]["edge_strain_p99_max"]) for r in c.values() if r.get("A0_w159")]
+        ev["validity"]["mesh_edge_strain_p99_max_A1_minus_A0"] = {"mean": float(np.mean([a - b for a, b in pairs])), "min": float(min(a - b for a, b in pairs)),
+                                                                   "max": float(max(a - b for a, b in pairs)), "groups": len(pairs)}
+        ev["validity"]["mesh_edge_strain_p99_max_A1_range"] = [float(min(r["A1"]["edge_strain_p99_max"] for r in c.values())), float(max(r["A1"]["edge_strain_p99_max"] for r in c.values()))]
     RESULT.write_text(json.dumps(ev, indent=1, default=float) + "\n")
     g = ev["populations"]["G30"]
     print(json.dumps({k: g[k] for k in ("hand_active_offset_dev_A1_minus_A0_pct", "hand_active_offset_dev_A1c_minus_A0_pct", "declared_checks", "verdict")}, indent=1))
@@ -542,9 +557,11 @@ def w159_png(cid, g, view, i):
 
 
 def png(cid, g, var, view, i):
-    p = OUT / "render" / cid / f"{g}_{var}" / f"{view}_{i:05d}.png"
-    if p.exists():
-        return p
+    """W160 render (PNG local, or JPEG q92 converted on vislab70) else, for A0, the W159 render of the same blend/view."""
+    for ext in (".png", ".jpg"):
+        p = OUT / "render" / cid / f"{g}_{var}" / f"{view}_{i:05d}{ext}"
+        if p.exists():
+            return p
     return w159_png(cid, g, view, i) if var == "A0" else None
 
 
@@ -872,13 +889,139 @@ def cmd_check(a):
             print("checked", key, {k: v for k, v in r.items() if not isinstance(v, dict)}, flush=True)
 
 
+# ------------------------------------------------------------------------------------------------- vislab70 ----
+# Human choice (2026-12-24): Blender 5.1.0 (official linux-x64, sha256 7f247599...) in a Docker container on vislab70,
+# RTX 3080 Ti only (nvidia index 1, PCI 02:00.0, /dev/dri/card0 + renderD128), headless NVIDIA EGL.  Same scripts
+# (w159_blender.py), same asset, same job files; server renders are converted to JPEG q92 before transfer.
+SRV = "/work/srv"
+REMOTE = OUT / "remote"
+
+
+def _srv(p):
+    return SRV + "/" + str(Path(p).relative_to(OUT)).replace("\\", "/")
+
+
+def _bl(mode, log, **kw):
+    a = ["/work/docker/drun.sh", "-t", "4", "-P", "/work/repo/scripts/w159_blender.py", "--", mode]
+    for k, v in kw.items():
+        a += ["--" + k.replace("_", "-"), str(v)]
+    return {"mode": mode, "log": _srv(log), "argv": a}
+
+
+def cmd_remote_prep(a):
+    """Write every Blender job (build / render / inspect / export / re-import) with server paths + the input files."""
+    rig, rest = "/work/repo/examples/skinned_mannequin/BaseRig_Skinned.fbx", "/work/repo/examples/e2e_demo/baserig_blender_rest.json"
+    rq = [1.0, -1.410649872468639e-07, 0.0, 0.0]          # BaseRig rest rotation (identical in every W159 build report)
+    builds, renders, inspects, exports = [], [], [], []
+    for ci, c in enumerate(clips()):
+        cid = c["clip_id"]
+        for g in GROUPS:
+            st = load(cid, g)
+            if st is None:
+                continue
+            fr = st.arrays["source_frame"]
+            frames = [int(f - fr[0] + 1) for f in range(int(fr[0]), int(fr[-1]) + 1)]
+            for var in ("A0", "A1"):
+                todo = [v for v in needed(ci, g, var) if not all(png(cid, g, var, v, i) for i in (frames[0], frames[-1]))]
+                need_blend = bool(todo) or var == "A1"
+                if not need_blend:
+                    continue
+                sj, pv = action_files(cid, g, var)
+                d = OUT / "actions" / cid
+                blend, rep = d / f"{g}_{var}.blend", d / f"{g}_{var}_build.json"
+                builds.append(_bl("build", d / f"{g}_{var}.build.log", rig=rig, rest=rest, states=_srv(sj), state_name=f"{g}_{var}",
+                                  action_name=f"W160 {cid} {g} {var}", out_blend=_srv(blend), provenance=_srv(pv), report=_srv(rep), fps=30))
+                if todo:
+                    vv = views(cid, rq)
+                    jp = d / f"{g}_{var}_render_jobs.json"
+                    jp.write_text(json.dumps({"size": SIZE, "lens": 50, "grid_location": [0.0, 0.0, 0.0], "views": [vv[v] for v in todo], "frames": frames}))
+                    rd = OUT / "render" / cid / f"{g}_{var}"
+                    renders.append(dict(_bl("render", d / f"{g}_{var}_render.log", blend=_srv(blend), jobs=_srv(jp), out_dir=_srv(rd)),
+                                        jpeg_dir=_srv(rd), frames=len(frames) * len(todo)))
+            # rig / skin validation of A1 (every keyed frame) + review-set export / re-import (simplify 0)
+            dd = OUT / "check" / cid / g
+            dd.mkdir(parents=True, exist_ok=True)
+            (dd / "frames.json").write_text(json.dumps([int(f - fr[0] + 1) for f in fr]))
+            blend = OUT / "actions" / cid / f"{g}_A1.blend"
+            want_v = "1" if ci in REVIEW_SET and g != "G30" else "0"
+            inspects.append(_bl("inspect", dd / "inspect.log", blend=_srv(blend), frames=_srv(dd / "frames.json"), out_npz=_srv(dd / "inspect.npz"),
+                                report=_srv(dd / "inspect.json"), vertices=want_v))
+            if ci in REVIEW_SET and g != "G30":
+                ad = OUT / "assets" / cid
+                ad.mkdir(parents=True, exist_ok=True)
+                fa0, fs0 = ad / f"{g}_A1_anim_only_simplify0.fbx", ad / f"{g}_A1_skinned_simplify0.fbx"
+                exports.append([_bl("export", dd / "export_s0.log", blend=_srv(blend), fbx_anim=_srv(fa0), fbx_skinned=_srv(fs0), report=_srv(dd / "export_s0.json"), simplify="0"),
+                                _bl("reimport", dd / "re_skinned_s0.log", fbx=_srv(fs0), frames=_srv(dd / "frames.json"), out_npz=_srv(dd / "re_skinned_s0.npz"),
+                                    report=_srv(dd / "re_skinned_s0.json"), vertices="1"),
+                                _bl("reimport", dd / "re_bound_s0.log", fbx=_srv(fa0), bind_to=rig, frames=_srv(dd / "frames.json"),
+                                    out_npz=_srv(dd / "re_bound_s0.npz"), report=_srv(dd / "re_bound_s0.json"), vertices="1")])
+    REMOTE.mkdir(exist_ok=True)
+    jobs = {"builds": builds, "renders": renders, "inspects": inspects, "exports": exports}
+    (REMOTE / "jobs.json").write_text(json.dumps(jobs, indent=0))
+    print({k: len(v) for k, v in jobs.items()}, "render frames", sum(r["frames"] for r in renders))
+
+
+def cmd_remote_eval(a):
+    """Rig / skin validation from the collected server outputs (same comparisons as the W159 check)."""
+    from hmr_native.rotation import xyzw_to_matrix as q2m
+    tgt, _ = rig_target()
+    a0chk = json.loads((W159 / "check.json").read_text()) if (W159 / "check.json").exists() else {}
+    res = {}
+    for ci, c in enumerate(clips()):
+        cid = c["clip_id"]
+        for g in GROUPS:
+            st = load(cid, g)
+            if st is None:
+                continue
+            d = OUT / "check" / cid / g
+            ins = json.loads((d / "inspect.json").read_text())
+            I = np.load(d / "inspect.npz")
+            v = np.load(OUT / "runs" / cid / g / "A1_rig_values.npz")
+            basis = {k: xyzw_to_matrix(v[k]) for k in v.files if k != "OBJobjectOBJ"}
+            P, H, Tl = TR.armature_fk(tgt.rig, basis, st.frames)
+            obj = xyzw_to_matrix(v["OBJobjectOBJ"])
+            b = json.loads((OUT / "actions" / cid / f"{g}_A1_build.json").read_text())["rig"]
+            rq = np.asarray(b["rest_rotation_wxyz"])
+            Rq = q2m(np.array([rq[1], rq[2], rq[3], rq[0]])[None])[0]
+            sc = float(b["scale"][0])
+            dev = 0.0
+            for j, bn in enumerate(ins["bones"]):
+                if bn in H:
+                    vb = I["tail"][:, j] - I["head"][:, j]
+                    vp = np.einsum("ij,tjk,tk->ti", Rq, obj, Tl[bn] - H[bn]) * sc
+                    dev = max(dev, float(np.abs(vb - vp).max()))
+            m = ins["mesh"]
+            r = {"frames": len(I["frames"]), "blender_vs_python_bone_vector_max_m": dev, "V6_pass": dev <= 1e-4,
+                 "rest_bone_length_max_rel_dev": float(max(abs(ins["rest_bone_length_m"][n] / (tgt.rig.bones[n]["len"] * sc) - 1)
+                                                           for n in ins["bones"] if n in tgt.rig.bones and tgt.rig.bones[n]["len"] > 0)),
+                 "action": ins["action"], "meshes": ins["meshes"], "fps": ins["fps"], "frame_range": ins["frame_range"],
+                 "A1": {"edge_strain_p99_max": float(max(x["edge_strain_p99"] for x in m)), "edge_strain_max": float(max(x["edge_strain_max"] for x in m)),
+                        "frames_with_edges_strain_gt_0.3": int(sum(x["edges_strain_gt_0.3"] > 0 for x in m)),
+                        "frames_with_tri_area_ratio_lt_0.25": int(sum(x["tri_area_ratio_lt_0.25"] > 0 for x in m)),
+                        "frames_with_tri_area_ratio_gt_4": int(sum(x["tri_area_ratio_gt_4"] > 0 for x in m))}}
+            a0 = a0chk.get(f"{cid}/{g}")
+            r["A0_w159"] = {k: a0[k] for k in ("edge_strain_p99_max", "edge_strain_max", "frames_with_edges_strain_gt_0.3",
+                                               "frames_with_tri_area_ratio_lt_0.25", "frames_with_tri_area_ratio_gt_4")} if a0 else None
+            for name in ("re_skinned_s0", "re_bound_s0"):
+                if (d / f"{name}.json").exists():
+                    rj = json.loads((d / f"{name}.json").read_text())
+                    r[name] = dict(L9._cmp_npz(d / "inspect.npz", d / f"{name}.npz", ins["bones"], rj["bones"]),
+                                   fps=rj["fps"], frame_range=rj["frame_range"], meshes=rj["meshes"], action=rj["action"])
+            if (d / "export_s0.json").exists():
+                r["export_s0"] = json.loads((d / "export_s0.json").read_text())
+            res[f"{cid}/{g}"] = r
+            print(cid, g, round(dev, 7), r["A1"]["edge_strain_p99_max"], (r["A0_w159"] or {}).get("edge_strain_p99_max"),
+                  {k: r[k]["bone_head_max_dev_m"] for k in ("re_skinned_s0", "re_bound_s0") if k in r}, flush=True)
+    (OUT / "check.json").write_text(json.dumps(res, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("select", "realize", "variants", "evidence", "build", "render", "compose", "check"))
+    ap.add_argument("cmd", choices=("select", "realize", "variants", "evidence", "build", "render", "compose", "check", "remote_prep", "remote_eval"))
     ap.add_argument("--clips", default="")
     a = ap.parse_args()
     {"select": cmd_select, "realize": cmd_realize, "variants": cmd_variants, "evidence": cmd_evidence, "build": cmd_build,
-     "render": cmd_render, "compose": cmd_compose, "check": cmd_check}[a.cmd](a)
+     "render": cmd_render, "compose": cmd_compose, "check": cmd_check, "remote_prep": cmd_remote_prep, "remote_eval": cmd_remote_eval}[a.cmd](a)
 
 
 if __name__ == "__main__":

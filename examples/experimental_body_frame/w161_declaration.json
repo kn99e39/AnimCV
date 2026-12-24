@@ -26,8 +26,34 @@
  },
  "data": {
   "test_strata": {
-   "TEST_U_primary": ["downtown_arguing_00", "downtown_car_00", "downtown_downstairs_00", "downtown_enterShop_00", "downtown_runForBus_00", "downtown_stairs_00", "downtown_upstairs_00", "downtown_walkUphill_00", "downtown_warmWelcome_00", "downtown_weeklyMarket_00", "downtown_windowShopping_00", "flat_guitar_01", "outdoors_fencing_01"],
-   "TEST_I_secondary": ["downtown_bus_00", "downtown_walkBridge_01", "downtown_bar_00", "flat_packBags_00", "downtown_crossStreets_00", "downtown_walking_00", "downtown_rampAndStairs_00", "downtown_runForBus_01", "office_phoneCall_00", "downtown_cafe_00", "downtown_sitOnStairs_00"],
+   "TEST_U_primary": [
+    "downtown_arguing_00",
+    "downtown_car_00",
+    "downtown_downstairs_00",
+    "downtown_enterShop_00",
+    "downtown_runForBus_00",
+    "downtown_stairs_00",
+    "downtown_upstairs_00",
+    "downtown_walkUphill_00",
+    "downtown_warmWelcome_00",
+    "downtown_weeklyMarket_00",
+    "downtown_windowShopping_00",
+    "flat_guitar_01",
+    "outdoors_fencing_01"
+   ],
+   "TEST_I_secondary": [
+    "downtown_bus_00",
+    "downtown_walkBridge_01",
+    "downtown_bar_00",
+    "flat_packBags_00",
+    "downtown_crossStreets_00",
+    "downtown_walking_00",
+    "downtown_rampAndStairs_00",
+    "downtown_runForBus_01",
+    "office_phoneCall_00",
+    "downtown_cafe_00",
+    "downtown_sitOnStairs_00"
+   ],
    "rationale": "TEST_I holds the 11 sequences behind the 12 W159/W160 clips, which were inspected and used to derive this design (selection partly from W158 results). TEST_U was not used to derive the W161 design (earlier batches used TEST sequences only in aggregate or via a few VLM crops). H_B, H_C, H_E primary = TEST_U. H_A primary = all 13 two-actor TEST sequences on full sequences (TEST_U alone has 4), with the TEST_U subset reported; H_F numeric primary = TEST_U tracks; the 12 clips are for rig renders and qualitative review."
   },
   "training": {
@@ -142,7 +168,63 @@
   "P3": "depth channel (if cut or gated out: depth-axis interval claims Inconclusive by design)",
   "P4": "synthetic contamination and capsule occlusion (if cut: disclosed; the near-other flag is then learned from real data only)"
  },
- "tests_spec_10": ["frame / timestamp identity of every cached channel vs native frames", "subject identity: prompt actor index and association outputs per frame", "SMPL-24 joint and COCO-WholeBody keypoint mapping; rig channel mapping unchanged", "train / select / test disjointness including derived caches (sequence lists hashed)", "numerical validity: rotations orthonormal, bone lengths fixed, no NaN", "gradient flow to every module, identity at init of the residual head", "intervention validity: each intervention actually changes only the declared input", "label engine: contact and dwell on synthetic hand-face trajectories with known answers", "rig adapter: all-zero / NaN weights, own-root floor, other-hand cap", "rig and mesh integrity: W160 V1-V6 on all FULL A1L states"],
+ "tests_spec_10": [
+  "frame / timestamp identity of every cached channel vs native frames",
+  "subject identity: prompt actor index and association outputs per frame",
+  "SMPL-24 joint and COCO-WholeBody keypoint mapping; rig channel mapping unchanged",
+  "train / select / test disjointness including derived caches (sequence lists hashed)",
+  "numerical validity: rotations orthonormal, bone lengths fixed, no NaN",
+  "gradient flow to every module, identity at init of the residual head",
+  "intervention validity: each intervention actually changes only the declared input",
+  "label engine: contact and dwell on synthetic hand-face trajectories with known answers",
+  "rig adapter: all-zero / NaN weights, own-root floor, other-hand cap",
+  "rig and mesh integrity: W160 V1-V6 on all FULL A1L states"
+ ],
  "do_not_tune": "No change of label definitions, thresholds, gates, strata, endpoints, exclusions, baseline configurations or the subject-prompt rule after any TEST output exists. Exploratory changes after VAL observations are logged as amendments with time stamps; anything changed after TEST observation is reported as exploratory, not as verification.",
- "amendment_rule": "Amendments are appended to this file with time, reason and the state of evidence observed at the time; the freeze log in result/w161/declaration_freeze.txt records the sha256 of each version."
+ "amendment_rule": "Amendments are appended to this file with time, reason and the state of evidence observed at the time; the freeze log in result/w161/declaration_freeze.txt records the sha256 of each version.",
+ "amendments": [
+  {
+   "id": "A1",
+   "time": "2026-12-24 16:59",
+   "change": "outdoors_crosscountry_00 (VAL, VAL_FIT, one actor) is excluded from association gates, evidence extraction, the error bank, fine-tuning and every VAL statistic. VAL_FIT is effectively 8 sequences.",
+   "reason": "Defect of the shipped 3DPW file: translation and camera pose are constant over all 544 frames and the GT root lies 0.36 m behind the camera, so the GT projection, the camera-frame root and the declared subject prompt are undefined (prompt box NaN, SAM 2 returned no mask). The same defect led to its exclusion in Batch 103. A scan of all 87 actors found no other affected actor; TRAIN and TEST are unaffected.",
+   "state_of_evidence": "WHAM VAL/TEST complete (36 PASS); SAM 2 running on VAL; no gate G0.2-G0.4 evaluated, no W161 model trained, no TEST output of any trained arm."
+  },
+  {
+   "id": "A2",
+   "time": "2026-12-24 20:37",
+   "scope": "Implementation settings fixed before training. No change of label definitions, thresholds, gates, strata, endpoints, exclusions, baseline configurations or the subject-prompt rule.",
+   "state_of_evidence": "G0.1-G0.6 evaluated (all PASS), G0.7 computed on synthetic vs 3DPW TRAIN evidence; throughput runs of 2-52 steps (weights discarded, only training loss seen). No trained checkpoint, no VAL metric, no TEST output of any trained arm.",
+   "synthetic_noise": "The first engine drew evidence noise independently per frame, while real TRAIN noise is temporally correlated (depth residual lag-1 autocorrelation 0.90 in normal scores; still 0.43 at 30 frames). The same TRAIN pools per (keypoint, score bin) are now sampled through a two-component Gaussian AR process per keypoint for du, dv, depth residual and in-mask flag, fitted on 3DPW TRAIN autocorrelation at lags 1, 3, 10, 30 (marginals unchanged; du and dv drawn independently). The occlusion score factor is constant per keypoint and window. G0.7 of the first engine is kept as gates/G0.7_sim_real_v1_iid.json.",
+   "training": {
+    "pretrain": "2,087 steps, batch 64 (2 passes over 66,769 AMASS TRAIN windows, stride 48)",
+    "finetune": "6,000 steps, batch 32 (16 / 8 / 8)",
+    "runs": "3 arms x 3 seeds, own pretraining per run (about 3 h for the slowest arm, below the 8 h sharing limit); the arms of one seed are trained in one process on identical batches",
+    "optimizer": "AdamW lr 3e-4, weight decay 0.01, warm-up 500 steps, cosine to 10 %, gradient clipping 1.0, bf16 autocast with rotations in float32, activation checkpointing",
+    "loss_weights": {
+     "geo": 1.0,
+     "fk": 2.0,
+     "lm": 2.0,
+     "vel": 5.0,
+     "rel": 1.0,
+     "phase": 0.5,
+     "relspace": 2.0,
+     "vis": 0.2,
+     "nll": 0.1
+    }
+   },
+   "depth": "O4 kept (G0.4 PASS). Feature = (disparity - torso median) / |torso median|, clipped to +-1.",
+   "subject_box": "square, side 1.2 x keypoint extent (WHAM convention); TRAIN: GT-projected joints with centre jitter 5 % and log-scale jitter 10 %; VAL/TEST: assigned WHAM track box, else mask box x 1.05, else none",
+   "evaluation_details": {
+    "inference": "96-frame windows, stride 48; each frame is taken from the window with the nearest centre",
+    "interp": "slerp for key gaps <= 15 frames, otherwise the earlier key is held (W159 rule)",
+    "events": "score > 0.5 on seed-averaged probability; an event matches on any overlap; onset / offset error to the first / last matched event",
+    "census_strata": "intervals where the larger pelvis-frame wrist error of WHAM_stitched + interp is >= 35 % of the GT arm length for >= 10 frames (dips <= 2); depth_axis: camera-depth share of the squared error >= 0.6; wrist_undetected: DWPose wrist score >= 0.3 on < 50 % of frames; overlap: other actor's GT mesh box covers >= 10 % of the subject's; relation_miss: a GT-active relation is inactive in the label function on WHAM; gap: >= 50 % held frames",
+    "matched_prefix": "15-frame prefix, mean pelvis-frame joint distance < 5 cm, continuation distance > 15 cm, partner from another sequence / file (nearest prefix); TEST_U windows at stride 24, AMASS HOLDOUT at stride 48; init removed after the prefix; follow rate = share of frames closer to the own GT than to the partner's",
+    "pose_matched_pairs": "positive = active, negative = inactive with distance < 15 cm; L2 distance of the hand's 7 reference distances (clipped 0.5 m) < 2 cm; other actor or >= 30 frames apart; single-frame logistic classifier on those 7 distances trained on 3DPW TRAIN GT",
+    "proportions": "TEST_U tertiles of GT arm length (actor bootstrap); AMASS HOLDOUT beta_0 set to -2, 0, +2 on every 4th window",
+    "phase_recovery": "accuracy of the phase head on GT approach / release frames inside the artificial gaps"
+   }
+  }
+ ]
 }

@@ -1,0 +1,148 @@
+{
+ "schema": "animcv_w161_declaration_v1",
+ "batch": "W161 Motion Understanding and Semantics-grounded Motion Reconstruction",
+ "status": "DECLARED BEFORE ANY W161 MODEL RESULT. Written after an adversarial design review (3 independent reviewers) of draft v0; no model has been trained or evaluated and no W161 evaluation metric has been computed.",
+ "declared_at": "2026-12-24",
+ "branch": "Dual_Stage_Generator",
+ "compute": {
+  "authorised_by_human": "vislab70 RTX 3080 Ti (PCI index 1) only. The RTX 3090 runs another user's job and is not used. LabServer63 is never used. The local GPU is not used for W161 training.",
+  "downloads": "public weights SAM 2.1 (hiera small), DWPose-l 384x288 ONNX, Depth Anything V2 Small (all Apache-2.0), stored on vislab70 only"
+ },
+ "central_question": "Can a learned model ground pixel-aligned video evidence to the target subject, infer which hand-body relations a motion is about and when, and use that to reconstruct hand placement, occluded and missing intervals more faithfully than WHAM, with the gain caused by video evidence and inferred relations rather than by a generic motion prior?",
+ "evidence_basis_for_design": [
+  "W161 failure census on the 12 W159 TEST clips (inspected): WHAM wrist error 11.1 cm (21 % of arm length), almost all arm-chain; WHAM coverage 77.5 % of GT-valid frames with 1,046 of 1,066 missing frames on other WHAM track ids; relation-active hands placed too far (own shoulder missed 98 %, hands together 100 %); 108 large-error intervals: depth-axis 57, wrist undetected in 2D 47, second-person overlap 19.",
+  "W158: frozen pooled per-frame vision / VLM features acted as an actor code (63-77 % of the gain survived a wrong frame of the same actor) and gave no TEST gain; 2,721 real fitting rows.",
+  "W147-W157: generic VLM tokens are less accurate than WHAM for geometry (wrist 23-36 px in a 256 px crop); coarse pairwise sign relations have no headroom against WHAM; probe recoverability is not reconstruction use.",
+  "Literature (W161 notes): pixel-aligned 2D evidence and per-subject masks are the levers that reach the 3D output; noisy 2D prompts are worse than none; relation importance in retargeting is proximity-based and assumes a clean source."
+ ],
+ "not_repeated": "No frozen-VLM text QA, no VLM selector, no pooled frozen VLM feature fusion, no LoRA QA fine-tuning, no two-crop VLM temporal readout (W147-W158 negative results). W158's frozen-feature arms are cited as the frozen-representation comparator and are not rerun.",
+ "sub_hypotheses": {
+  "H_A_subject_grounding": "Mask-grounded association and per-keypoint attribution flags keep the reconstruction on the target subject: higher identity-correct coverage than WHAM's deployable longest-track rule, and lower hand error than WHAM on frames where another annotated person overlaps the subject.",
+  "H_B_relations": "The model's relation head recovers the declared kinematic relation labels (a proxy for motion-defining hand-body relations, NOT intent ground truth) better than (i) the same label function applied to WHAM geometry, (ii) the label function applied to the model's own output geometry, and (iii) an evidence-free model with the identical relation head (M0).",
+  "H_C_temporal": "Under declared artificial gaps the model reconstructs unobserved spans better than slerp/hold and better than the evidence-free M0, separately for GT-still and GT-moving spans; relation onset/offset timing is recovered.",
+  "H_D_semantic_link": "Interventions on the relation input R (GT, predicted, zero, swapped) change the output hand-reference geometry in the corresponding direction while evidence is fixed. This is an interface/controllability property; its status is capped at Partially Supported and it is not reconstruction evidence.",
+  "H_E_utility_causality": "Two contrasts on the same architecture and data: NOR - M0 isolates video evidence; FULL - NOR isolates feeding inferred relations. Test-time interventions (evidence removed, other actor, other clip, time-shifted, shuffled) must remove most of the gain.",
+  "H_F_animation": "On the real BaseRig, FULL motion with learned relation weights (A1L) has lower W160 relation deviation vs GT relations than WHAM A0 on relation-active frames, without the W160 own-shoulder regression."
+ },
+ "data": {
+  "test_strata": {
+   "TEST_U_primary": ["downtown_arguing_00", "downtown_car_00", "downtown_downstairs_00", "downtown_enterShop_00", "downtown_runForBus_00", "downtown_stairs_00", "downtown_upstairs_00", "downtown_walkUphill_00", "downtown_warmWelcome_00", "downtown_weeklyMarket_00", "downtown_windowShopping_00", "flat_guitar_01", "outdoors_fencing_01"],
+   "TEST_I_secondary": ["downtown_bus_00", "downtown_walkBridge_01", "downtown_bar_00", "flat_packBags_00", "downtown_crossStreets_00", "downtown_walking_00", "downtown_rampAndStairs_00", "downtown_runForBus_01", "office_phoneCall_00", "downtown_cafe_00", "downtown_sitOnStairs_00"],
+   "rationale": "TEST_I holds the 11 sequences behind the 12 W159/W160 clips, which were inspected and used to derive this design (selection partly from W158 results). TEST_U was not used to derive the W161 design (earlier batches used TEST sequences only in aggregate or via a few VLM crops). H_B, H_C, H_E primary = TEST_U. H_A primary = all 13 two-actor TEST sequences on full sequences (TEST_U alone has 4), with the TEST_U subset reported; H_F numeric primary = TEST_U tracks; the 12 clips are for rig renders and qualitative review."
+  },
+  "training": {
+   "AMASS_TRAIN": "11 subsets as W158 (ACCAD, BMLhandball, BMLmovi, CMU, EKUT, Eyes_Japan_Dataset, KIT, MPI_HDM05, MPI_mosh, TCD_handMocap, TotalCapture), SMPL-H with zero finger pose (flat hands), 30 fps by integer stride. Synthetic evidence and synthetic init.",
+   "3DPW_TRAIN": "24 sequences: real DWPose evidence on the GT-projected subject box (training-only privilege, jittered), synthetic init from the VAL_FIT error bank.",
+   "3DPW_VAL_FIT": "the 9 W158 VAL_FIT sequences: real WHAM init through the deployable association, real evidence. Error bank and corruption statistics are fitted here only (WHAM was trained on 3DPW TRAIN, so TRAIN errors are optimistic).",
+   "3DPW_VAL_SELECT": "the 3 W158 VAL_SELECT sequences (courtyard_dancing_00, courtyard_rangeOfMotions_01, outdoors_golf_00): end-to-end dry run of the full evaluation code only. Not used for checkpoint or threshold selection.",
+   "AMASS_VALIDATION": "HumanEva, SFU: synthetic sanity only; never evidence for a hypothesis.",
+   "AMASS_HOLDOUT": "SSM_synced, Transitions_mocap: controlled probes for spec 6.1 (matched prefix, proportions)."
+  },
+  "leakage_rules": [
+   "No TEST data in training, error-bank fitting, threshold or checkpoint choice. TEST inference runs once with frozen weights, code and thresholds (after the VAL_SELECT dry run).",
+   "WHAM was trained on BEDLAM + 3DPW TRAIN: WHAM rows from TRAIN are never used as real init.",
+   "3DPW subjects recur across official splits (no subject-disjoint split exists): declared limit.",
+   "HMR 2.0b and +W158-B exist only as the 12 W159 clips at 6 fps; they are a 12-clip secondary comparison only (HMR 2.0b checkpoint absent; hmr2a.ckpt is WHAM's 2.0a backbone)."
+  ]
+ },
+ "observation_layer": {
+  "O1_wham": "unchanged W146A/W152/W159 condition (w152_data.py wham, run_global=False, demo.yaml, pinned weights), full sequences of VAL and TEST, all tracks kept",
+  "O2_subject_mask": "SAM 2.1 hiera-small video predictor. Subject prompt = one box at the first frame where the evaluated actor is campose_valid: the tight box of the actor's GT-projected SMPL joints expanded by 10 % (simulates one user click; uses GT once per sequence; disclosed). Chunked propagation with CPU offload; frames with no mask carry zeros plus an absent flag.",
+  "association_deployable": "per frame, each WHAM track scores the fraction of its ViTPose keypoints with score >= 0.3 inside the subject mask; the best track is assigned if score >= 0.6, at most one track per frame. 'WHAM-stitched' = WHAM SMPL output of the assigned track. GT association (W146B associate) is evaluation-only.",
+  "O3_wholebody_2d": "DWPose-l 384x288 ONNX on the subject box (test: assigned WHAM track box, else subject mask box, else none). Kept keypoints K = 35: COCO body 17, feet 6, face 6 (chin 8, nose tip 30, mouth corners 48/54, upper lip 51, lower lip 57 of the 68-point set), per hand 3 (wrist 0, middle MCP 9, fingertip centroid of 4/8/12/16/20).",
+  "O4_relative_depth": "Depth Anything V2 Small on the subject crop, sampled at keypoints and normalised by the torso samples. Kept only if gate G0.4 passes.",
+  "per_keypoint_features": "(u, v) relative to the subject box centre / scale, box-centre camera ray, detector score, inside-subject-mask flag, near-other-person flag (another WHAM track keypoint within 0.05 box scale), depth sample (if kept), channel-present flag"
+ },
+ "model": {
+  "name": "W161 RGM (relation-grounded motion) model",
+  "tokens": "per frame 24 SMPL joint tokens (init 6D local rotation, FK position in the pelvis frame, availability flag) + 35 evidence tokens; window T = 96 frames at 30 fps; real timestamps",
+  "trunk": "factorised spatial (within frame) / temporal (within token) transformer blocks, d = 256, 6 blocks, 4 heads, pre-norm",
+  "relation_head": "for each hand h in {L, R} and reference a in {face, head, neck, own shoulder, other shoulder, chest, other hand}: coupling logit (multi-label) + phase (none / approach / hold / release) per frame; pelvis-front reported descriptively only",
+  "two_pass_FULL": "pass U (trunk -> relation head R, visibility head) then pass G (same trunk weights, R embedded and added to the arm-chain joint tokens and hand evidence tokens of the same side). Training R input: GT 0.3 / detached prediction 0.5 / zeros 0.2.",
+  "output": "zero-initialised residual 6D rotations on the init for root orientation + 23 local joints, per-joint log-variance; rest offsets of the init, so bone lengths are fixed and the output wraps with hmr_native.state.build",
+  "arms": {
+   "FULL": "two passes, evidence tokens, R fed to pass G",
+   "NOR": "one pass, evidence tokens, identical relation head trained as an auxiliary output, R never fed back",
+   "M0": "one pass, NO evidence tokens (init only), identical relation head as auxiliary output; the motion-only model"
+  },
+  "losses": "rotation geodesic; FK joint + landmark L1 in the pelvis frame (24 joints + face, head centre, hand centres via LBS of landmark vertices); velocity L1; relation BCE (focal, gamma 2) + phase CE; relation-space L1 (hand position in the active reference frame, weighted by GT coupling); visibility CE; Laplace NLL for the log-variance",
+  "dropout": "each evidence channel p 0.15; all evidence p 0.1; init span dropout (5-90 frames, evidence dropped in the same span with p 0.5) p 0.3; whole-window init dropout p 0.1",
+  "synthetic_evidence": "GT mesh points projected with random 3DPW-like cameras (distance 2.5-9 m, height 0.8-2.0 m, focal 1962); per-keypoint mesh point fitted on 3DPW TRAIN (DWPose vs GT projection); noise sampled from TRAIN residuals conditioned on score bin; score sequences copied from real TRAIN windows; capsule z-test self-occlusion lowers the score; contamination: p 0.25 per window a second AMASS person is projected overlapping and keypoints within 0.05 box scale are replaced by the other person's keypoint with p 0.5 and flagged near-other",
+  "synthetic_init": "error bank of real WHAM residual rotation trajectories (VAL_FIT, stitched association) applied to GT with p 0.6, else smooth random per-joint perturbations with VAL_FIT per-joint error quantiles; availability masks copied from VAL_FIT plus random spans"
+ },
+ "relation_labels": {
+  "mesh": "SMPL-H (gendered as the source data) with zero finger pose = flat hand, 6,890 vertices, from the 24-joint rotations and betas; landmark vertices aligned with the W160 rig landmarks (face v332, head centre, hand centres)",
+  "regions": "hand = hand-dominant vertices; face = head-dominant vertices in front of the head centre and below eye level; head = head-dominant; neck = neck-dominant; shoulder = collar/shoulder-dominant vertices above the armpit; chest = spine3-dominant front; other hand",
+  "contact": "min Euclidean distance between hand region and reference region < 3.0 cm for >= 3 consecutive frames",
+  "dwell": "min distance < 10 cm sustained >= 0.3 s with mean hand speed relative to the reference < 0.3 m/s over that span",
+  "active": "contact OR dwell (primary). Strict (thresholds x0.75) and loose (x1.5) variants are computed and reported; a verdict must hold under the primary definition, and strict/loose disagreement is reported.",
+  "phase": "approach / release = up to 0.5 s of monotone distance decrease before onset / increase after offset",
+  "hard_negative": "min distance < 15 cm and not active",
+  "status": "kinematic proxy of motion-defining relations, not intent ground truth; 3DPW GT is an IMU + video SMPL fit (2-3 cm noise), flat hands, no clothing, straps or objects; no object or scene references",
+  "adjudication": "before any model run: the agent views a seeded random sample of 40 positive events + 20 hard negatives from 3DPW TRAIN/VAL frames and records agreement that the hand is deliberately at/on the reference; a second seeded sample of 30 TEST_U events + 15 hard negatives is viewed for label precision on the evaluation set (labels only, no model output). Gate G0.5. Definitions may be amended once, before any model run, as a logged amendment."
+ },
+ "comparators": {
+  "WHAM_oracle_assoc": "W159-style GT association (evaluation upper reference for tracking)",
+  "WHAM_longest": "deployable longest-track rule",
+  "WHAM_stitched": "deployable mask association without learning",
+  "interp": "slerp / hold of WHAM-stitched across gaps (W159 MAX_GAP 15 hold rule)",
+  "M0_NOR_FULL": "trained arms, 3 seeds each",
+  "HMR2b_W158B": "12-clip secondary, 6 fps rows, coverage reported",
+  "label_function_on_WHAM": "relation labels computed with the declared rules on WHAM-stitched geometry",
+  "label_function_on_own_output": "relation labels computed on FULL's output geometry"
+ },
+ "training_protocol": {
+  "seeds": "3 seeds per arm. If the Stage-1 throughput measurement gives more than 8 h per complete run, pretraining is shared per arm (1 seed, disclosed) and fine-tuning uses 3 seeds.",
+  "length": "fixed step counts set from the Stage-1 throughput measurement before any VAL metric of a trained arm is viewed (target: about 2 passes over AMASS windows in pretraining; fine-tuning 6,000 steps). No early stopping, no checkpoint selection: the final checkpoint is used.",
+  "fine_tuning_mix": "per batch 0.5 synthetic AMASS, 0.25 3DPW TRAIN (real evidence, synthetic init), 0.25 VAL_FIT (real init and evidence)"
+ },
+ "stage0_gates": {
+  "G0.1_wham": "all 36 VAL/TEST full-sequence WHAM runs PASS. Fallback: failed sequences are reported and excluded with the exclusion listed before evaluation.",
+  "G0.2_association": "on VAL two-actor sequences: identity accuracy of the deployable mask association vs GT association >= 0.95 on frames where GT association exists, and GT-valid coverage >= the longest-track rule. Fallback: box-IoU stitching from the prompt frame; if that also fails, H_A is Inconclusive by design.",
+  "G0.3_wholebody": "on VAL: median nose 2D error <= 0.05 box scale and median hand-centre error <= 0.08 box scale against the GT-projected mesh points. Fallback: hand tokens kept with their scores and hand evidence declared weak.",
+  "G0.4_depth": "on VAL frames with |GT depth(wrist) - depth(shoulder)| >= 10 cm: depth-sign accuracy of the O4 sample >= 0.70, and >= 0.50 on frames where WHAM's sign is wrong. Fallback: O4 dropped from all training and evaluation; claims on depth-axis error intervals reported as Inconclusive by design.",
+  "G0.5_labels": "agent adjudication precision >= 0.70 on positives (TRAIN/VAL sample). Fallback: one logged amendment of thresholds before any model run, re-adjudicated on a fresh sample.",
+  "G0.6_support": "GT-only label counts on TEST_U per (hand, reference) class. Classes with < 30 active frames or < 3 sequences are excluded from the macro AP. If fewer than 3 classes qualify, H_B on TEST_U is Inconclusive and all-24 results are secondary.",
+  "G0.7_sim_real": "descriptive: per-channel two-sample classifier AUC (synthetic vs real TRAIN window summaries). Synthetic numbers are never evidence for a hypothesis."
+ },
+ "endpoints": {
+  "unit": "per-sequence metric averaged over the 3 seeds, paired across methods on common evaluable frames; sequence-cluster bootstrap, 10,000 resamples, 95 % percentile CI; per-seed values reported",
+  "hand_error": "hand-centre position error in the thorax (spine3) frame, cm; also wrist and elbow; signed bias toward the active reference reported",
+  "E1_evidence": "NOR - M0 hand error on all evaluable TEST_U frames and on relation-active frames",
+  "E2_relation_feed": "FULL - NOR hand error on relation-active TEST_U frames; guards: FULL - NOR on hard-negative frames CI upper < +0.5 cm, and on all frames CI upper < +0.3 cm",
+  "E3_headline": "FULL - WHAM_stitched hand error on relation-active and on all evaluable TEST_U frames",
+  "B1_relation": "macro AP over qualifying classes on TEST_U: FULL vs M0 head vs label function on WHAM vs label function on FULL output; event F1 at 0.5 and onset/offset timing error descriptive",
+  "A1_subject": "all 13 two-actor TEST sequences: identity-correct coverage of GT-valid frames (evidence source person correct by GT association) for FULL's evidence selection vs WHAM_longest vs WHAM_stitched; hand error on overlap frames (other actor's GT box IoU with subject box >= 0.1) FULL vs WHAM_oracle_assoc; subject-swap test: prompting the other actor makes the output closer to the other actor's GT in >= 90 % of evaluable frames",
+  "C1_temporal": "TEST_U artificial gaps of 15, 45, 90 frames starting every 300 frames from frame 150 (init and evidence removed): error inside the gap FULL vs M0 vs interp, split GT-still (mean joint speed < 0.1 m/s) vs GT-moving; end-of-gap error; phase recovery where the init distance trajectory is flat",
+  "D1_interface": "R interventions on TEST_U windows: GT, predicted, zero, swapped (R of another window); change of the hand-reference distance; non-arm joints change reported",
+  "F1_rig": "W160 relation deviation vs GT relations (ACTIVE_NORM 0.35) for WHAM A0, WHAM A1 (proximity), FULL A0, FULL A1 (proximity), FULL A1L (learned weights), FULL A1 (GT-label weights), GT oracle A1; TEST_U tracks (Python FK, validity V1-V6) and the 12 clips (plus Blender renders)",
+  "interventions_E": "evidence removed, other actor of the same sequence, other clip, time-shifted by >= 2 s, frame order shuffled; residual gain = (intervened - M0)/(matched - M0)",
+  "attribution_6_3": "oracle swap-ins on TEST_U: GT association, GT 2D projection as evidence (observation ceiling), GT R, GT init; plus census-cause strata (depth-axis, wrist undetected, overlap, relation miss, gap) computed with the census rules",
+  "spec_6_1": "matched-prefix divergent continuations (AMASS HOLDOUT synthetic and TEST_U real pairs, init masked after a 0.5 s matched prefix); pose-matched frame pairs with different labels (relation AUC vs a single-frame geometry logistic classifier trained on TRAIN GT); proportion stratification of TEST_U by GT arm length plus AMASS HOLDOUT betas rescale; overlap = A1; hand-face key = relation-active strata",
+  "preservation": "GT init + clean synthetic evidence on TEST_U: mean hand-centre change < 2 cm; correlation of corrections on correct vs incorrect inputs reported"
+ },
+ "decision_rules": {
+  "Supported": "beneficial direction with the 95 % CI excluding 0, the same sign in all 3 seeds, every declared guard satisfied, and minimum support met",
+  "Partially_Supported": "CI excludes 0 on one of the declared strata or metrics but not all, or a guard fails by less than twice its tolerance",
+  "Not_Supported": "CI includes 0 or the effect is harmful with support met",
+  "Inconclusive": "minimum support not met (< 5 sequences or < 150 evaluable frames in the stratum), a gate fallback made the test impossible, or seeds disagree in sign",
+  "H_E_specific": "Supported requires E1 or E2 Supported and residual gain under other-actor evidence < 0.10 and under time-shifted / shuffled evidence < 0.25",
+  "H_A_specific": "Supported requires identity-correct coverage CI above WHAM_longest, overlap-frame hand error CI below WHAM_oracle_assoc, and swap follow rate >= 0.90",
+  "H_D_cap": "at most Partially Supported (interface property)",
+  "H_F_specific": "Supported requires FULL A1L - WHAM A0 CI upper < 0 on relation-active frames and the own-shoulder family of FULL A1L not worse than FULL A0 by more than 1 percentage point"
+ },
+ "rig_adapter": {
+  "path": "FULL output -> hmr_native.state.build -> chain_transfer('full_chain', polar) = A0 -> w160_core.realize with relations from the adapter = A1L; unchanged BaseRig asset, rest, bind and skin",
+  "weights": "per effector per frame: learned coupling probabilities p_a for the declared references, temporally smoothed (Gaussian sigma 2 frames), other-hand weight capped at 0.9, own-root relation always present with weight max(1 - sum p_a, 0.05); realize renormalises",
+  "offsets": "k * (e - L(r)) from the FULL output's own landmarks, k = target / source limb length (W160 rule)"
+ },
+ "priority_and_cut_line": {
+  "P1": "WHAM full sequences, DWPose, labels, synthetic engine without contamination/occlusion, M0/NOR/FULL x 3 seeds, TEST_U evaluation, rig numbers, Blender renders of selected clips",
+  "P2": "SAM 2 masks and H_A (if cut: H_A Inconclusive by design)",
+  "P3": "depth channel (if cut or gated out: depth-axis interval claims Inconclusive by design)",
+  "P4": "synthetic contamination and capsule occlusion (if cut: disclosed; the near-other flag is then learned from real data only)"
+ },
+ "tests_spec_10": ["frame / timestamp identity of every cached channel vs native frames", "subject identity: prompt actor index and association outputs per frame", "SMPL-24 joint and COCO-WholeBody keypoint mapping; rig channel mapping unchanged", "train / select / test disjointness including derived caches (sequence lists hashed)", "numerical validity: rotations orthonormal, bone lengths fixed, no NaN", "gradient flow to every module, identity at init of the residual head", "intervention validity: each intervention actually changes only the declared input", "label engine: contact and dwell on synthetic hand-face trajectories with known answers", "rig adapter: all-zero / NaN weights, own-root floor, other-hand cap", "rig and mesh integrity: W160 V1-V6 on all FULL A1L states"],
+ "do_not_tune": "No change of label definitions, thresholds, gates, strata, endpoints, exclusions, baseline configurations or the subject-prompt rule after any TEST output exists. Exploratory changes after VAL observations are logged as amendments with time stamps; anything changed after TEST observation is reported as exploratory, not as verification.",
+ "amendment_rule": "Amendments are appended to this file with time, reason and the state of evidence observed at the time; the freeze log in result/w161/declaration_freeze.txt records the sha256 of each version."
+}

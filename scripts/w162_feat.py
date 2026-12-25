@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -19,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-W2 = Path("/ssd/nd/animcv-w162")
+W2 = Path(os.environ.get("W162_ROOT", "/ssd/nd/animcv-w162"))
 CROP_HW, CROP_SCALE, GRID, DIM = (1024, 768), 1.15, (16, 12), 384
 CROPS, FEAT = W2 / "data/crops", W2 / "feat"
 MAX_BOX_GAP = 30                                            # frames (1 s): longer spans without a box stay without evidence

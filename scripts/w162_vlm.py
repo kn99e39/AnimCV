@@ -53,7 +53,7 @@ class Qwen:
     def __init__(self, rid, generate=False):
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
-        self.t = torch
+        self.t, self.dev = torch, "cuda"
         q = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_use_double_quant=True, llm_int8_skip_modules=["visual", "lm_head"])
         self.net = AutoModelForImageTextToText.from_pretrained(rid, quantization_config=q, dtype=torch.bfloat16, device_map={"": 0}, attn_implementation="sdpa").eval()
         self.proc = AutoProcessor.from_pretrained(rid)
@@ -83,11 +83,12 @@ class Qwen:
                                                                             "width": x[0].shape[1]} for x in v], do_sample_frames=False)
         elif kind.startswith("image"):
             kw = dict(images=[[f for f in frames]])
-        return self.proc(text=[text] * n if isinstance(text, str) else text, return_tensors="pt", **kw).to("cuda")
+        return self.proc(text=[text] * n if isinstance(text, str) else text, return_tensors="pt", **kw).to(self.dev)
 
     def prefix(self, kind, frames):
         a, self.tail = self.split_text(kind)
         b = self.encode(a, kind, frames)
+        self.net.model.rope_deltas = None                                        # a text-only prefix would otherwise keep the position offset of the last video
         o = self.net.model(**b, use_cache=True)
         return getattr(o, "past_key_values", None) or o.cache
 
@@ -100,14 +101,14 @@ class Qwen:
         for i in range(0, len(order), bs):
             b = order[i:i + bs]
             L = max(len(enc[j]) for j in b)
-            ids = t.full((len(b), L), self.tok.pad_token_id or 0, dtype=t.long, device="cuda")
+            ids = t.full((len(b), L), self.tok.pad_token_id or 0, dtype=t.long, device=self.dev)
             for r, j in enumerate(b):
-                ids[r, :len(enc[j])] = t.tensor(enc[j], device="cuda")
+                ids[r, :len(enc[j])] = t.tensor(enc[j], device=self.dev)
             c = copy.deepcopy(cache)
-            c.reorder_cache(t.zeros(len(b), dtype=t.long, device="cuda"))
+            c.reorder_cache(t.zeros(len(b), dtype=t.long, device=self.dev))
             h = self.net.model(input_ids=ids, past_key_values=c, use_cache=True).last_hidden_state
-            last = t.tensor([len(enc[j]) - 1 for j in b], device="cuda")
-            out[t.as_tensor(b.copy())] = (h[t.arange(len(b), device="cuda"), last].float() @ self.head.T).cpu()
+            last = t.tensor([len(enc[j]) - 1 for j in b], device=self.dev)
+            out[t.as_tensor(b.copy())] = (h[t.arange(len(b), device=self.dev), last].float() @ self.head.T).cpu()
             del c
         return out.numpy()
 

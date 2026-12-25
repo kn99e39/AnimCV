@@ -447,3 +447,13 @@ def test_projection_judge_prefers_the_true_pose():
     Q = R.copy()
     Q[:, 16] = C.rodrigues(np.array([0, 0, 0.8]))
     assert e(R) < 2.0 and e(Q) > 5 * e(R)
+
+
+def test_bootstrap_without_a_group_gives_no_value():
+    """A resample that misses one candidate type must be left out of the interval, not counted as zero."""
+    import w162_score as S
+    b = S.Boot(["a", "b", "c", "d"], n=500)
+    v, d = b.auc([1.0, 1.0], [0.0], ["a", "b"], ["c"])
+    assert v == 1.0 and np.isnan(d).any() and np.nanmin(d) == 1.0
+    m, d = b.mean([1.0, 1.0], ["a", "a"])
+    assert m == 1.0 and np.isnan(d).any() and np.nanmin(d) == 1.0

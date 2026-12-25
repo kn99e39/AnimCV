@@ -10,6 +10,7 @@ Coordinates: OpenCV camera frame (x right, y down, z forward), metres, 30 fps.  
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -20,7 +21,7 @@ import w161_common as C  # noqa: E402
 import w161_geom as G  # noqa: E402
 
 W1 = C.W
-W2 = Path("/ssd/nd/animcv-w162")
+W2 = Path(os.environ.get("W162_ROOT", "/ssd/nd/animcv-w162"))        # another root is used by smoke tests only
 FPS = 30
 CLIP = 90                                                   # 3.0 s
 J = C.J

@@ -63,7 +63,9 @@ class Boot:
         sp, sn = np.array([self.ix[q] for q in sp]), np.array([self.ix[q] for q in sn])
         np.add.at(A, (sp[:, None], sn[None]), M)
         np.add.at(N, (sp[:, None], sn[None]), 1)
-        f = lambda w: ((w @ A) * w).sum(-1) / np.maximum(((w @ N) * w).sum(-1), 1e-9)       # noqa: E731
+        def f(w):                                                                # a resample without one of the groups has no value
+            n = ((w @ N) * w).sum(-1)
+            return np.where(n > 0, ((w @ A) * w).sum(-1) / np.maximum(n, 1e-9), np.nan)
         return float(f(np.ones((1, S)))[0]), f(self.W.astype(float))
 
     def mean(self, v, s):
@@ -72,7 +74,8 @@ class Boot:
         a, n = np.zeros(len(self.seqs)), np.zeros(len(self.seqs))
         np.add.at(a, s, np.asarray(v, float))
         np.add.at(n, s, 1)
-        return float(a.sum() / max(n.sum(), 1)), (self.W @ a) / np.maximum(self.W @ n, 1e-9)
+        d = self.W @ n
+        return float(a.sum() / max(n.sum(), 1)), np.where(d > 0, (self.W @ a) / np.maximum(d, 1e-9), np.nan)
 
 
 def ci(b):

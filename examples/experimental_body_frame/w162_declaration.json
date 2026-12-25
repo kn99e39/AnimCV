@@ -285,6 +285,43 @@
    "qwen_lm_layer": "layers 8 / 16 / 24 are compared by the same linear readout as below; the best one on VAL_FIT becomes V_qwen_lm",
    "linear_readout": "for every encoder: ridge regression from the 16 x 12 x 384 tokens of one frame (PCA over the flattened grid fitted on TRAIN) to root-relative joints and root orientation, regularisation chosen on VAL_FIT, reported on VAL_SELECT; a probe of recoverability only, never reported as understanding",
    "extra_reference": "NLF-L (TorchScript, downloaded) may be added as a further human-specific single-frame reference in task 3 if it runs in the image; it is not part of any endpoint"
+  },
+  {
+   "id": "A2",
+   "time": "2026-12-26 05:5x KST (server clock)",
+   "evidence_seen": "task 1 A and C; code checks with random weights (cached prefix = full forward, token order, adapters); WHAM error on four TRAIN sequences (8.39 cm against 10.49 cm on VAL_FIT); HMR2.0a on 4 VAL frames. No answer of any VLM, no feature file and no trained W162 model existed.",
+   "molmo2": "runs in the W162 image with transformers 4.57.6 from a separate folder (its published code needs torch >= 2.6 and that library version). Its video input is fixed at 378 x 378 px per frame, so a two-panel composite would leave 189 px per panel: Molmo2 answers part 1 only; part 2 is asked of the two Qwen models",
+   "S3a_settings": {
+    "learning_curve": "best V arm with 25 / 50 / 100 % of the 3DPW TRAIN sequences and of the 3DHP subjects, seed 0, same stop rule",
+    "tuning": "last quarter of the encoder blocks (HMR2.0a: blocks 25-32), final norm, projection (starts as the PCA) and decoder; start = the finished frozen-encoder arm of seed 0; learning rate 2e-5 encoder, 1e-4 decoder; 32 windows per update; VAL every 500 steps; stop when the VAL score has not improved for max(1,000, a quarter of the steps) after at least 3,000 steps. An encoder whose last quarter does not fit into 12 GB gets low-rank adapters on the same blocks"
+   },
+   "S3b_settings": {
+    "model": "the VLM with the highest mean k over C and D items on VAL with the correct video",
+    "data": "1,285 clips of 3DPW TRAIN (starts every 0.5 s) and the 1,038 3DHP windows, labels from the benchmark label function on ground-truth joints; half of the presentations mirrored with left and right exchanged; five questions per clip, options in random order, classes balanced by weights",
+    "trained_types": [
+     "C1_facing",
+     "C2_higher_hand",
+     "C4_hand_height",
+     "C5_elbow",
+     "C8_legs",
+     "D1_turn",
+     "D2_hand_vertical",
+     "D5_more_active_hand"
+    ],
+    "held_out_types": [
+     "C3_closer_hand",
+     "C6_hand_place",
+     "C7_front_foot",
+     "D3_playback",
+     "D4_move_state",
+     "D6_peak_time",
+     "all A, B and E items",
+     "part 2"
+    ],
+    "adapters": "rank 16 on all linear layers of the language model, vision tower frozen, learning rate 1e-4 with cosine decay, 4 clips per update, 2 passes over the clips, checkpoint chosen on VAL by the mean k of the trained types",
+    "reading": "capability acquired: mean k of the trained types rises on TEST with the CI of the difference above 0 and stays above the mismatched-video condition; transfer: the same for the held-out C and D types"
+   },
+   "tables": "all arms and conditions of one table are compared on the same frames: ground truth valid, WHAM available, covered by every arm of the table"
   }
  ]
 }

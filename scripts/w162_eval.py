@@ -91,9 +91,10 @@ def infer_windows(frames, lo=None, hi=None):
 
 # ------------------------------------------------------------------------------------------------- model ---------
 class Dec:
-    def __init__(self, name, dev="cuda"):
+    def __init__(self, name, dev=None):
         import torch
         from w162_model import MRD
+        dev = dev or ("cuda" if torch.cuda.is_available() else "cpu")
         self.t, self.dev, self.name = torch, dev, name
         f = W2 / "ckpt" / f"{name}_best.pt"
         ck = torch.load(f if f.exists() else W2 / "ckpt" / f"{name}_last.pt", map_location="cpu", weights_only=False)
@@ -109,7 +110,7 @@ class Dec:
             b = jobs[i:i + bs]
             f = lambda j: ds.sample(j[0], np.random.default_rng(j[0]), **j[1])                   # noqa: E731
             it = list(pool.map(f, b)) if pool else [f(j) for j in b]
-            with t.no_grad(), t.autocast("cuda", dtype=t.bfloat16):
+            with t.no_grad(), t.autocast(self.dev, dtype=t.bfloat16, enabled=self.dev == "cuda"):
                 o = self.net(to_dev(collate(it), self.dev))
             r6 = o["R"].float()[..., :, :2].transpose(-1, -2).flatten(-2).cpu().numpy()
             e1, e2, g = (o[k].float().cpu().numpy() for k in ("err_cand", "err_out", "gate"))

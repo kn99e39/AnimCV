@@ -20,6 +20,7 @@ import numpy as np
 
 CAMS = (0, 1, 2, 4, 5, 6, 7, 8)
 T_WIN, FPS_EFF = 48, 12.5
+PANEL_T = [int(t) for t in np.linspace(10, 47, 16).round()]        # 16 frames over the last 2.96 s, as in the benchmark panels
 VID = Path("/ssd/nd/animcv-data/mpi_inf_3dhp_train")
 
 
@@ -87,12 +88,24 @@ def cmd_pack(a):
 
 def cmd_crops(a):
     import cv2
+    from w162_draw import CYAN, SIZE, panel_affine
     from w162_feat import CROP_HW, crop_affine, pack_jpegs
     W2 = Path("/ssd/nd/animcv-w162")
     z = np.load(W2 / "data/3dhp_windows.npz")
-    out = W2 / "data/crops/3dhp"
+    out, pan = W2 / "data/crops/3dhp", W2 / "data/panels3dhp"
     out.mkdir(parents=True, exist_ok=True)
-    for s in range(1, 9):
+    pan.mkdir(parents=True, exist_ok=True)
+
+    def panel(im, b, uv):
+        """Benchmark-style panel (1.5 x box, thin outline around the joints) for the question-tuning set."""
+        M = panel_affine(b, SIZE)
+        q = cv2.warpAffine(im, M, (SIZE, SIZE), flags=cv2.INTER_AREA)
+        lo, hi = uv.min(0), uv.max(0)
+        m = 0.05 * (hi - lo).max()
+        c = np.clip((np.stack([lo - m, hi + m]) @ M[:, :2].T + M[:, 2]).round(), 1, SIZE - 2).astype(int)
+        cv2.rectangle(q, tuple(int(x) for x in c[0]), tuple(int(x) for x in c[1]), CYAN, 2)
+        return cv2.imencode(".jpg", q, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].ravel()
+    for s in [int(x) for x in a.subjects.split(",")]:
         for q in (1, 2):
             fz = VID / f"S{s}/Seq{q}/vnect_cameras.zip"
             sel = np.flatnonzero((z["subject"] == s) & (z["seq"] == q))
@@ -110,18 +123,19 @@ def cmd_crops(a):
                     if z["cam"][i] == c:
                         for t, f in enumerate(z["frames"][i]):
                             need.setdefault(int(f), []).append((i, t))
-                buf, f = {}, 0
+                buf, pb, f = {}, {}, 0
                 last = max(need)
+                boxes = {i: window_boxes(z["uv"][i], i) for i in todo if z["cam"][i] == c}
                 while f <= last:
                     if f in need:
                         ok, im = cap.read()
                         if not ok:
                             break
                         for i, t in need[f]:
-                            buf.setdefault(i, {})[t] = (im, None)
-                            b = window_boxes(z["uv"][i], i)
-                            M = crop_affine(b[t:t + 1])[0]
-                            buf[i][t] = (cv2.imencode(".jpg", cv2.warpAffine(im, M, (CROP_HW[1], CROP_HW[0]), flags=cv2.INTER_AREA if M[0, 0] < 1 else cv2.INTER_LINEAR), [cv2.IMWRITE_JPEG_QUALITY, 92])[1].ravel(), M)
+                            M = crop_affine(boxes[i][t:t + 1])[0]
+                            if t in PANEL_T:
+                                pb.setdefault(i, {})[t] = panel(im, boxes[i][t], z["uv"][i, t])
+                            buf.setdefault(i, {})[t] = (cv2.imencode(".jpg", cv2.warpAffine(im, M, (CROP_HW[1], CROP_HW[0]), flags=cv2.INTER_AREA if M[0, 0] < 1 else cv2.INTER_LINEAR), [cv2.IMWRITE_JPEG_QUALITY, 92])[1].ravel(), M)
                     elif not cap.grab():
                         break
                     f += 1
@@ -129,7 +143,8 @@ def cmd_crops(a):
                 tmp.unlink()
                 for i, d in buf.items():
                     if len(d) == T_WIN:
-                        np.savez(out / f"w{i:05d}.npz", **pack_jpegs([d[t][0] for t in range(T_WIN)]), M=np.stack([d[t][1] for t in range(T_WIN)]), box=window_boxes(z["uv"][i], i), wh=np.array([2048, 2048]))
+                        np.savez(out / f"w{i:05d}.npz", **pack_jpegs([d[t][0] for t in range(T_WIN)]), M=np.stack([d[t][1] for t in range(T_WIN)]), box=boxes[i], wh=np.array([2048, 2048]))
+                        np.savez(pan / f"w{i:05d}.npz", **{f"source__{q}": v for q, v in pack_jpegs([pb[i][t] for t in PANEL_T]).items()})
                 print(f"S{s} Seq{q} cam {c} windows {len(buf)}", flush=True)
 
 
@@ -204,7 +219,8 @@ def main():
     p.add_argument("--repo-data", required=True)
     p.add_argument("--info", required=True)
     p.add_argument("--out", required=True)
-    sub.add_parser("crops")
+    p = sub.add_parser("crops")
+    p.add_argument("--subjects", default="1,2,3,4,5,6,7,8")
     sub.add_parser("kp")
     a = ap.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parent))

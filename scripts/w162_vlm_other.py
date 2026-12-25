@@ -15,7 +15,7 @@ class Molmo2:
     def __init__(self, rid, generate=False):
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
-        self.t = torch
+        self.t, self.dev, self.dt = torch, "cuda", torch.bfloat16
         q = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_use_double_quant=True, llm_int8_skip_modules=["vision_backbone", "lm_head", "wte"])
         self.net = AutoModelForImageTextToText.from_pretrained(rid, trust_remote_code=True, quantization_config=q, torch_dtype=torch.bfloat16, device_map={"": 0}).eval()
         self.proc = AutoProcessor.from_pretrained(rid, trust_remote_code=True)
@@ -30,14 +30,14 @@ class Molmo2:
         kw = {}
         if kind == "video":
             h, w = clips[0][0].shape[:2]
-            kw = dict(videos=[np.stack(c) for c in clips], video_metadata=[{"fps": 30.0, "total_num_frames": W.CLIP, "frames_indices": DR.clip_frames(0, len(c)).tolist(), "duration": W.CLIP / 30, "height": h, "width": w} for c in clips],
-                      do_sample_frames=False, videos_kwargs={"size": {"height": 378, "width": 378 * max(1, round(w / h))}})
+            meta = [{"fps": 30.0, "total_num_frames": W.CLIP, "frames_indices": DR.clip_frames(0, len(c)).tolist(), "duration": W.CLIP / 30, "height": h, "width": w} for c in clips]
+            kw = dict(videos=[np.stack(c) for c in clips], videos_kwargs={"size": {"height": 378, "width": 378 * max(1, round(w / h))}, "video_metadata": meta, "do_sample_frames": False})     # nested: flat options are ignored next to a nested one
         elif kind == "image":
             from PIL import Image
             kw = dict(images=[Image.fromarray(np.asarray(f)) for c in clips for f in c])
         head = {"video": "<|video|>", "image": "<|image|>", "none": ""}[kind]
         b = self.proc(text=[head + "<|im_start|>user\n" + x for x in texts], return_tensors="pt", return_mm_token_type_ids=True, padding=True, **kw)
-        return {k: (v.to("cuda", self.t.bfloat16) if v.is_floating_point() else v.to("cuda")) for k, v in b.items() if hasattr(v, "to")}
+        return {k: (v.to(self.dev, self.dt) if v.is_floating_point() else v.to(self.dev)) for k, v in b.items() if hasattr(v, "to")}
 
     def prefix(self, kind, frames):
         return self.net.model(**self.encode([""], kind, [frames] if frames is not None else None), use_cache=True).past_key_values
@@ -50,19 +50,19 @@ class Molmo2:
         for i in range(0, len(order), bs):
             b = order[i:i + bs]
             L = max(len(enc[j]) for j in b)
-            ids = t.full((len(b), L), self.tok.pad_token_id or 0, dtype=t.long, device="cuda")
+            ids = t.full((len(b), L), self.tok.pad_token_id or 0, dtype=t.long, device=self.dev)
             for r, j in enumerate(b):
-                ids[r, :len(enc[j])] = t.tensor(enc[j], device="cuda")
+                ids[r, :len(enc[j])] = t.tensor(enc[j], device=self.dev)
             c = copy.deepcopy(cache)
             c.batch_repeat_interleave(len(b))
             h = self.net.model(input_ids=ids, past_key_values=c, use_cache=True).last_hidden_state
-            last = t.tensor([len(enc[j]) - 1 for j in b], device="cuda")
-            out[t.as_tensor(b.copy())] = (h[t.arange(len(b), device="cuda"), last].float() @ self.head.T).cpu()
+            last = t.tensor([len(enc[j]) - 1 for j in b], device=self.dev)
+            out[t.as_tensor(b.copy())] = (h[t.arange(len(b), device=self.dev), last].float() @ self.head.T).cpu()
             del c
         return out.numpy()
 
     def full(self, kind, frames, text):
-        h = self.net.model(**self.encode([text + self.tail], kind, [frames]), use_cache=False).last_hidden_state[0, -1]
+        h = self.net.model(**self.encode([text + self.tail], kind, [frames] if frames is not None else None), use_cache=False).last_hidden_state[0, -1]
         return (h.float() @ self.head.T).cpu().numpy()
 
     def generate(self, kind, batch, text, max_new):

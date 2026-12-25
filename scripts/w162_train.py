@@ -152,7 +152,7 @@ def evaluate(model, ds, dev, modes, bs=32):
                 ws = list(range(i, min(i + bs, len(ds))))
                 it = list(ex.map(lambda w: ds.sample(w, np.random.default_rng(w), override=mismatch(ds, w) if mis else None, **kw), ws))
                 b = to_dev(collate(it), dev)
-                with torch.autocast("cuda", dtype=torch.bfloat16):
+                with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
                     o = model(b)
                 R, Rg = o["R"].float(), G.t_rot6d_to_R(b["gt6"].float())
                 (X, H), (Xg, Hg) = fk(R, b["jrest"].float()), fk(Rg, b["jrest"].float())
@@ -197,8 +197,9 @@ def main():
     ap.add_argument("--frac", type=float, default=1.0, help="share of the 3DPW training sequences (learning curve)")
     ap.add_argument("--tag", default="")
     ap.add_argument("--overfit", type=int, default=0, help="smoke test: train on this many windows, no dropout")
+    ap.add_argument("--min-steps", type=int, default=8000)
     a = ap.parse_args()
-    dev = torch.device("cuda")
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")          # CPU: smoke tests only
     torch.manual_seed(a.seed)
     np.random.seed(a.seed)
     torch.backends.cuda.matmul.allow_tf32 = True
@@ -213,6 +214,9 @@ def main():
     va = D.Windows([("validation", VAL_ALL if a.fit == "train" else C.VAL_SELECT)], train=False, **kw)
     use_hp = a.hp > 0 and bool(evid)
     hp = D.HP3D(tok=kw.get("tok"), smpl=kw.get("smpl", False), text=kw.get("text"), kp="kp" in evid) if use_hp else None
+    if hp is not None and a.frac < 1:                                               # learning curve: the same share of the 3DHP subjects
+        keep = set((np.random.default_rng(162).permutation(8)[:max(1, int(round(a.frac * 8)))] + 1).tolist())
+        hp.idx = [i for i in hp.idx if int(hp.z["subject"][i]) in keep]
     if hp is not None and "kp" in evid and not hp.kp:
         raise SystemExit("3DHP keypoints missing")
     drop = a.drop
@@ -247,7 +251,7 @@ def main():
         for g_ in opt.param_groups:
             g_["lr"] = a.lr * min(1, (step + 1) / warm)
         model.train()
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
             o = model(b)
         L = losses(o, b)
         loss = sum(W_LOSS[q] * v for q, v in L.items())
@@ -267,7 +271,7 @@ def main():
         if step % a.eval_every == 0:
             val = evaluate(ema, va, dev, modes)
             s = sum(val[m]["mpjpe"] for m in (("evidence_only", "wham+evidence") if evid else ("wham+evidence",)) if m in val)
-            put(step=step, minutes=round((time.time() - t0) / 60, 1), loss={q: round(float(v) / a.eval_every, 4) for q, v in acc.items()}, val=val, score=round(s, 3), mem_gb=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
+            put(step=step, minutes=round((time.time() - t0) / 60, 1), loss={q: round(float(v) / a.eval_every, 4) for q, v in acc.items()}, val=val, score=round(s, 3), mem_gb=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2) if dev.type == "cuda" else None)
             acc = {}
             if s < best - 1e-3:
                 best, best_step = s, step
@@ -275,7 +279,7 @@ def main():
             if a.steps:
                 if step >= a.steps:
                     break
-            elif step >= 8000 and step - best_step >= max(2000, step // 4):
+            elif step >= a.min_steps and step - best_step >= max(2000, step // 4):
                 break
     torch.save({"model": ema.state_dict(), "step": step, "args": vars(a), "evidence": evid, "kw": kw}, CK / f"{name}_last.pt")
     put(event="done", step=step, best=best, best_step=best_step, minutes=round((time.time() - t0) / 60, 1))

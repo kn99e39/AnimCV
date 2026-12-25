@@ -239,7 +239,8 @@ def cmd_infer(a):
 
 # ------------------------------------------------------------------------------------------------ errors ---------
 def frame_terms(split, seq, k, R):
-    """Per-frame errors of a 30 fps motion: hand (T,2) as in W161, wrist, MPJPE of 22 pelvis-relative joints, root angle, need vectors."""
+    """Per-frame errors of a 30 fps motion: hand (T,2) as in W161 and its parts in the picture plane and along the viewing axis, wrist, MPJPE of
+    22 pelvis-relative joints, root angle, hand positions."""
     import w161_eval as EV
     z = EV.load_rec(split, seq, k)
     pp, gp = EV.pred_points(R, z), EV.gt_pts(split, seq, k)
@@ -247,7 +248,9 @@ def frame_terms(split, seq, k, R):
     Rg = D.rot6(z["R_gt"])
     X = np.einsum("tab,tjb->tja", R[:, 0], pp["P"])
     Y = np.einsum("tab,tjb->tja", Rg[:, 0], gp["P"])
-    return {"hand": e["hand"].astype(np.float32), "wrist": e["wrist"].astype(np.float32), "mpjpe": (np.linalg.norm(X - Y, axis=-1)[:, 1:22].mean(1) * 100).astype(np.float32),
+    Gt = Rg[:, 0] @ G.fk_local(Rg, np.zeros((24, 3)))[1][:, 9]                                      # chest orientation of the ground truth in the camera frame
+    d = np.einsum("tab,thb->tha", Gt, pp["hand"] - gp["hand"]) * 100
+    return {"hand": e["hand"].astype(np.float32), "hand_plane": np.linalg.norm(d[..., :2], axis=-1).astype(np.float32), "hand_depth": np.abs(d[..., 2]).astype(np.float32), "wrist": e["wrist"].astype(np.float32), "mpjpe": (np.linalg.norm(X - Y, axis=-1)[:, 1:22].mean(1) * 100).astype(np.float32),
             "root": np.degrees(G.geodesic(R[:, 0], Rg[:, 0])).astype(np.float32), "handpos": pp["hand"].astype(np.float32)}
 
 

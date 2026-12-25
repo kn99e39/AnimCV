@@ -82,7 +82,8 @@ def per_sequence(split, M, runs, need_avail=True, extra=None):
             cnt[sub][m["seq"]] += int(s.sum())
             for key, d in T.items():
                 r = acc.setdefault(key, {}).setdefault(sub, {})
-                r.setdefault("hand", {}).setdefault(m["seq"], []).append((d[t]["hand"][s].sum(), s.sum()))
+                for q in ("hand", "hand_plane", "hand_depth"):
+                    r.setdefault(q, {}).setdefault(m["seq"], []).append((d[t][q][s].sum(), s.sum()))
                 if sub in ("all", "gt_fits"):
                     o = ok & m["fit"][:, 0] if sub == "gt_fits" else ok
                     for q in ("mpjpe", "root"):

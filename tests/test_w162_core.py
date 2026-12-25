@@ -472,3 +472,50 @@ def test_gt_fit_flags_only_the_span_with_a_displaced_limb():
     low = ones.copy()
     low[:, 9] = 0.2                                                              # no confident wrist: not judged
     assert D.gt_fits(uv, xy, low, ones, np.zeros((T, 35)), box, np.ones(T, bool)).all()
+
+
+def test_encoder_tuning_puts_tokens_on_their_frames():
+    """Image tokens computed for a subset of the frames land on exactly these frames; the others carry no evidence."""
+    torch = pytest.importorskip("torch")
+    import w162_enctune as ET
+    B, T, F, D0 = 2, 48, 12, 1280
+    raw = torch.randn(B, T, 192, D0)
+    tm = torch.ones(B, T, dtype=torch.bool)
+    tm[1, 20:] = False
+
+    class St:
+        seed = 0
+
+        def __iter__(self):
+            yield {"tok": raw.clone(), "tmask": tm, "use_tok": tm.clone()}
+    b = next(iter(ET.Subset(St(), F)))
+    assert b["tok"].shape == (B, F, 192, D0) and (b["sel"].diff(dim=1) > 0).all() and int(b["sel"][1].max()) < 20
+    seen = {}
+    net = ET.Tuned.__new__(ET.Tuned)
+    torch.nn.Module.__init__(net)
+    net.encode = lambda x: x[..., :384] * 2
+    net.dec = lambda q: seen.update(q)
+    ET.Tuned.forward(net, b)
+    for i in range(B):
+        on = seen["use_tok"][i].nonzero()[:, 0]
+        assert on.tolist() == b["sel"][i].tolist()
+        assert torch.allclose(seen["tok"][i, on], raw[i, on][..., :384] * 2)
+        off = [t for t in range(T) if t not in on.tolist()]
+        assert float(seen["tok"][i, off].abs().max()) == 0
+
+
+def test_diagnostic_items_name_the_same_limb_by_its_picture_side(monkeypatch):
+    """Own left hand higher and seen on the right of the picture -> the answer is the hand on the right; single-limb questions keep the label."""
+    import w162_common as W
+    import w162_items as I
+    X = np.zeros((W.CLIP, 24, 3))
+    X[:, W.WRIST["L"], 0], X[:, W.WRIST["R"], 0] = 0.3, -0.3                      # facing the camera: own left is at larger image x
+    X[:, W.ANKLE["L"], 0], X[:, W.ANKLE["R"], 0] = 0.05, 0.0                      # feet too close to be told apart by side
+    monkeypatch.setattr(I.B, "rec", lambda *a: {"X": X})
+    lab = {"C2_higher_hand": 0, "C3_closer_hand": 1, "C4_hand_height": 2, "C5_elbow": 1, "C7_front_foot": 0}
+    c = {"id": "x", "seq": "s", "actor": 0, "start": 0, "stratum": "VAL", "hand": "L", "labels": lab}
+    d = dict(c, id="y", seq="t")
+    it = {i["q"]: i for i in I.diagnostic("validation", [c, d]) if i["clip"] == "x"}
+    assert it["X2_higher_hand"]["label"] == 1 and it["X3_closer_hand"]["label"] == 0
+    assert it["X4_hand_height"]["label"] == 2 and "right in the image" in it["X4_hand_height"]["text"]
+    assert it["X5_elbow"]["label"] == 1 and "X7_front_foot" not in it

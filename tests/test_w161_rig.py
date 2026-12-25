@@ -66,3 +66,46 @@ def test_smoothing_preserves_constant_and_range():
     P = (np.arange(30)[:, None] % 2 == 0).astype(float).repeat(14, 1)
     S = R.smooth(P)
     assert S.min() >= 0 and S.max() <= 1
+
+
+def test_wrist_thorax_is_invariant_to_root_rotation():
+    rng = np.random.default_rng(3)
+    q, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+    q *= np.sign(np.linalg.det(q))
+    local = np.broadcast_to(np.eye(3), (4, 23, 3, 3)).copy()
+    J = rng.normal(size=(4, 24, 3))
+    a = R.wrist_thorax(np.broadcast_to(np.eye(3), (4, 3, 3)), local, J)
+    b = R.wrist_thorax(np.broadcast_to(q, (4, 3, 3)), local, J @ q.T)
+    assert np.allclose(a, J[:, [20, 21]] - J[:, [9]])
+    assert np.allclose(a, b)
+
+
+def test_committed_evidence_is_aggregate_only_and_linked():
+    import hashlib
+    import json
+    d = ROOT / "examples/experimental_body_frame"
+    p = d / "w161_result.json"
+    if not p.exists():
+        pytest.skip("evidence not generated yet")
+    ev = json.loads(p.read_text(encoding="utf-8"))
+    decl = (d / "w161_declaration.json").read_bytes().replace(b"\r\n", b"\n")
+    assert ev["declaration"]["sha256"] == hashlib.sha256(decl).hexdigest()
+    assert p.stat().st_size < 500_000
+
+    def walk(o, path=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                assert k not in ("per_sequence", "intervals"), path
+                walk(v, f"{path}/{k}")
+        elif isinstance(o, list):
+            assert len(o) <= 24, path                      # no per-frame arrays
+            for v in o:
+                walk(v, path)
+    walk(ev)
+    st = {k: v["status"] for k, v in ev["hypothesis_status"].items()}
+    m, rig = ev["TEST_U_metrics"], ev["rig"]["strata"]["TEST_U"]["contrasts"]["wrist"]["FULL|A1L - WHAM|A0"]
+    assert m["E1_NOR_minus_M0"]["all"]["ci"][0] > 0 and m["E2_FULL_minus_NOR"]["active"]["ci"][1] > 0       # neither contrast is beneficial
+    assert st["H_E_utility_causality"] == "Not Supported"
+    assert rig["ci"][1] < 0 and st["H_F_animation"] == "Supported"
+    assert all(ev["relations_interventions_attribution"]["B1_FULL_minus"][c]["ci"][0] <= 0 for c in ("M0", "LF_WHAM", "LF_FULL"))
+    assert st["H_B_relations"] == "Not Supported"

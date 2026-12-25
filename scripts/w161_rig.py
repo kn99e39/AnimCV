@@ -12,7 +12,8 @@ Methods: WHAM (stitched) A0 / A1; FULL A0 / A1 / A1L / A1G (each seed); GT oracl
 Metric (W160): relation offset deviation vs the GT source on GT-active frames (normalised distance < ACTIVE_NORM),
 hand pairs; per-sequence mean -> sequence-cluster bootstrap.  Validity V1-V4 per run (V5/V6 in the Blender stage).
 
-    python scripts/w161_rig.py run       -> result/w161/rig/metrics.json (+ per-run rig values for the render clips)
+    python scripts/w161_rig.py run       -> result/w161/rig/metrics.json (+ per-run deviations)
+    python scripts/w161_rig.py summary   -> result/w161/rig/summary.json (H_F contrasts, validity)
 """
 from __future__ import annotations
 
@@ -170,13 +171,130 @@ def cmd_run(a):
     (OUT / "metrics.json").write_text(json.dumps(res, indent=1))
 
 
+def cmd_summary(a):
+    """H_F (declared): wrist pairs (W160 primary), GT-active pair-frames on frames where WHAM and FULL both exist, pooled per
+    sequence, FULL averaged over 3 seeds; paired sequence bootstrap.  Percent of arm length."""
+    own = {"wrist_l|shoulder_l", "wrist_r|shoulder_r"}
+    met = json.loads((OUT / "metrics.json").read_text())
+    out = {"unit": "percent of arm length; relation offset deviation from the GT source on GT-active frames", "strata": {}}
+
+    def ci(d, n=10000):
+        d = np.asarray(d, float)
+        d = d[np.isfinite(d)]
+        if len(d) < 2:
+            return {"mean": float(d.mean()) if len(d) else None, "ci": None, "n_seq": len(d)}
+        b = d[np.random.default_rng(161).integers(0, len(d), (n, len(d)))].mean(1)
+        return {"mean": float(d.mean()), "ci": [float(x) for x in np.percentile(b, [2.5, 97.5])], "n_seq": len(d)}
+
+    for stratum, seqs in (("TEST_U", TEST_U), ("TEST_I", sorted(set(met["sequences"]) - set(TEST_U)))):
+        tab, frames = {}, {}
+        for seq in seqs:
+            pool = {}
+            for f in sorted((OUT / "runs").glob(f"{seq}__a*.npz")):
+                z = np.load(f)
+                pairs = [str(p) for p in z["pairs"]]
+                runs = sorted({k.split("|dev")[0] for k in z.files if k.endswith("|dev")})
+                if "WHAM|A0" not in runs:
+                    continue
+                common = set(z["WHAM|A0|frames"].tolist())
+                for r in runs:
+                    common &= set(z[f"{r}|frames"].tolist())
+                common = np.array(sorted(common))
+                n_w = len(L6.HAND_PAIRS)
+                fam = {"wrist": list(range(n_w)), "own_shoulder": [i for i in range(n_w) if pairs[i] in own],
+                       "other_wrist": [i for i in range(n_w) if pairs[i] not in own], "hand_centre": list(range(n_w, len(pairs)))}
+                for r in runs:
+                    D = z[f"{r}|dev"][np.searchsorted(z[f"{r}|frames"], common)] * 100
+                    for k, cols in fam.items():
+                        v = D[:, cols]
+                        pool.setdefault((r, k), []).append(v[np.isfinite(v)])
+                    if r == "WHAM|A0":
+                        frames[seq] = frames.get(seq, 0) + int(np.isfinite(D[:, fam["wrist"]]).any(1).sum())
+            for key, v in pool.items():
+                v = np.concatenate(v)
+                tab.setdefault(key, {})[seq] = float(v.mean()) if len(v) else np.nan
+
+        def row(m, k):
+            if m.startswith("FULL|"):
+                return np.mean([row(f"FULL_s{s}|{m[5:]}", k) for s in (0, 1, 2)], 0)
+            return np.array([tab.get((m, k), {}).get(s, np.nan) for s in seqs])
+        res = {"relation_active_frames": frames, "means": {}, "contrasts": {}}
+        methods = ("WHAM|A0", "WHAM|A1", "WHAM|A1G", "FULL|A0", "FULL|A1", "FULL|A1L", "FULL|A1G", "GT|A0", "GT|A1")
+        for k in ("wrist", "own_shoulder", "other_wrist", "hand_centre"):
+            res["means"][k] = {m: ci(row(m, k)) for m in methods}
+            res["contrasts"][k] = {}
+            for x, y in (("FULL|A1L", "WHAM|A0"), ("FULL|A1L", "WHAM|A1"), ("FULL|A1L", "FULL|A0"), ("FULL|A1L", "FULL|A1"), ("FULL|A0", "WHAM|A0"),
+                         ("WHAM|A1", "WHAM|A0"), ("FULL|A1G", "FULL|A1L")):
+                c = ci(row(x, k) - row(y, k))
+                if x.startswith("FULL"):
+                    c["per_seed"] = [float(np.nanmean(row(x.replace("FULL", f"FULL_s{s}"), k) - row(y.replace("FULL", f"FULL_s{s}"), k))) for s in (0, 1, 2)]
+                res["contrasts"][k][f"{x} - {y}"] = c
+        out["strata"][stratum] = res
+    runs = [r for q in met["sequences"].values() for t in q.values() for r in t.values()]
+    out["validity"] = {"runs": len(runs), "V1_bone_length_max_rel": max(r["V1_bone_length_max_rel"] for r in runs),
+                       "V2_unchanged_exact": all(r.get("V2_unchanged_exact", True) for r in runs),
+                       "V3_orthonormal_max": max(r["V3_orthonormal_max"] for r in runs),
+                       "V4_solved_residual_max": max(r.get("V4_solved_residual_max", 0.0) for r in runs),
+                       "unreachable_share_mean": float(np.mean([r["status_unreachable_share"] for r in runs if "status_unreachable_share" in r]))}
+    (OUT / "summary.json").write_text(json.dumps(out, indent=1))
+
+
+def wrist_thorax(root, local, joints):
+    """Wrists relative to spine3 in the spine3 frame, metres (T,2,3)."""
+    R = root
+    for j in (3, 6, 9):
+        R = R @ local[:, j - 1]
+    return np.einsum("tji,twj->twi", R, joints[:, [20, 21]] - joints[:, [9]])
+
+
+def cmd_secondary(a):
+    """Declared 12-clip secondary comparison: wrist error (cm, spine3 frame) of the 6 fps HMR 2.0b and +W158-B rows against
+    WHAM-stitched and the W161 arms' FULL output on the same frames.  Clip bootstrap; inspected clips, descriptive."""
+    rng = np.random.default_rng(161)
+    rows = {}
+    for c in L6.clips():
+        cid = c["clip_id"]
+        z = np.load(IN / f"{cid[4:].rsplit('_a', 1)[0]}__a{cid[-1]}.npz")
+        ok = z["valid"].astype(bool)
+        gt = wrist_thorax(z["gt_root"], z["gt_local"], z["gt_joints"])
+        err = {"WHAM_stitched": (np.linalg.norm(wrist_thorax(z["st_root"], z["st_local"], z["st_joints"]) - gt, axis=-1), z["st_avail"].astype(bool))}
+        err["FULL"] = (np.mean([np.linalg.norm(wrist_thorax(z[f"full{s}_root"], z[f"full{s}_local"], z[f"full{s}_joints"]) - gt, axis=-1) for s in (0, 1, 2)], 0), ok)
+        r, keys = {}, None
+        for g, name in (("A6", "HMR2b"), ("B6", "HMR2b_W158B")):
+            st = L6.load(cid, g)
+            f = np.asarray(st.arrays["source_frame"]).astype(int)
+            m = ok[f]
+            w = wrist_thorax(st.arrays["root_orientation"], st.arrays["local_rotation"], st.arrays["joints"])
+            e = np.full((len(ok), 2), np.nan)
+            e[f[m]] = np.linalg.norm(w - gt[f], axis=-1)[m]
+            err[name] = (e, np.isfinite(e[:, 0]))
+            keys = set(f[m]) if keys is None else keys & set(f[m])
+        fr = np.array(sorted(keys))
+        for name, (e, av) in err.items():
+            r[name] = {"all_rows_cm": float(e[fr][av[fr]].mean() * 100) if av[fr].any() else None, "coverage": float(av[fr].mean())}
+        cm = fr[err["WHAM_stitched"][1][fr]]
+        r["n_rows"], r["n_common_rows"] = len(fr), len(cm)
+        r["common_cm"] = {n: float(e[cm].mean() * 100) for n, (e, _) in err.items()} if len(cm) else None
+        rows[cid] = r
+    out = {"metric": cmd_secondary.__doc__, "clips": rows, "contrasts_common_cm": {}}
+    for x, y in (("FULL", "HMR2b"), ("FULL", "HMR2b_W158B"), ("FULL", "WHAM_stitched"), ("WHAM_stitched", "HMR2b")):
+        d = np.array([r["common_cm"][x] - r["common_cm"][y] for r in rows.values() if r["common_cm"]])
+        b = d[rng.integers(0, len(d), (10000, len(d)))].mean(1)
+        out["contrasts_common_cm"][f"{x} - {y}"] = {"mean": float(d.mean()), "ci": [float(v) for v in np.percentile(b, [2.5, 97.5])], "n_clips": len(d)}
+    out["mean_common_cm"] = {n: float(np.mean([r["common_cm"][n] for r in rows.values() if r["common_cm"]])) for n in ("HMR2b", "HMR2b_W158B", "WHAM_stitched", "FULL")}
+    (OUT / "secondary_12clips.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps({k: out[k] for k in ("mean_common_cm", "contrasts_common_cm")}, indent=1), {k: (r["n_rows"], r["n_common_rows"]) for k, r in rows.items()})
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("run")
     p.add_argument("--seqs", nargs="*")
+    sub.add_parser("summary")
+    sub.add_parser("secondary")
     a = ap.parse_args()
-    {"run": cmd_run}[a.cmd](a)
+    {"run": cmd_run, "summary": cmd_summary, "secondary": cmd_secondary}[a.cmd](a)
 
 
 if __name__ == "__main__":

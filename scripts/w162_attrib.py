@@ -287,7 +287,8 @@ def model_case(args):
     z = EV.load_rec(sp, seq, k)
     gp = EV.gt_pts(sp, seq, k)["hand"]
     err = lambda R: (np.linalg.norm(hands_in_chest(R, z) - gp, axis=-1) * 100).astype(np.float32)               # noqa: E731
-    out = {"seq": seq, "av": z["init_stitched_avail"] & z["valid"], "act": EV.hand_masks(z)[0], "WHAM": err(wham_R(z))}
+    q = W.W2 / "store_fit" / sp / f"{seq}__a{k}.npy"
+    out = {"seq": seq, "av": z["init_stitched_avail"] & z["valid"], "act": EV.hand_masks(z)[0], "fit": np.load(q) if q.exists() else np.ones(len(z["valid"]), bool), "WHAM": err(wham_R(z))}
     for cond in CONDS_A:
         for arm in ARMS:
             e = [err(R) for R in (pred_R(sp, cond, arm, sd, seq, k) for sd in SEEDS) if R is not None]
@@ -303,13 +304,14 @@ def cmd_model2d(a):
     out = {}
     for st, seqs in (("TEST_U", C.TEST_U), ("TEST_I", C.TEST_I)):
         for sub, fn in (("all", lambda c: np.repeat(c["av"][:, None], 2, 1)), ("active", lambda c: c["act"] & c["av"][:, None]), ("wham_error_gt15", lambda c: c["av"][:, None] & (c["WHAM"] > 15)),
-                        ("wham_error_lt5", lambda c: c["av"][:, None] & (c["WHAM"] < 5))):
+                        ("wham_error_lt5", lambda c: c["av"][:, None] & (c["WHAM"] < 5)), ("gt_fits", lambda c: np.repeat((c["av"] & c["fit"])[:, None], 2, 1)),
+                        ("gt_fits_active", lambda c: c["act"] & (c["av"] & c["fit"])[:, None])):
             per = {}
             for c in cs:
                 m = fn(c)
                 if c["seq"] in seqs and m.any():
                     for q, e in c.items():
-                        if q not in ("seq", "av", "act"):
+                        if q not in ("seq", "av", "act", "fit"):
                             per.setdefault(q, {}).setdefault(c["seq"], []).append((e[m].sum(), m.sum()))
             tab = {q: {s: sum(x for x, _ in v) / sum(n for _, n in v) for s, v in d.items()} for q, d in per.items()}
             row = {q: W.seq_mean_ci(list(d.values())) for q, d in tab.items()}

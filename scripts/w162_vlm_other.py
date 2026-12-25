@@ -1,4 +1,4 @@
-"""Molmo2-8B behind the interface of w162_vlm.Qwen (W161 image: its published code targets transformers 4.57)."""
+"""Molmo2-8B behind the interface of w162_vlm.Qwen (its published code targets transformers 4.57: run with PYLIB=.../pylibs/tf457)."""
 from __future__ import annotations
 
 import copy
@@ -9,8 +9,20 @@ import w162_common as W
 import w162_draw as DR
 
 
+def square(f):
+    """Black borders around a frame that is not square (whole-scene frames of the identity items)."""
+    h, w = f.shape[:2]
+    if h == w:
+        return f
+    n = max(h, w)
+    out = np.zeros((n, n, 3), np.uint8)
+    y, x = (n - h) // 2, (n - w) // 2
+    out[y:y + h, x:x + w] = f
+    return out
+
+
 class Molmo2:
-    """4-bit language model, vision tower in bfloat16.  Frames are 378 px high; composites keep their aspect ratio."""
+    """4-bit language model, vision tower in bfloat16.  The published model accepts only 378 x 378 px video frames: other shapes are padded to a square."""
 
     def __init__(self, rid, generate=False):
         import torch
@@ -29,9 +41,10 @@ class Molmo2:
     def encode(self, texts, kind, clips):
         kw = {}
         if kind == "video":
+            clips = [[square(f) for f in c] for c in clips]
             h, w = clips[0][0].shape[:2]
             meta = [{"fps": 30.0, "total_num_frames": W.CLIP, "frames_indices": DR.clip_frames(0, len(c)).tolist(), "duration": W.CLIP / 30, "height": h, "width": w} for c in clips]
-            kw = dict(videos=[np.stack(c) for c in clips], videos_kwargs={"size": {"height": 378, "width": 378 * max(1, round(w / h))}, "video_metadata": meta, "do_sample_frames": False})     # nested: flat options are ignored next to a nested one
+            kw = dict(videos=[np.stack(c) for c in clips], videos_kwargs={"size": {"height": 378, "width": 378}, "video_metadata": meta, "do_sample_frames": False})     # nested: flat options are ignored next to a nested one
         elif kind == "image":
             from PIL import Image
             kw = dict(images=[Image.fromarray(np.asarray(f)) for c in clips for f in c])

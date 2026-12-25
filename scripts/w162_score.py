@@ -266,11 +266,26 @@ def load_answers(split):
     return items, vlm
 
 
+def strata_of(split):
+    """Fixed before any answer was scored.  obscured: >= 10 % of the wrist and hand points have a DWPose score below 0.4 (hidden, cut off or blurred);
+    clear: < 2 % and nobody near; near_other: another person near the subject in >= 5 % of the frames."""
+    c = {x["id"]: x for x in json.loads((W2 / "bench" / split / "clips.json").read_text())}
+    out = {"ALL": lambda i: True}
+    if split == "test":
+        out["TEST_U"] = lambda i: i["stratum"] == "TEST_U"
+    out["clear"] = lambda i: c[i["clip"]]["low_score_share"] < 0.02 and c[i["clip"]]["near_other_share"] == 0
+    out["obscured"] = lambda i: c[i["clip"]]["low_score_share"] >= 0.10
+    out["near_other"] = lambda i: c[i["clip"]]["near_other_share"] >= 0.05
+    f = RES / "gt_video_check.json"
+    if f.exists():                                                               # amendment A3: clips whose ground truth contradicts the picture left out
+        g = json.loads(f.read_text())["clips"]
+        out["gt_fits_video"] = lambda i: not g[i["clip"]]["mismatch"]
+    return out
+
+
 def cmd_part1(a):
     items, ans = load_answers(a.split)
-    strata = {"ALL": lambda i: True}
-    if a.split == "test":
-        strata["TEST_U"] = lambda i: i["stratum"] == "TEST_U"
+    strata = strata_of(a.split)
     out = {"n_boot": NB, "readers": sorted(ans)}
     for st, keep in strata.items():
         it = [i for i in items if keep(i)]
@@ -396,9 +411,7 @@ def judge_scores(split):
 def cmd_part2(a):
     items, S = judge_scores(a.split)
     out = {"n_boot": NB}
-    strata = {"ALL": lambda i: True}
-    if a.split == "test":
-        strata["TEST_U"] = lambda i: i["stratum"] == "TEST_U"
+    strata = strata_of(a.split)
     for st, keep in strata.items():
         it = [i for i in items if keep(i)]
         B = Boot([i["seq"] for i in it])

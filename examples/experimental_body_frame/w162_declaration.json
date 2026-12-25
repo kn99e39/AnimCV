@@ -322,6 +322,16 @@
     "reading": "capability acquired: mean k of the trained types rises on TEST with the CI of the difference above 0 and stays above the mismatched-video condition; transfer: the same for the held-out C and D types"
    },
    "tables": "all arms and conditions of one table are compared on the same frames: ground truth valid, WHAM available, covered by every arm of the table"
+  },
+  {
+   "id": "A3",
+   "time": "2026-12-26 06:1x KST (server clock)",
+   "evidence_seen": "as in A2, plus overlays of the 3DPW ground truth on the pictures. No answer of any VLM, no feature file and no trained W162 model existed; no reader had been scored against the TEST labels.",
+   "finding": "in several TEST scenes the ground-truth arms contradict the picture (flat_guitar_01: left hand about 25 cm above the guitar neck it holds; packBags, sitOnStairs, cafe, runForBus_01 similar)",
+   "rule": "frame flag 'ground truth does not fit the video': over 3 s around the frame, one limb point (elbow, wrist, knee, ankle) of the projected ground truth lies more than 12 cm (scale of a 1.7 m person) from confident DWPose points (score >= 0.5, inside the subject mask, no neighbour), both as projected and after removing the torso offset. Clips: at least half of the frames flagged. Flagged frames: TRAIN 3.6 %, VAL 6.7 %, TEST 13.3 %. The limit was set by looking at overlays, not at any model result",
+   "use": "training: no loss on flagged frames. Evaluation: the declared endpoints stay on all evaluable frames; every table and benchmark score is repeated without flagged frames / clips as a sensitivity analysis, and both are reported",
+   "limit": "the flag compares two sources that can both be wrong; it says where the ground truth is not usable as the picture, not which hand position is right",
+   "strata": "benchmark scores by observability, fixed now: obscured (>= 10 % of the wrist and hand points with a DWPose score below 0.4), clear (< 2 % and nobody near), near_other (another person near the subject in >= 5 % of the frames)"
   }
  ]
 }

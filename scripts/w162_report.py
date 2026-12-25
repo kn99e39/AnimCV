@@ -45,13 +45,16 @@ def frames_of(split):
         act, hn = EV.hand_masks(z)
         sc = np.stack([z["sc"][:, [9, 29, 30, 31]].mean(1), z["sc"][:, [10, 32, 33, 34]].mean(1)], 1)
         bx = z["box"]
-        out[f.stem] = {"seq": seq, "valid": z["valid"], "avail": z["valid"] & z["init_stitched_avail"], "active": act, "hard_neg": hn, "wham": w["hand"],
+        q = W2 / "store_fit" / split / f"{f.stem}.npy"
+        fit = np.repeat((np.load(q) if q.exists() else np.ones(len(z["valid"]), bool))[:, None], 2, 1)
+        out[f.stem] = {"fit": fit, "seq": seq, "valid": z["valid"], "avail": z["valid"] & z["init_stitched_avail"], "active": act, "hard_neg": hn, "wham": w["hand"],
                        "hand_hidden": sc < 0.4, "small": np.repeat((np.nan_to_num(bx[:, 3] - bx[:, 1], nan=0) < 250)[:, None], 2, 1), "near": np.repeat((z["nearother"].mean(1) > 0.1)[:, None], 2, 1)}
     return out
 
 
 SUBSETS = {"all": lambda m: np.ones_like(m["active"]), "active": lambda m: m["active"], "hard_neg": lambda m: m["hard_neg"], "wham_gt15": lambda m: m["wham"] > 15, "wham_5_15": lambda m: (m["wham"] >= 5) & (m["wham"] <= 15),
-           "wham_lt5": lambda m: m["wham"] < 5, "hand_hidden": lambda m: m["hand_hidden"], "near_other": lambda m: m["near"], "small": lambda m: m["small"]}
+           "wham_lt5": lambda m: m["wham"] < 5, "hand_hidden": lambda m: m["hand_hidden"], "near_other": lambda m: m["near"], "small": lambda m: m["small"],
+           "gt_fits": lambda m: m["fit"], "gt_fits_active": lambda m: m["fit"] & m["active"], "gt_misfit": lambda m: ~m["fit"]}
 
 
 def load(split, cond, name):
@@ -80,9 +83,10 @@ def per_sequence(split, M, runs, need_avail=True, extra=None):
             for key, d in T.items():
                 r = acc.setdefault(key, {}).setdefault(sub, {})
                 r.setdefault("hand", {}).setdefault(m["seq"], []).append((d[t]["hand"][s].sum(), s.sum()))
-                if sub == "all":
+                if sub in ("all", "gt_fits"):
+                    o = ok & m["fit"][:, 0] if sub == "gt_fits" else ok
                     for q in ("mpjpe", "root"):
-                        r.setdefault(q, {}).setdefault(m["seq"], []).append((d[t][q][ok].sum(), ok.sum()))
+                        r.setdefault(q, {}).setdefault(m["seq"], []).append((d[t][q][o].sum(), o.sum()))
     out = {}
     for (arm, cond, n), subs in acc.items():
         for sub, qs in subs.items():

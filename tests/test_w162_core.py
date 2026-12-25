@@ -457,3 +457,18 @@ def test_bootstrap_without_a_group_gives_no_value():
     assert v == 1.0 and np.isnan(d).any() and np.nanmin(d) == 1.0
     m, d = b.mean([1.0, 1.0], ["a", "a"])
     assert m == 1.0 and np.isnan(d).any() and np.nanmin(d) == 1.0
+
+
+def test_gt_fit_flags_only_the_span_with_a_displaced_limb():
+    import w162_data as D
+    T = 400
+    uv = np.zeros((T, 35, 2)) + np.arange(35)[None, :, None] * 10.0
+    xy = uv.copy()
+    box = np.tile([0.0, 0.0, 408.0, 408.0], (T, 1))                              # 408 px square = 340 px person: 20 px are 10 cm
+    xy[200:, 9, 0] += 60                                                         # left wrist 30 cm off in the second half
+    ones = np.ones((T, 35))
+    f = D.gt_fits(uv, xy, ones, ones, np.zeros((T, 35)), box, np.ones(T, bool))
+    assert f[:150].all() and not f[250:].any()
+    low = ones.copy()
+    low[:, 9] = 0.2                                                              # no confident wrist: not judged
+    assert D.gt_fits(uv, xy, low, ones, np.zeros((T, 35)), box, np.ones(T, bool)).all()

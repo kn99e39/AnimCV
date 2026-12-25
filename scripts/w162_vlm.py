@@ -126,9 +126,17 @@ class Qwen:
         return [x.strip() for x in self.tok.batch_decode(o[:, b["input_ids"].shape[1]:], skip_special_tokens=True)]
 
 
-def build(name, generate=False):
+def build(name, generate=False, adapter=""):
     if name in ("qwen3vl", "qwen35"):
-        return Qwen(MODELS[name], generate)
+        m = Qwen(MODELS[name], generate)
+        if adapter:                                                              # question tuning (w162_vlmtune.py): low-rank adapters on the language model
+            from peft import PeftModel
+            m.net = PeftModel.from_pretrained(m.net, str(W.W2 / "ckpt" / adapter)).eval().base_model.model
+            n = sum(x.numel() for k, x in m.net.named_parameters() if "lora" in k)
+            assert n, "no adapter weights"
+            print("adapter", adapter, n, flush=True)
+        return m
+    assert not adapter
     import w162_vlm_other as O                                                  # other families: same interface
     return O.build(name, MODELS[name], generate)
 
@@ -230,7 +238,7 @@ def cmd_part1(a):
             add(clip, i["panel"], mode, i["id"], c, text, i["options"])
     print(len(items), "items", len(G), "prefixes", flush=True)
     if G:
-        run_groups(build(a.model), G, fn, a.bs)
+        run_groups(build(a.model, adapter=a.adapter), G, fn, a.bs)
 
 
 def cmd_describe(a):
@@ -242,7 +250,7 @@ def cmd_describe(a):
     fn.parent.mkdir(parents=True, exist_ok=True)
     done = {json.loads(x)["clip"] for x in fn.read_text().splitlines()} if fn.exists() else set()
     todo = [c["id"] for c in clips if c["id"] not in done]
-    model = build(a.model, True)
+    model = build(a.model, True, a.adapter)
     t0 = time.time()
     with open(fn, "a") as f, torch.no_grad():
         for i in range(0, len(todo), a.gen_bs):
@@ -259,7 +267,7 @@ def cmd_textqa(a):
     fn = OUT / a.model / f"{a.split}_textqa{a.tag}.jsonl"
     done = done_keys(fn)
     G = {("none", "none", "none"): (lambda: None, "none", [(i["id"], "text", TEXT_INTRO.format(desc=desc[i["clip"]]) + i["text"], i["options"]) for i in items if i["clip"] in desc and (i["id"], "text") not in done])}
-    model = build(a.model)
+    model = build(a.model, adapter=a.adapter)
     k, (l, kind, qs) = next(iter(G.items()))
     for s in range(0, len(qs), 200):
         run_groups(model, {k: (l, kind, qs[s:s + 200])}, fn, a.bs)
@@ -321,7 +329,7 @@ def cmd_part2(a):
         add(i["clip"], (i["a"],), i["id"], tag + "single", tx.format(hand=I.SIDE[i.get("hand") or "L"]), op)
     print(len(items), "items", len(G), "prefixes", flush=True)
     if G:
-        run_groups(build(a.model), G, fn, a.bs)
+        run_groups(build(a.model, adapter=a.adapter), G, fn, a.bs)
 
 
 def cmd_check(a):
@@ -361,7 +369,9 @@ def main():
         p.add_argument("--conds", default="correct,none,mismatched,reversed,last,agg")
         p.add_argument("--kinds", default="")
         p.add_argument("--novideo", action="store_true")
+        p.add_argument("--adapter", default="", help="folder below ckpt/, e.g. vlm_qwen35_a/last; needs --tag")
     a = ap.parse_args()
+    assert not a.adapter or a.tag, "--adapter needs --tag, the untuned answers must not be mixed with tuned ones"
     globals()[f"cmd_{a.cmd}"](a)
 
 

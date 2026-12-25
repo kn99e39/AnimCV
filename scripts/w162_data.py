@@ -3,6 +3,7 @@
     python w162_data.py assoc                            WHAM on TRAIN -> subject track by the W161 mask rule (W2/assoc/train)
     python w162_data.py store --split train|validation|test       -> W2/store/<split>/<seq>__a<k>.npz   (30 fps, no images)
     python w162_data.py whamcheck                        WHAM error by split (declared check: TRAIN more than 20 % below VAL?)
+    python w162_data.py gtfit                            frames whose ground truth does not fit the picture -> W2/store_fit/<split>/<track>.npy
 
 Windows: 48 crop frames (15 fps), starts on a grid of 24, one window list for every arm.  Candidates: WHAM with its own errors, GT,
 edited motions, or none.  Inputs never contain GT shape, GT translation or GT boxes on VAL / TEST.
@@ -131,6 +132,66 @@ def cmd_whamcheck(a):
     print(json.dumps(out))
 
 
+# ------------------------------------------------------------------------------------- ground truth and picture ---
+FIT_PARTS = {"elbow_L": [7], "elbow_R": [8], "wrist_L": [9], "wrist_R": [10], "knee_L": [13], "knee_R": [14], "ankle_L": [15], "ankle_R": [16]}
+FIT_CM, FIT_WIN, FIT_MIN = 12.0, 91, 15                                         # amendment A3, fixed before any W162 model was trained or scored
+
+
+def gt_fits(uv, xy, sc, inmask, nearother, box, valid):
+    """(T,) bool.  False where, over 3 s around the frame, one limb point of the projected ground truth lies more than 12 cm (scale of a 1.7 m person)
+    from confident DWPose points both as projected and after the torso offset of the frame is removed: a shifted ground truth is no pose error, and
+    neither is the constant offset between hip keypoints and mesh.  Frames without enough confident points are not judged (True)."""
+    good = (sc >= 0.5) & (inmask > 0) & (nearother == 0) & valid[:, None]
+    e = np.where(good[..., None], uv - xy, np.nan) / (np.maximum((box[:, 3] - box[:, 1]) / 1.2, 1) / 170)[:, None, None]
+    tor = e[:, [5, 6, 11, 12]]
+    n = np.isfinite(tor[..., 0]).sum(1)
+    sh = np.where((n >= 3)[:, None], np.nansum(tor, 1) / np.maximum(n, 1)[:, None], np.nan)
+    d = np.minimum(np.linalg.norm(e, axis=-1), np.linalg.norm(e - sh[:, None], axis=-1))
+    h, bad = FIT_WIN // 2, np.zeros(len(d), bool)
+    for k in FIT_PARTS.values():
+        x = np.lib.stride_tricks.sliding_window_view(np.pad(d[:, k], ((h, h), (0, 0)), constant_values=np.nan), FIT_WIN, 0).reshape(len(d), -1)
+        ok = np.isfinite(x).sum(1) >= FIT_MIN
+        if ok.any():
+            m = np.zeros(len(d))
+            m[ok] = np.nanmedian(x[ok], 1)
+            bad |= m > FIT_CM
+    return ~bad
+
+
+def fit_job(a):
+    split, f = a
+    z = np.load(f)
+    kv = np.load(C.W / "store/synth_stats.npz")["kp_vertex"]
+    V = C.Body(str(z["gender"])).forward(rot6(z["R_gt"]), z["betas"], z["trans_c"], verts=kv)["verts"]
+    r = gt_fits(C.project(z["K"], V), z["xy"].astype(float), z["sc"], z["inmask"], z["nearother"], z["box"].astype(float), z["valid"].astype(bool))
+    (W2 / "store_fit" / split).mkdir(parents=True, exist_ok=True)
+    np.save(W2 / "store_fit" / split / f"{f.stem}.npy", r)
+    v = z["valid"].astype(bool)
+    return split, f.stem, int(v.sum()), int((v & ~r).sum())
+
+
+def cmd_gtfit(a):
+    from multiprocessing import Pool
+    jobs = [(sp, f) for sp in ("train", "validation", "test") for f in sorted((C.W / "store" / sp).glob("*__a*.npz")) if f.stem.rsplit("__a", 1)[0] not in C.GT_CORRUPT]
+    with Pool(3) as p:
+        rows = p.map(fit_job, jobs, chunksize=1)
+    out = {sp: {"valid_frames": sum(r[2] for r in rows if r[0] == sp), "misfit_frames": sum(r[3] for r in rows if r[0] == sp), "tracks": {r[1]: round(r[3] / max(r[2], 1), 3) for r in rows if r[0] == sp and r[3]}}
+           for sp in ("train", "validation", "test")}
+    (W2 / "results/gt_fit_frames.json").write_text(json.dumps(out, indent=1))
+    clips = {}
+    for sp in ("validation", "test"):
+        for c in json.loads((W2 / "bench" / sp / "clips.json").read_text()):
+            fn = W2 / "store_fit" / sp / f"{c['seq']}__a{c['actor']}.npy"
+            share = float((~np.load(fn)[c["start"]:c["start"] + W.CLIP]).mean()) if fn.exists() else 0.0
+            clips[c["id"]] = {"misfit_share": round(share, 3), "mismatch": share >= 0.5}
+    (W2 / "results/gt_video_check.json").write_text(json.dumps({"rule": f"a limb point more than {FIT_CM} cm off with and without removing the torso offset, 3 s median; clip flagged at >= 50 % of its frames", "clips": clips}, indent=1))
+    for sp in ("validation", "test"):
+        x = [k for k, v in clips.items() if k.startswith(sp) and v["mismatch"]]
+        print(sp, sum(k.startswith(sp) for k in clips), "benchmark clips, flagged", len(x), x)
+    for sp, v in out.items():
+        print(sp, v["valid_frames"], "valid frames,", round(v["misfit_frames"] / v["valid_frames"], 3), "do not fit;", dict(sorted(v["tracks"].items(), key=lambda q: -q[1])[:12]))
+
+
 # ------------------------------------------------------------------------------------------------ windows ---------
 def runs_of(frames):
     cut = np.flatnonzero(np.diff(frames) != 2) + 1
@@ -201,6 +262,8 @@ class TrackData:
             n = np.linalg.norm(E, axis=-1, keepdims=True)
             self.wham = self.gt @ C.rodrigues(E * np.minimum(1, 2.8 / np.maximum(n, 1e-6)))
         self.active, self.root = z["active"][f], z["root"][f]
+        q = W2 / "store_fit" / split / f"{name}.npy"
+        self.fit = np.load(q)[f] if q.exists() else np.ones(len(f), bool)           # ground truth fits the picture (amendment A3)
         uv = crop_norm(np.nan_to_num(z["xy"][f].astype(float)), self.M)
         pres = np.isfinite(z["xy"][f]).all(-1) & (z["sc"][f] > 0)
         self.kp = np.concatenate([np.clip(uv, -1.5, 1.5) * pres[..., None], np.stack([z["sc"][f] * pres, z["inmask"][f] * pres, z["nearother"][f] * pres, z["depth"][f], pres], -1)], -1).astype(np.float32)
@@ -277,6 +340,8 @@ class Windows:
                 if (seqs is None or seq in seqs) and (CROPS / split / f.name).exists():
                     self.tr.append(TrackData(split, f.stem, wham_scale if split == "train" else None))
         for i, t in enumerate(self.tr):
+            if train:
+                t.valid = t.valid & t.fit                                            # no loss where the ground truth contradicts the video
             self.win += [(i, s, n) for s, n in t.windows]
         self.feat = {}
         self.grid = grid_positions()
@@ -451,6 +516,7 @@ def main():
     p = sub.add_parser("store")
     p.add_argument("--split", required=True)
     sub.add_parser("whamcheck")
+    sub.add_parser("gtfit")
     a = ap.parse_args()
     globals()[f"cmd_{a.cmd}"](a)
 

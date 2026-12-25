@@ -217,7 +217,7 @@ def cmd_train(a):
         p.data = p.data.float()
     print("lora parameters", sum(p.numel() for p in par) / 1e6, "M;", len(rows), "clips", {s: sum(r["src"] == s for r in rows) for s in ("3dpw", "3dhp")}, flush=True)
     opt = torch.optim.AdamW(par, lr=a.lr, weight_decay=0.01, betas=(0.9, 0.99))
-    head = m.head
+    head = m.head.detach()                                                           # fixed letter directions, no graph
     out = W2 / "ckpt" / f"vlm_{a.model}{a.tag}"
     out.mkdir(parents=True, exist_ok=True)
     log = open(out / "log.jsonl", "a")

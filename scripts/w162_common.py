@@ -50,6 +50,12 @@ QUESTIONS = {
     "B3_person_contact": ("B", ("yes", "no")),
     "A1_identity": ("A", ("1", "2")),
     "E5_visibility": ("E", ("visible", "hidden or outside the image")),
+    # diagnostic twins of C2, C3, C4, C5, C7 that name the limb by its side in the picture (amendment A4); never part of a declared score
+    "X2_higher_hand": ("X", ("the hand further to the left in the image", "the hand further to the right in the image")),
+    "X3_closer_hand": ("X", ("the hand further to the left in the image", "the hand further to the right in the image")),
+    "X4_hand_height": ("X", ("above the shoulder", "between the shoulder and the hip", "below the hip")),
+    "X5_elbow": ("X", ("clearly bent", "nearly straight")),
+    "X7_front_foot": ("X", ("the foot further to the left in the image", "the foot further to the right in the image")),
 }
 GEOMETRY_Q = ("C1_facing", "C2_higher_hand", "C3_closer_hand", "C4_hand_height", "C5_elbow", "C6_hand_place", "C7_front_foot", "C8_legs",
               "D1_turn", "D2_hand_vertical", "D5_more_active_hand", "D6_peak_time")      # answerable from any 3D estimate

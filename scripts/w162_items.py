@@ -80,6 +80,33 @@ def part1(clips):
     return out
 
 
+X_TEXT = {"X2_higher_hand": TEXT["C2_higher_hand"], "X3_closer_hand": TEXT["C3_closer_hand"], "X7_front_foot": TEXT["C7_front_foot"],
+          "X4_hand_height": "At the end of the video, how high is the outlined person's hand that is further to the {side} in the image?",
+          "X5_elbow": "At the end of the video, look at the outlined person's hand that is further to the {side} in the image. Is the elbow of this arm clearly bent or nearly straight?"}
+X_GAP = 0.15                                                                     # m between the two limbs across the viewing direction: the picture side is unambiguous
+
+
+def diagnostic(split, clips):
+    """The same facts asked with picture sides instead of the person's own sides (amendment A4)."""
+    out = []
+    for c in clips:
+        X = B.rec(split, c["seq"], c["actor"])["X"][c["start"] + W.CLIP - 1]
+        for q, base, joint in (("X2_higher_hand", "C2_higher_hand", W.WRIST), ("X3_closer_hand", "C3_closer_hand", W.WRIST), ("X4_hand_height", "C4_hand_height", W.WRIST), ("X5_elbow", "C5_elbow", W.WRIST),
+                               ("X7_front_foot", "C7_front_foot", W.ANKLE)):
+            y, d = c["labels"].get(base), X[joint["L"], 0] - X[joint["R"], 0]
+            if y is None or abs(d) < X_GAP:
+                continue
+            left_is_own_left = d < 0
+            if q in ("X4_hand_height", "X5_elbow"):
+                side = "left" if (c["hand"] == "L") == left_is_own_left else "right"
+                text, lab = X_TEXT[q].format(side=side), int(y)
+            else:
+                text, lab = X_TEXT[q], int(y) if left_is_own_left else 1 - int(y)
+            out.append({"id": f"{c['id']}|{q}", "clip": c["id"], "seq": c["seq"], "stratum": c["stratum"], "q": q, "cat": "X", "hand": c["hand"], "text": text, "options": list(W.QUESTIONS[q][1]), "label": lab,
+                        "mismatched_clip": mismatch_of(c, clips), "panel": "source", "reverse": False, "own_side_agrees": bool(left_is_own_left)})
+    return out
+
+
 def part2(clips, cands):
     by = {}
     for r in cands:
@@ -134,9 +161,15 @@ def part2(clips, cands):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", required=True)
+    ap.add_argument("--diagnostic", action="store_true", help="only items_x.json (amendment A4); the declared lists stay untouched")
     a = ap.parse_args()
     d = B.BENCH / a.split
     clips = json.loads((d / "clips.json").read_text())
+    if a.diagnostic:
+        it = diagnostic(a.split, clips)
+        (d / "items_x.json").write_text(json.dumps(it, indent=0))
+        print("diagnostic:", len(it), {q: (sum(i["q"] == q for i in it), sum(i["label"] for i in it if i["q"] == q)) for q in X_TEXT}, "own side = picture side in", sum(i["own_side_agrees"] for i in it))
+        return
     it = part1(clips)
     (d / "items.json").write_text(json.dumps(it, indent=0))
     print("part 1:", len(it), "items", {q: sum(i["q"] == q for i in it) for q in W.QUESTIONS})

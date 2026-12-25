@@ -332,6 +332,19 @@
    "use": "training: no loss on flagged frames. Evaluation: the declared endpoints stay on all evaluable frames; every table and benchmark score is repeated without flagged frames / clips as a sensitivity analysis, and both are reported",
    "limit": "the flag compares two sources that can both be wrong; it says where the ground truth is not usable as the picture, not which hand position is right",
    "strata": "benchmark scores by observability, fixed now: obscured (>= 10 % of the wrist and hand points with a DWPose score below 0.4), clear (< 2 % and nobody near), near_other (another person near the subject in >= 5 % of the frames)"
+  },
+  {
+   "id": "A4",
+   "time": "2026-12-26 08:1x KST (server clock)",
+   "evidence_seen": "Qwen3.5-9B on VAL part 1 (B 0.78, C 0.19, D 0.17; own left / right at chance; 'visible' always chosen for E5 although the margin separates the classes); geometry readers on VAL and TEST part 1 (WHAM C 0.97, D 0.94) and reference judges on part 2; WHAM error on TRAIN (8.82 cm, ratio 0.84 to VAL_FIT: no scaling); smoke tests of the decoder. No TEST answer of any VLM and no W162 decoder beyond the smoke tests existed.",
+   "diagnostic_items": "the facts of C2, C3, C4, C5 and C7 are asked again with the limb named by its side in the picture ('the hand further to the left in the image') where both limbs are >= 0.15 m apart across the viewing direction: VAL 181, TEST 552 items; same labels, prompts and scoring. They are not part of any declared score. Reading: better scores than for the own-side wording = the body-centred left / right is the missing step; both at chance = height, depth or flexion itself is not read",
+   "descriptive_additions": [
+    "AUROC of the option margin for two-option questions: shows information that a one-sided answer habit hides",
+    "share of the items that WHAM answers wrongly and a reader answers rightly, and the reverse",
+    "hand error split into the picture plane and the viewing direction",
+    "part 2: geometry judges solve every edited candidate (E2 >= 0.99), so an ability beyond existing geometry can show only in the pairs of ground truth against real WHAM / W161 output; reference there is the DWPose reprojection judge"
+   ],
+   "training": "the forward pass of the decoder is compiled (same operations). If an arm does not fit into 12 GB, the evidence embedding is recomputed in the backward pass; batch, steps and losses stay as declared"
   }
  ]
 }

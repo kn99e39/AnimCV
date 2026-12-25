@@ -236,6 +236,8 @@ def refit(uv, obs, w):
 def load_answers(split):
     """{reader: {item id: class}} for all VLM conditions and geometry readers."""
     items = json.loads((W2 / "bench" / split / "items.json").read_text())
+    fx = W2 / "bench" / split / "items_x.json"
+    items += json.loads(fx.read_text()) if fx.exists() else []
     out = {}
     for f in sorted(VLM.glob(f"*/{split}_part1*.jsonl")) + sorted(VLM.glob(f"*/{split}_textqa*.jsonl")):
         tag = f.stem.replace(f"{split}_part1", "").replace(f"{split}_textqa", "")
@@ -355,7 +357,7 @@ def cmd_part1(a):
 
 
 # ------------------------------------------------------------------------------------------------ error types ----
-SIDES = {"C1_facing": (2, 3), "C2_higher_hand": (0, 1), "C3_closer_hand": (0, 1), "C7_front_foot": (0, 1), "D1_turn": (0, 1), "D5_more_active_hand": (0, 1)}      # options that differ by left / right only
+SIDES = {"C1_facing": (2, 3), "C2_higher_hand": (0, 1), "C3_closer_hand": (0, 1), "C7_front_foot": (0, 1), "D1_turn": (0, 1), "D5_more_active_hand": (0, 1), "X2_higher_hand": (0, 1), "X3_closer_hand": (0, 1), "X7_front_foot": (0, 1)}      # options that differ by left / right only
 
 
 def cmd_errors(a):
@@ -391,6 +393,10 @@ def cmd_errors(a):
                 c = np.array([v.max() / v.sum() for v in P])
                 ok = np.array([d[i["id"]] == i["label"] for i in x])
                 e["confidence_right"], e["confidence_wrong"] = (float(c[m].mean()) if m.any() else None for m in (ok, ~ok))
+                if n == 2:                                                       # is the information there although one option is preferred?
+                    g, lab, sq = np.array([raw[r][i["id"]][0] - raw[r][i["id"]][1] for i in x]), np.array([i["label"] for i in x]), np.array([i["seq"] for i in x])
+                    v, b = Boot(sq).auc(g[lab == 0], g[lab == 1], sq[lab == 0], sq[lab == 1])
+                    e["auroc"], e["auroc_ci"] = v, ci(b)
                 ch = 1 / n
                 conf["p"] += ((c - ch) / (1 - ch)).tolist()
                 conf["ok"] += ok.tolist()
@@ -403,7 +409,7 @@ def cmd_errors(a):
             cut = np.quantile(p, [0.25, 0.5, 0.75])
             g = np.digitize(p, cut)
             o["confidence"] = {"auroc_right_vs_wrong": v, "ci": ci(b), "accuracy_by_confidence_quarter": [float(ok[g == j].mean()) for j in range(4)], "n": len(p)}
-        sd = [e["side"] for e in o["questions"].values() if "side" in e]
+        sd = [e["side"] for q, e in o["questions"].items() if "side" in e and q[0] != "X"]
         if sd:
             n = sum(e["n"] for e in sd)
             o["side_all"] = {"right": sum(e["right"] * e["n"] for e in sd) / n, "exchanged": sum(e["exchanged"] * e["n"] for e in sd) / n, "n": n}

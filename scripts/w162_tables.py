@@ -16,7 +16,8 @@ RES = Path(os.environ.get("W162_RESULTS", Path(os.environ.get("W162_ROOT", "/ssd
 QN = {"A1_identity": "A1 which person at the end", "A1_hard": "A1 only when the people change places", "B1_activity": "B1 activity", "B2_gait": "B2 gait", "B3_person_contact": "B3 touches other person",
       "C1_facing": "C1 facing", "C2_higher_hand": "C2 higher hand", "C3_closer_hand": "C3 closer hand", "C4_hand_height": "C4 hand height", "C5_elbow": "C5 elbow", "C6_hand_place": "C6 hand place",
       "C7_front_foot": "C7 front foot", "C8_legs": "C8 legs", "D1_turn": "D1 turn", "D2_hand_vertical": "D2 hand up / down", "D3_playback": "D3 forward / reversed", "D4_move_state": "D4 starts / stops",
-      "D5_more_active_hand": "D5 more active hand", "D6_peak_time": "D6 time of highest hand", "E5_visibility": "E5 hand visible"}
+      "D5_more_active_hand": "D5 more active hand", "D6_peak_time": "D6 time of highest hand", "E5_visibility": "E5 hand visible",
+      "X2_higher_hand": "C2 with picture sides", "X3_closer_hand": "C3 with picture sides", "X4_hand_height": "C4 with picture sides", "X5_elbow": "C5 with picture sides", "X7_front_foot": "C7 with picture sides"}
 CATN = {"A": "A subject", "B": "B semantic", "C": "C spatial", "D": "D temporal", "E": "E visibility"}
 
 

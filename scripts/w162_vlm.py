@@ -195,7 +195,7 @@ def image_text(s):
 
 
 def cmd_part1(a):
-    items = json.loads((I.B.BENCH / a.split / "items.json").read_text())
+    items = json.loads((I.B.BENCH / a.split / a.items).read_text())
     if a.limit:
         ids = sorted({i["clip"] for i in items})
         ids = set(ids[:: max(1, len(ids) // a.limit)][:a.limit])
@@ -368,6 +368,7 @@ def main():
         p.add_argument("--tag", default="")
         p.add_argument("--conds", default="correct,none,mismatched,reversed,last,agg")
         p.add_argument("--kinds", default="")
+        p.add_argument("--items", default="items.json", help="part 1: items_x.json for the diagnostic questions")
         p.add_argument("--novideo", action="store_true")
         p.add_argument("--adapter", default="", help="folder below ckpt/, e.g. vlm_qwen35_a/last; needs --tag")
     a = ap.parse_args()

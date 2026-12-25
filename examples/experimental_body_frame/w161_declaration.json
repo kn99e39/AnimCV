@@ -255,6 +255,25 @@
    "if_met": "All 9 runs (3 arms x 3 seeds) are trained again from scratch into ckpt_v2/: pretraining 12,000 steps at batch 64, fine-tuning 6,000 steps at batch 32, every other A2 setting unchanged, equal steps for all arms. TEST is run once, with the ckpt_v2 weights. The A2 weights are reported from VAL_SELECT and this diagnosis only.",
    "if_not_met": "No retraining. TEST is run once with the A2 weights.",
    "disclosure": "The longer training was chosen after VAL_SELECT results of the A2 weights had been seen, so it is a development decision; TEST_U remains uninspected for every trained arm."
+  },
+  {
+   "id": "A5",
+   "time": "2026-12-25 21:48",
+   "scope": "Outcome of the A4 pilot, written before any TEST inference. No change of any declared rule, setting or code.",
+   "pilot_outcome": {
+    "final_checkpoint": "AMASS HOLDOUT, 160 windows from 84 files: evidence gain 0.57 cm, 95 % CI [0.40, 0.76]; criterion (>= 2.0 cm) not met",
+    "learning_curve_cm": {
+     "2000": 0.04,
+     "4000": 0.38,
+     "6000": 0.55,
+     "8000": 0.6,
+     "10000": 0.57
+    },
+    "tdpw_train_descriptive": "0.28 cm, 95 % CI [-0.14, 0.71]",
+    "hand_error": "with evidence 9.09 cm at 10,000 steps against 12.20 cm at 2,000 steps: longer training improved the error, but hardly through the evidence"
+   },
+   "branch_taken": "A4 if_not_met: no retraining; TEST is run once with the A2 weights in ckpt/ (18 hashes verified).",
+   "state_of_evidence": "No TEST output of any trained arm exists."
   }
  ]
 }

@@ -91,8 +91,44 @@ class Tuned(nn.Module):
         return self.proj(self.norm(x))
 
     def forward(self, b):
-        t = b["tok"]
-        return self.dec(dict(b, tok=self.encode(t.flatten(0, 1)).view(t.shape[0], t.shape[1], 192, -1)))
+        """b["tok"] (B,F,192,1280) belongs to the frames b["sel"] (B,F); the other frames of the window carry no evidence."""
+        t, T_ = b["tok"], b["tmask"].shape[1]
+        z = self.encode(t.flatten(0, 1).float()).view(t.shape[0], t.shape[1], 192, -1)
+        ix = b["sel"][..., None, None].expand(-1, -1, 192, z.shape[-1])
+        full = torch.zeros((t.shape[0], T_, 192, z.shape[-1]), dtype=z.dtype, device=z.device).scatter(1, ix, z)
+        use = torch.zeros_like(b["use_tok"]).scatter(1, b["sel"], True) & b["use_tok"]
+        return self.dec(dict(b, tok=full, use_tok=use))
+
+
+class Subset(torch.utils.data.IterableDataset):
+    """The batches of w162_train.Stream with image tokens on F of the 48 frames of each window: neighbouring frames show almost the same picture,
+    so the encoder sees more windows for the same compute."""
+
+    def __init__(self, st, frames):
+        self.st, self.F = st, frames
+
+    def __iter__(self):
+        wi = torch.utils.data.get_worker_info()
+        rng = np.random.default_rng([self.st.seed, 0 if wi is None else wi.id, 163])
+        for b in self.st:
+            B, T_ = b["tok"].shape[:2]
+            n = b["tmask"].sum(1).numpy()
+            sel = np.stack([np.sort(rng.permutation(int(max(m, self.F)))[: self.F]) for m in n]) if self.F < T_ else np.tile(np.arange(T_), (B, 1))
+            sel = torch.from_numpy(sel.astype(np.int64))
+            b["tok"], b["sel"] = b["tok"][torch.arange(B)[:, None], sel], sel
+            yield b
+
+
+@torch.no_grad()
+def encode_split(net, va, dev):
+    """Tokens of the current encoder for every track of a dataset, kept in memory in the format of the frozen features."""
+    for t in va.tr:
+        f = np.load(D.FEAT / RAW / t.split / f"{t.name}.npy", mmap_mode="r")
+        out = np.zeros((len(f), 192, FE.DIM), np.float16)
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            for i in range(0, len(f), 192):
+                out[i:i + 192] = net.encode(torch.from_numpy(np.asarray(f[i:i + 192])).to(dev).float()).float().cpu().numpy()
+        va.feat[("tok", t.split, t.name)] = out
 
 
 def windows(split_items, kw, train, scale=None, seed=0):
@@ -112,7 +148,7 @@ def cmd_train(a):
     ds = windows(items, net.kw, True, scale, a.seed)
     va = windows([("validation", T.VAL_ALL if a.fit == "train" else C.VAL_SELECT)], net.kw, False)
     hp = D.HP3D(tok=RAW, smpl=net.kw.get("smpl", False), kp="kp" in net.evid)
-    st = T.Stream(ds, hp, a.batch, 0.25, a.seed + 7)
+    st = Subset(T.Stream(ds, hp, a.batch, 0.25, a.seed + 7), a.frames)
     dl = iter(torch.utils.data.DataLoader(st, batch_size=None, num_workers=a.workers, prefetch_factor=2, pin_memory=True, persistent_workers=True))
     enc = list(net.tail.parameters()) + list(net.norm.parameters())
     opt = torch.optim.AdamW([{"params": enc, "lr": a.lr_enc, "weight_decay": 0.05}, {"params": net.proj.parameters(), "lr": a.lr_dec, "weight_decay": 0.0},
@@ -127,7 +163,12 @@ def cmd_train(a):
         print(json.dumps({k: v for k, v in x.items() if k != "val"} | ({"val": {m: {q: r[q] for q in ("mpjpe", "hand", "root_deg", "hand_change")} for m, r in x["val"].items()}} if "val" in x else {})), flush=True)
     put(event="start", args=vars(a), windows=len(ds), windows_3dhp=len(hp), encoder_params=sum(p.numel() for p in enc))
     modes = list(T.EVAL_MODES)
-    val = T.evaluate(ema, va, dev, modes, bs=8)
+
+    def check():
+        ema.eval()
+        encode_split(ema, va, dev)
+        return T.evaluate(ema.dec, va, dev, modes)
+    val = check()
     best = val["evidence_only"]["mpjpe"] + val["wham+evidence"]["mpjpe"]
     put(step=0, val=val, score=round(best, 3))
     best_step, step, t0, acc = 0, 0, time.time(), {}
@@ -154,7 +195,7 @@ def cmd_train(a):
             for p, q in zip(ema.parameters(), net.parameters()):
                 p.lerp_(q, 1 - d)
         if step % a.eval_every == 0:
-            val = T.evaluate(ema, va, dev, modes, bs=8)
+            val = check()
             s = val["evidence_only"]["mpjpe"] + val["wham+evidence"]["mpjpe"]
             put(step=step, minutes=round((time.time() - t0) / 60, 1), loss={q: round(float(v) / a.eval_every, 4) for q, v in acc.items()}, val=val, score=round(s, 3), mem_gb=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
             acc = {}
@@ -195,8 +236,9 @@ def main():
     p.add_argument("--init", required=True)
     p.add_argument("--fit", choices=("train", "final"), default="train")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--batch", type=int, default=8)
-    p.add_argument("--accum", type=int, default=4)
+    p.add_argument("--batch", type=int, default=16)
+    p.add_argument("--accum", type=int, default=1)
+    p.add_argument("--frames", type=int, default=12, help="frames of a window that carry image tokens in training; all 48 in evaluation")
     p.add_argument("--lr-enc", type=float, default=2e-5)
     p.add_argument("--lr-dec", type=float, default=1e-4)
     p.add_argument("--steps", type=int, default=0)

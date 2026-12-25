@@ -4,6 +4,7 @@
     python w162_attrib.py replay --stage finetune|pretrain --alpha ...     controlled replays (B), one GPU, small batches
     python w162_attrib.py correction                    applied correction against needed correction (B)
     python w162_attrib.py model2d                       stored W161 replays on the frames of the rule baseline (A)
+    python w162_attrib.py axes                          W161 hand error in the picture plane and in depth (A)
     python w162_attrib.py jitter                        stability per stage (C)
     python w162_attrib.py gtspikes                      where the high-frequency energy of the ground truth sits (C)
     python w162_attrib.py dist                          synthetic against real initial errors (D)
@@ -538,10 +539,50 @@ def cmd_dist(a):
     print(json.dumps(out, indent=0, default=float))
 
 
+def axes_job(f):
+    """Hand error of WHAM and the W161 arms in the picture plane and along the viewing direction, one track."""
+    import w162_data as D
+    import w162_eval as E
+    seq, k = f.stem.rsplit("__a", 1)
+    z = EV.load_rec("test", seq, int(k))
+    m = z["valid"] & z["init_stitched_avail"]
+    out = {"WHAM": E.frame_terms("test", seq, int(k), D.rot6(np.load(D.STORE / "test" / f.name)["wham6"]))}
+    for a in ARMS:
+        for s in SEEDS:
+            out[f"{a}_s{s}"] = E.frame_terms("test", seq, int(k), D.rot6(np.load(C.W / "preds/test/main" / f"{a}_s{s}" / f.name)["R6"]))
+    big = out["WHAM"]["hand"] > 15
+    return seq, {n: {q: {"all": (float(t[q][m].sum()), int(2 * m.sum())), "wham_gt15": (float(t[q][m][big[m]].sum()), int(big[m].sum()))} for q in AXES} for n, t in out.items()}
+
+
+AXES = ("hand", "hand_plane", "hand_depth")
+
+
+def cmd_axes(a):
+    from multiprocessing import Pool
+    fs = [f for f in sorted((C.W / "preds/test/main" / f"{ARMS[0]}_s0").glob("*.npz")) if (W.W2 / "store/test" / f.name).exists()]
+    with Pool(a.workers) as p:
+        rows = p.map(axes_job, fs, chunksize=1)
+    out = {}
+    for st, seqs in (("TEST_U", C.TEST_U), ("TEST_I", C.TEST_I)):
+        for sub in ("all", "wham_gt15"):
+            for n in ("WHAM",) + tuple(ARMS):
+                runs = [n] if n == "WHAM" else [f"{n}_s{s}" for s in SEEDS]
+                for q in AXES:
+                    def val(u, s):
+                        v = [r[u][q][sub] for g, r in rows if g == s]
+                        return sum(x for x, _ in v) / sum(c for _, c in v) if v and sum(c for _, c in v) else None
+                    v = [(np.mean([val(u, s) for u in runs]), val("WHAM", s)) for s in seqs if val("WHAM", s) is not None]
+                    d = W.seq_mean_ci([x - y for x, y in v])
+                    out[f"{st}|{sub}|{n}|{q}"] = {"mean": float(np.mean([x for x, _ in v])), "minus_wham": d["mean"], "ci": d["ci"]}
+    (RES / "attrib_axes.json").write_text(json.dumps(out, indent=1))
+    for k, r in out.items():
+        print(k, round(r["mean"], 2), round(r["minus_wham"], 2), [round(x, 2) for x in r["ci"]])
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for n in ("rule", "model2d", "correction", "jitter", "gtspikes", "dist"):
+    for n in ("rule", "model2d", "axes", "correction", "jitter", "gtspikes", "dist"):
         p = sub.add_parser(n)
         p.add_argument("--workers", type=int, default=6)
         p.add_argument("--n", type=int, default=300)

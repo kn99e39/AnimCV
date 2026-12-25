@@ -23,7 +23,6 @@ import w161_common as C  # noqa: E402
 import w161_geom as G  # noqa: E402
 from w161_model import RGM, CLS_HAND, CLS_REF  # noqa: E402
 
-CK = C.W / "ckpt"
 LW = {"geo": 1.0, "fk": 2.0, "lm": 2.0, "vel": 5.0, "rel": 1.0, "phase": 0.5, "relspace": 2.0, "vis": 0.2, "nll": 0.1}
 POSE_J = list(range(22))                                     # hand joints 22/23 are identity (flat hands)
 REF_LM = {"face": ("lm", 0), "head": ("lm", 1), "neck": ("j", 12), "chest": ("j", 9)}
@@ -148,21 +147,24 @@ def run(args, phase):
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
     E = engine(args)
-    CK.mkdir(parents=True, exist_ok=True)
+    out_dir = C.W / args.out
+    out_dir.mkdir(parents=True, exist_ok=True)
     arms = {}
     for arm in args.arm:
         torch.manual_seed(args.seed)
         model = RGM(arm).to(dev)
         model.ckpt = True
         tag = f"{phase}_{arm}_s{args.seed}"
-        if phase == "finetune":
-            ck = torch.load(CK / f"pretrain_{arm}_s{args.seed}.pt", map_location=dev)
+        if (out_dir / f"{tag}.pt").exists():
+            raise SystemExit(f"{out_dir / tag}.pt exists; trained checkpoints are never overwritten")
+        if phase == "finetune" or args.init:
+            ck = torch.load((C.W / args.init if args.init else out_dir) / f"pretrain_{arm}_s{args.seed}.pt", map_location=dev)
             assert ck["arm"] == arm and ck["seed"] == args.seed and ck["use_depth"] == E.use_depth
             model.load_state_dict(ck["model"])
         gen = torch.Generator(device=dev)
         gen.manual_seed(args.seed)
         arms[arm] = {"model": model, "opt": torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01), "gen": gen,
-                     "tag": tag, "log": open(CK / f"{tag}.log.jsonl", "w")}
+                     "tag": tag, "log": open(out_dir / f"{tag}.log.jsonl", "w")}
     B = args.batch
     seed = args.seed * 7919 + (0 if phase == "pretrain" else 104729)
     if phase == "pretrain" or (phase == "throughput" and not args.mix):
@@ -173,6 +175,11 @@ def run(args, phase):
                                seed + 1, B // 4, args.workers // 4),
                    make_loader(Real3DPW("validation", C.VAL_FIT, E, True), seed + 2, B // 4, args.workers // 4)]
     its = [iter(l) for l in loaders]
+
+    def save(name, steps):
+        for arm, A in arms.items():
+            torch.save({"model": A["model"].state_dict(), "arm": arm, "seed": args.seed, "phase": phase, "steps": steps,
+                        "use_depth": E.use_depth, "loss_weights": LW, "init": args.init}, out_dir / f"{A['tag']}{name}.pt")
     t0 = time.time()
     wait = 0.0
     for step in range(args.steps):
@@ -203,12 +210,12 @@ def run(args, phase):
                 A["log"].flush()
                 print(json.dumps({k: (round(x, 4) if isinstance(x, float) else x) for k, x in rec.items()}), flush=True)
             del out, loss, parts                                      # free this arm's graph before the next arm
+        if args.save_every and (step + 1) % args.save_every == 0 and step + 1 < args.steps:
+            save(f"_step{step + 1}", step + 1)
     if phase == "throughput":
         print("peak_gib", round(torch.cuda.max_memory_allocated() / 2 ** 30, 2), flush=True)
     else:
-        for arm, A in arms.items():
-            torch.save({"model": A["model"].state_dict(), "arm": arm, "seed": args.seed, "phase": phase, "steps": args.steps,
-                        "use_depth": E.use_depth, "loss_weights": LW}, CK / f"{A['tag']}.pt")
+        save("", args.steps)
     return time.time() - t0
 
 
@@ -223,6 +230,9 @@ def main():
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--mix", action="store_true", help="throughput on the fine-tuning mix")
     ap.add_argument("--no-depth", action="store_true")
+    ap.add_argument("--out", default="ckpt", help="output directory under the workspace")
+    ap.add_argument("--init", default="", help="directory under the workspace whose pretrain_<arm>_s<seed>.pt initialises the run")
+    ap.add_argument("--save-every", type=int, default=0, help="extra checkpoints, used only for the learning-curve report")
     a = ap.parse_args()
     dt = run(a, a.phase)
     print("seconds", round(dt, 1))

@@ -285,3 +285,9 @@ def test_residual_gain_uses_only_sequences_with_the_intervention():
     import w161_eval as EV
     r = EV.residual_gain(np.array([4.0, np.nan]), np.array([3.0, 0.0]), np.array([5.0, 10.0]))
     assert r["n_seq"] == 1 and abs(r["residual_gain"] - 0.5) < 1e-12
+
+
+def test_evidence_use_cluster_ci_resamples_files():
+    import w161_evidence_use as EU
+    r = EU.cluster_ci(np.array([1.0, 1.0, 3.0]), np.array([7, 7, 9]))
+    assert abs(r["mean"] - 5 / 3) < 1e-12 and r["n_files"] == 2 and r["ci"] == [1.0, 3.0]

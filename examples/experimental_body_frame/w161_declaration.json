@@ -241,6 +241,20 @@
     "evidence_validity": "wrist image offset vs GT camera-frame offset: correlation 0.96 / 0.95 (AMASS HOLDOUT synthetic, u / v) and 0.98 / 0.98 (3DPW TRAIN real)",
     "evidence_use": "seed 0, 160 AMASS HOLDOUT windows, hand error cm: init 15.98; M0 10.65; NOR 10.91; NOR with evidence zeroed 11.21. With the init removed: M0 52.78, NOR 34.96. After pretraining alone NOR 12.92 vs 12.81 with evidence zeroed. The trained evidence arm hardly uses its evidence when an init is present, on synthetic data of its own training distribution."
    }
+  },
+  {
+   "id": "A4",
+   "time": "2026-12-25 19:19",
+   "scope": "Pilot on training length, written before the pilot starts; the human chose to run pilot, retraining (if the criterion is met) and TEST in that order. No change of label definitions, thresholds, gates, strata, endpoints, exclusions, baseline configurations, the subject-prompt rule, architecture, losses or data.",
+   "state_of_evidence": "As in A3: the trained arms hardly use the evidence, on synthetic data of the training distribution. VAL_SELECT numbers of the A2 weights were seen. No TEST output of any trained arm exists.",
+   "pilot": {
+    "run": "NOR, seed 0: 10,000 further pretraining steps from ckpt/pretrain_NOR_s0.pt (batch 64, AdamW lr 3e-4, warm-up 500, cosine to 10 %), output directory pilot/, intermediate checkpoints every 2,000 steps for the learning curve only",
+    "criterion": "scripts/w161_evidence_use.py, 160 fixed AMASS HOLDOUT windows, final checkpoint: hand error with evidence zeroed minus with evidence >= 2.0 cm and 95 % file-bootstrap CI above 0 (A2 weights: pretrained -0.11 cm, fine-tuned +0.30 cm)",
+    "not_used": "VAL_SELECT and TEST; 3DPW TRAIN windows with real evidence are reported descriptively"
+   },
+   "if_met": "All 9 runs (3 arms x 3 seeds) are trained again from scratch into ckpt_v2/: pretraining 12,000 steps at batch 64, fine-tuning 6,000 steps at batch 32, every other A2 setting unchanged, equal steps for all arms. TEST is run once, with the ckpt_v2 weights. The A2 weights are reported from VAL_SELECT and this diagnosis only.",
+   "if_not_met": "No retraining. TEST is run once with the A2 weights.",
+   "disclosure": "The longer training was chosen after VAL_SELECT results of the A2 weights had been seen, so it is a development decision; TEST_U remains uninspected for every trained arm."
   }
  ]
 }

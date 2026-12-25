@@ -1,0 +1,290 @@
+{
+ "schema": "animcv_w162_declaration_v1",
+ "batch": "W162 Motion Understanding Capability & Visual Representation Validation",
+ "status": "DECLARED BEFORE ANY W162 MODEL RESULT, BENCHMARK ITEM OR REPLAY WAS COMPUTED. Known at this point: the published W161 results (worklog 161, stored replay tables), dataset sizes, box statistics and model cards. WHAM on 3DPW TRAIN is running (baseline outputs only).",
+ "declared_at": "2026-12-26",
+ "branch": "Dual_Stage_Generator",
+ "compute": {
+  "authorised_by_human": "vislab70 RTX 3080 Ti (PCI index 1, 12 GB) and the CPU of the same server; 8B-class VLMs run in 4-bit; larger models are not used. The RTX 3090 runs another user's job and is not touched.",
+  "downloads": "public, ungated weights and the MPI-INF-3DHP TRAIN videos (non-commercial licence, no login). Weights and derived restricted data stay on vislab70 or in gitignored folders."
+ },
+ "central_question": "Can the semantics, spatial relations and temporal context of the human motion in the source video be understood and used to reconstruct 3D motion that is faithful to it?",
+ "not_claimed": "Success on one of action recognition, description, pose estimation, relation estimation or motion generation is not reported as an answer to the central question.",
+ "regimes": {
+  "benchmark_detector_observation": "3DPW TEST with WHAM / DWPose / SAM 2 / encoder observations",
+  "oracle_geometry": "controls that receive GT geometry",
+  "synthetic_counterfactual": "candidate motions edited from GT",
+  "real_animcv_observation": "none in this batch"
+ },
+ "evidence_basis_for_design": [
+  "W161: evidence arms were not better than M0; GT input was changed by 5.8 cm; correction size did not follow the need (r = 0.10); synthetic initial error 16.0 cm against ~10.5 cm real.",
+  "W146-W158 used one VLM (Qwen3-VL-8B, 4-bit) on small crops and at most ~4k training frames; text readouts were degenerate, frozen-feature geometry was far below WHAM, heads overfitted.",
+  "Never tried here: other VLMs, video input at useful resolution, human-centric or video self-supervised encoders, unfrozen encoders, training on real reconstruction errors, spatial (unpooled) visual tokens decoded together with a candidate motion.",
+  "Literature read before this declaration: open video VLMs are near chance on motion direction/speed (arXiv 2609.09528) and part-level judging (2606.04773); video backbones adapted to human geometry lower 3DPW error (2610.20124)."
+ ],
+ "assets_reused_unchanged": [
+  "WHAM runs of W161 (VAL, TEST) and the same code path for TRAIN",
+  "SAM 2 masks, mask association, DWPose, Depth Anything V2 channels, relation labels (W161 store)",
+  "W161 checkpoints and predictions M0 / NOR / FULL",
+  "W160/W161 BaseRig path and Blender renderer",
+  "3DPW official splits and the W161 strata TEST_U / TEST_I / VAL_FIT / VAL_SELECT / GT_CORRUPT"
+ ],
+ "task1_attribution": {
+  "scope": "replays and re-analysis of existing W161 checkpoints and predictions; no training and no repair of W161",
+  "A_evidence_or_use": {
+   "R1_rule_lift": "no learning: the WHAM hand is moved to the pixel of the observed DWPose hand / wrist (score >= 0.5, inside the subject mask, not near another person) at the hand depth given by WHAM; camera translation refitted by least squares to the torso keypoints; step size 1 and a second value fitted on VAL_FIT",
+   "R2_rule_lift_gt2d": "the same rule with GT 2D projections (perfect in-plane evidence)",
+   "R3_model_gt2d": "stored W161 gt2d replay (perfect 2D evidence, real initial motion)",
+   "reading": "R1 < WHAM with 95 % CI below 0 while NOR / FULL >= M0: usable evidence existed and was not used. R1 not below WHAM and R2 below: evidence quality limits. NOR / FULL with gt2d still above R2: the models cannot use valid evidence, whatever its quality. Other combinations: not separable, reported as such."
+  },
+  "B_correction_vs_need": {
+   "quantities": "per frame and hand in the thorax frame: need n = GT - input, applied c = output - input; |c| against |n| (Spearman, slope), component of c along n, cosine; share of the variance of c explained by a constant offset, by the M0 output (input-only) and by the rest (evidence); by checkpoint stage (pretrained, fine-tuned) and by pass (U, G) for FULL",
+   "alpha_sweep": "input = GT composed with alpha x the real WHAM error, alpha in {0, 0.25, 0.5, 0.75, 1, 1.5, 2}; output error against input error; break-even input error",
+   "reading": "a break-even error near the training mean and an output error that hardly depends on alpha indicate regression toward a prior learnt at the training error level (distribution mechanism)"
+  },
+  "C_jitter": {
+   "stages": [
+    "GT",
+    "WHAM (stitched, filled)",
+    "M0",
+    "NOR",
+    "FULL pass U",
+    "FULL pass G",
+    "BaseRig A0 and A1L of WHAM and FULL (stored 12 + 6 clips)"
+   ],
+   "signals": [
+    "root orientation",
+    "local joint rotation (angular velocity)",
+    "hand centre in the thorax frame",
+    "root-relative joints"
+   ],
+   "metrics": "speed; acceleration error; jerk; energy of (signal - GT) above 5 Hz against below 2 Hz; ratio of >5 Hz energy to GT at the same frames, so that large motion is not counted as jitter; values at window seams, at track switches / gap ends and elsewhere",
+   "no_smoothing": "no output is smoothed to improve these numbers"
+  },
+  "D_distribution": "size, joint pattern and autocorrelation of the initial errors: W161 synthetic training inits, VAL_FIT, TEST, TRAIN; linked to the alpha sweep"
+ },
+ "task2_capabilities": {
+  "A_subject": "keep the identity of the person to reconstruct, also when people cross or occlude each other",
+  "B_semantic": "what is done and how it proceeds, body-body and body-person interaction that is visible; NOT only an action label",
+  "C_spatial": "configuration at one instant: orientation, own left / right, relative height and depth, end-effector to body relation, joint flexion",
+  "D_temporal": "start, hold, end, transition, order, direction of change, playback direction",
+  "E_fidelity": "agreement between a video and a candidate motion: correct vs wrong, which part, when, natural but different, not decidable",
+  "status_of_statements": {
+   "observable": "2D position, visibility, contact seen in the image, order of visible events",
+   "geometric_inference": "3D orientation, depth order, joint angles, body-centred positions",
+   "undeterminable": "intent, goals, hidden limbs without context; never labelled here"
+  }
+ },
+ "task4_benchmark": {
+  "name": "Motion Fidelity Benchmark (MFB-162)",
+  "clips": "3DPW, 90 frames (3.0 s at 30 fps), non-overlapping starts, >= 80 % GT-valid frames and a GT-valid last frame; at most 8 evenly spaced clips per actor track; chosen from GT validity only. TEST is the evaluation split; VAL is used for prompts, thresholds and dry runs; TRAIN for learning. GT_CORRUPT sequences are excluded; frames that W161 flagged as GT problems are marked.",
+  "labels": "every label is computed by one function from 3D joints (GT) with a margin that is larger than the 3DPW ground-truth noise, or from dataset metadata (activity), or by construction (edited or re-ordered inputs). No label comes from text written by a model. The same function reads any 3D estimate, so WHAM, decoders and VLM answers are scored on identical items.",
+  "part1_video_items": {
+   "A1_identity": "person marked in the first frame; which of two marked people is it in the last frame (two-actor sequences); hard = the image order of the two people changed",
+   "B1_activity": "4 options from sequence metadata",
+   "B2_gait": "standing / walking / running from GT root speed (< 0.15, 0.7-1.8, > 2.3 m/s)",
+   "B3_person_contact": "touching the other person: GT mesh distance < 3 cm against > 40 cm (two-actor sequences)",
+   "C1_facing": "toward the camera / away / image left / image right, within 30 deg of the axis, last frame",
+   "C2_higher_hand": "own left / right wrist higher by >= 15 cm",
+   "C3_closer_hand": "own left / right wrist closer to the camera by >= 15 cm",
+   "C4_hand_height": "above the shoulder / between shoulder and hip / below the hip, 5 cm margin",
+   "C5_elbow": "bent < 100 deg / nearly straight > 150 deg",
+   "C6_hand_place": "near the head / next to the other hand / in front of the chest or belly / beside the hip or thigh, exclusive with 1.3x margin",
+   "C7_front_foot": "own left / right ankle in front by >= 25 cm",
+   "C8_legs": "nearly straight / strongly bent knees",
+   "D1_turn": "facing change in the view: own left >= 45 deg / own right >= 45 deg / <= 15 deg",
+   "D2_hand_vertical": "hand moves up >= 20 cm / down >= 20 cm / stays (range <= 10 cm) relative to the chest",
+   "D3_playback": "forward / reversed playback of clips with root speed > 0.6 m/s",
+   "D4_move_state": "starts moving / stops moving / moves throughout / stays in place",
+   "D5_more_active_hand": "own left / right hand path >= 2x longer and >= 0.5 m",
+   "D6_peak_time": "third of the clip in which a given hand is highest (>= 15 cm above the other thirds)",
+   "E5_visibility": "is the given hand visible or hidden in the last frame: self or other-person occlusion / outside the image from GT geometry, confirmed by a high / low detector score"
+  },
+  "part2_candidates": {
+   "1_correct": "GT motion",
+   "2_hand_displaced": "one hand moved by 25 cm with two-bone IK",
+   "3_other_person": "motion of the other actor at the same time; real: WHAM longest track while it follows the other person",
+   "4_orientation": "root yaw +90 / -90 / 180 deg; body mirrored left-right",
+   "5_occlusion": "arm frozen for the clip half in which it moves most; real: WHAM / W161 where the arm is occluded and the hand error exceeds 15 cm",
+   "6_jitter": "GT plus 5-12 Hz rotation noise that triples the jerk; real: W161 outputs",
+   "7_natural_different": "GT of another clip with the same gait label and the same initial yaw; same clip shifted by 0.7 s",
+   "8_part_wrong": "one arm or both legs taken from another clip; real: WHAM / W161 with hand error > 15 cm and other joints < 8 cm",
+   "real_first": "all real WHAM / W161 outputs of the benchmark clips are included; edited motions fill the types that real failures do not cover"
+  },
+  "queries": {
+   "E1_match": "does the animation show the same motion as the video",
+   "E2_pair": "which of two animations matches better",
+   "E3_part": "left arm / right arm / legs / whole-body orientation",
+   "E4_when": "first or second half"
+  },
+  "axes": "fidelity to the video, naturalness (jitter) and rig readiness are scored separately; pairs in which the closer candidate is the more jittery one are flagged and never merged",
+  "shortcut_controls": "one renderer, one body shape per clip, one colour, one camera, pelvis fixed in the panel, neutral names, option and panel order balanced; each candidate appears with its own video and with a mismatched video, so a judge that looks only at the candidate scores at chance on that contrast; judge without video reported",
+  "separation": "part 1 (understanding the video) and part 2 (judging candidates) are never averaged"
+ },
+ "task3_candidates": {
+  "vlm": {
+   "Qwen3-VL-8B-Instruct": "already used in W146-W158: continuity; video input with timestamps",
+   "Qwen3.5-9B": "current-generation open model with early video-text fusion and the best published small-model score on 3D-derived motion questions",
+   "Molmo2-8B": "different vision tower and training data, trained for video pointing and tracking (relevant to subject and place). If the 34.7 GB download or its custom code fails on this server, InternVL3.5-8B-HF replaces it",
+   "contract": "input: 16 frames of 3 s, subject-centred square crop with the person outlined by a thin box in every frame, 448 px; output: option letter read from next-token scores averaged over option rotations; free text for descriptions"
+  },
+  "image_plus_aggregation": "the same VLMs on the last frame only (spatial items) and frame-wise answers combined by a fixed rule (D2, D1) to separate image from video ability",
+  "encoders": {
+   "HMR2.0a ViT-H": "supervised on 3D humans; on the server; backbone that WHAM uses in pooled form only. input 256x192 crop, output 16x12x1280",
+   "Sapiens2-0.8B": "self-supervised on 1 B human images, high resolution. input up to 1024x768 crop, dense tokens x1280",
+   "V-JEPA 2.1 ViT-L": "video self-supervision with dense features: motion without language or labels. input crop video, tokens x1024",
+   "Qwen3.5-9B vision tower and LM layers": "same network as the text answers: compares latent and language paths of one model"
+  },
+  "human_specific": {
+   "WHAM": "baseline: temporal SMPL regressor from keypoints and pooled image features",
+   "HMR2.0a head": "SMPL output of the same network as the ViT-H latent: compares coordinates and latent of one model"
+  },
+  "not_used": {
+   "DINOv3, Cosmos-Reason2, SAM 3D Body": "gated downloads",
+   "27B-35B VLMs": "outside the authorised set-up",
+   "BEDLAM images": "login required"
+  }
+ },
+ "task5_representation_study": {
+  "decoder": "one architecture for every arm. Per frame 24 joint queries and one body query; each block = attention among queries, cross-attention to the evidence tokens of the frame (2D position encoding), attention over time per query, MLP. Queries carry the candidate motion (rotation, camera-frame joint position, projection in the crop) or a learned 'no candidate' vector. Output: rotation relative to the candidate (or to the mean pose), a need gate per joint in [0, 1], predicted error of the candidate and of the output, relation logits. 48 frames at 15 fps.",
+  "why_joint_queries": "queries address body parts and frames, so other query sources (text, spatial constraints) could be attached later; this possibility is not tested and not claimed",
+  "arms": {
+   "P0": "candidate motion only (motion prior)",
+   "G": "candidate + DWPose 35 keypoints with score, mask, neighbour and depth channels (W161 evidence): geometry only",
+   "Gh": "candidate + SMPL output of the HMR2.0a head: coordinates of the encoder whose latent is V_hmr2",
+   "V_x": "candidate + 16x12 spatial tokens of encoder x, x in {hmr2, sapiens2, vjepa, qwen_vision, qwen_lm}",
+   "L": "candidate + text written by Qwen3.5-9B about the same window, encoded by the same model: language path of the encoder of V_qwen_lm",
+   "GV": "candidate + keypoints + tokens of the V arm that is best on VAL"
+  },
+  "candidate_dropout": "the candidate is removed in a fixed share of training windows, so one network gives the evidence-only decode and the fused result",
+  "training_candidates": "real WHAM motion with its real errors (TRAIN from W162 runs, VAL_FIT from W161), GT, and edited motions; no synthetic noise model. If the WHAM error on TRAIN is more than 20 % below VAL (WHAM was trained on 3DPW TRAIN), TRAIN errors are scaled to the VAL_FIT level before any decoder is trained",
+  "data": "3DPW TRAIN for encoder and setting choice on VAL; TRAIN + VAL_FIT for the final arms; MPI-INF-3DHP TRAIN (8 subjects, 8 cameras) as evidence-only windows for every arm that receives image evidence (keypoints or tokens). VAL_SELECT is never trained on. TEST once.",
+  "equal_conditions": "same windows, steps, optimiser, decoder size, token grid (16x12) and token width (PCA fitted on TRAIN) for all V arms; seeds 0-2 for the final arms, seed 0 for the VAL comparison",
+  "readouts": "the decoded motion answers the benchmark items through the same label function (geometry / motion readout); relation logits and predicted errors are further probes"
+ },
+ "task6_causal_controls": {
+  "conditions": [
+   "correct",
+   "none (null token)",
+   "mismatched: another clip of the same gait label",
+   "mismatched: the other actor of the same sequence",
+   "reversed and shuffled frame order",
+   "geometry only (arm G)",
+   "oracle: GT keypoints in arm G"
+  ],
+  "requirement": "evidence counts as used only if correct evidence lowers the error against none AND against mismatched evidence; an output change alone is not counted",
+  "ambiguity": "frames with an occluded hand, small subject or near other person: error, predicted uncertainty and change of a correct candidate are reported separately"
+ },
+ "investment_criteria": {
+  "note": "these decide where compute goes, not what is reported; no GPU-hour cap and no early stop dressed up as a step cap: training length is set from the VAL loss curve (stop when the VAL error has not improved for a quarter of the steps done)",
+  "S1_smoke": "token/label/time alignment tests pass; a decoder overfits 8 windows to < 2 cm; correct evidence beats mismatched evidence on VAL for at least one image arm. Otherwise the information path is repaired before any reading.",
+  "S2_pilot_to_full": "all declared arms are trained to the length above with seed 0 on VAL; the best V arm by VAL evidence-only MPJPE goes to GV and to the final three seeds, with P0, G and L",
+  "S3_acquisition": {
+   "a_encoder_tuning": "run if the evidence-only decode of the best V arm is worse than WHAM on VAL and its correct evidence beats mismatched evidence. A learning curve over 25 / 50 / 100 % of the training sequences tells data limits (error still falling by > 5 % per doubling) from representation limits (flat). The encoder is then tuned (last blocks or low-rank adapters) together with the decoder; before / after on the same readouts",
+   "b_vlm_tuning": "run if the VLM text accuracy is below the readout from its own features by >= 0.15 in chance-corrected score on spatial or temporal items (the information is inside, the language path loses it): low-rank adapters on questions with GT labels from TRAIN and 3DHP; before / after on MFB-162 TEST and on unseen question types",
+   "c_error_recognition": "the predicted-error output is trained in all arms; if VLM judges are at chance on part 2, the learned critic is the reported route"
+  },
+  "S4_reconstruction": "TEST reconstruction and rig renders are run if on VAL the chosen GV or V arm has a lower hand error than P0 and correct evidence beats mismatched evidence. Otherwise the reason is reported instead."
+ },
+ "endpoints": {
+  "unit": "per-sequence mean over actors and seeds; paired differences on common evaluable frames; sequence-cluster bootstrap, 10,000 resamples, 95 % CI; TEST_U (13 sequences, unseen people) primary, TEST_I and all TEST secondary",
+  "capability_score": "balanced accuracy, chance-corrected k = (BA - chance) / (1 - chance)",
+  "capability_levels": "present: k >= 0.6 with CI lower bound >= 0.45; partial: CI lower bound > 0; not shown: CI includes 0; not evaluable: < 30 items or < 5 sequences",
+  "video_grounded": "k(correct video) - k(no video) and - k(mismatched video) both with CI above 0",
+  "PE1_information": "evidence-only MPJPE and hand error: best V minus G; with candidate: GV minus G",
+  "PE2_use": "with candidate, hand error: correct minus none and correct minus mismatched evidence",
+  "PE3_reconstruction": "hand error (thorax frame) of the chosen arm minus WHAM on all evaluable TEST_U frames; also MPJPE, root orientation error, relation-active frames",
+  "PE4_language": "L minus V_qwen_lm (same model, same windows), evidence-only and with candidate",
+  "PE5_errors": "AUROC for hand error > 15 cm and rank correlation with the true error of WHAM / W161 candidates; MFB part 2 accuracy; against P0 (candidate only) and G"
+ },
+ "guards": {
+  "preservation": "GT candidate with real evidence: mean hand change < 2 cm; frames with WHAM hand error < 5 cm: mean change of the error <= +0.5 cm",
+  "stability": ">5 Hz energy and jerk of the output (30 fps) <= 1.1 x WHAM; acceleration error not above WHAM",
+  "time_base": "corrections are predicted at 15 fps, interpolated on SO(3) and applied to the 30 fps candidate; overlapping windows are blended; no other filter"
+ },
+ "decision_rules": {
+  "Supported": "beneficial direction, 95 % CI excludes 0 on TEST_U, same sign in all seeds, guards of that claim met",
+  "Partially_Supported": "CI excludes 0 on one of the declared metrics or strata only, or a guard fails by less than twice its tolerance",
+  "Not_Supported": "CI includes 0 or harmful with support met",
+  "Inconclusive": "support or integrity not met, or seeds disagree in sign",
+  "chain": "raw video -> model-visible representation -> learned representation -> probe recoverability -> understanding / decision -> causal use -> reconstruction -> animation fidelity; each link gets its own verdict"
+ },
+ "qualitative": "the 18 W161 render clips (rule fixed in W161 before its results) are rendered again: source, WHAM, W161 FULL, W162 arm, GT on one time axis with a side view and a playable file; none is dropped for its outcome",
+ "not_done": [
+  "no tuning of W161",
+  "no smoothing",
+  "no production change",
+  "no agentic runtime or UI",
+  "no next-architecture or next-batch recommendation"
+ ],
+ "amendment_rule": "amendments are appended with time, reason and the evidence seen at that time; the freeze log records the hash of every version",
+ "amendments": [
+  {
+   "id": "A1",
+   "time": "2026-12-26 05:1x KST (server clock)",
+   "evidence_seen": "task 1 A (rule lift) and C (jitter of the W161 arms), GT label distributions of TRAIN and VAL, item and candidate counts of all splits, WHAM status lines. No output of any VLM, encoder or W162 decoder existed; no image encoder had been run.",
+   "label_changes": {
+    "reason": "the first label pass gave almost no or one-sided items; limits were set from the GT distributions of TRAIN + VAL, before any model answered an item",
+    "B3_person_contact": "nearest joint-to-joint distance in the camera frame < 0.12 m against > 0.60 m (replaces the mesh distance rule 3 cm / 40 cm: 24 joints are available for both people in every frame)",
+    "C6_hand_place": "head: hand joint within 0.33 m of the head joint; other hand: within 0.20 m; chest or belly: > 0.15 m in front of the pelvis-neck axis, < 0.22 m to the side, < 0.45 m away; hip or thigh: at or below hip height and < 0.33 m to the side; a class is given only if it holds with limits divided by 1.15 and no other class holds with limits multiplied by 1.15",
+    "C8_legs": "nearly straight: both knees > 155 deg; strongly bent: both knees < 115 deg",
+    "D3_playback": "root speed > 0.6 m/s in every frame; each clip is asked as filmed and reversed",
+    "D6_peak_time": "highest third at least 0.10 m above the other thirds (was 0.15 m)",
+    "D4_move_state": "as declared; speeds from the smoothed world root path"
+   },
+   "rule_baseline": "R1 / R2 read DWPose keypoints against the mesh points of the W161 keypoint definition instead of SMPL joint centres (a torso offset of the first version came from this mismatch); the first version is kept as `raw`",
+   "part2_items": {
+    "layout": "one composite video per query: source panel left, animation panel(s) right, frame-synchronous, 16 frames, 448 px panels",
+    "E1_match": "GT candidate with its own video (yes); wrong candidates with the video (no); and the GT candidate of another clip with this video (no), so a judge that ignores the video scores at chance on that contrast; score = yes/no logit margin, AUROC per candidate type",
+    "E2_pair": "GT against every wrong candidate, and real pairs (WHAM / W161 / GT) whose hand error differs by >= 5 cm or joint error by >= 3 cm; both panel orders averaged; chance 0.5",
+    "E3_part": "hand_offset, arm_swap, arm_frozen (arm), legs_swap (legs), yaw (whole-body orientation)",
+    "E4_when": "arm_frozen: first or second half",
+    "jitter": "not counted as wrong motion: a separate naturalness question (shaky or smooth) against the GT candidate; time_shift is reported on its own",
+    "no_video_control": "E2 with the source panel blank",
+    "non_VLM_judges": "candidate distance to WHAM; mean distance of the box-aligned candidate projection to DWPose; predicted error of the W162 decoders (P0 = candidate only, G, V, GV)"
+   },
+   "vlm_protocol": "16 frames, 448 px panel of 1.5 x the subject box, thin cyan outline in every frame, 'the outlined person'; option letters read from next-token logits, averaged over all cyclic rotations of the options; conditions correct / no video / mismatched clip (another sequence, same gait label where defined) / frames reversed / last frame only. Thinking mode off. Language path: the model writes a description of the clip (fixed prompt, greedy, <= 320 tokens) and answers the same items from its own text only. Frame-wise aggregation (D1, D2) uses last-frame style answers on the first and last frame.",
+   "decoder_settings": {
+    "crop": "3:4 window of 1.15 x the W161 subject box (GT-based jittered box on TRAIN as in W161, tracker / mask box on VAL and TEST), 1024 x 768, 15 fps",
+    "tokens": "16 x 12 grid, PCA to 384 fitted on TRAIN tokens per encoder; Sapiens2 keeps 2 x 2 sub-tokens per cell before PCA",
+    "windows": "48 frames, start grid 24, shortest run 16",
+    "candidate_mixture": {
+     "none": 0.25,
+     "gt": 0.15,
+     "wham": 0.45,
+     "edit": 0.15
+    },
+    "edits_in_training": [
+     "arm_swap",
+     "legs_swap",
+     "hand_offset",
+     "arm_frozen",
+     "yaw",
+     "other_person",
+     "jitter"
+    ],
+    "edits_held_out": [
+     "mirror",
+     "time_shift",
+     "other_clip"
+    ],
+    "loss_weights": {
+     "rot": 1.0,
+     "pos": 10.0,
+     "hand": 10.0,
+     "vel": 1.0,
+     "err": 0.1,
+     "rel": 0.2,
+     "bone": 2.0
+    },
+    "optimiser": "AdamW 3e-4, warm-up 500, weight decay 0.05, dropout 0.1, batch 32 (25 % 3DHP windows for arms with evidence), EMA 0.999, gradient clip 1.0",
+    "stop": "VAL score = evidence-only MPJPE + WHAM-candidate MPJPE (P0: the latter), checked every 1,000 steps; stop when it has not improved for max(2,000, a quarter of the steps done) after at least 8,000 steps; the best VAL checkpoint is used",
+    "final_length": "final arms (TRAIN + VAL_FIT) run for the best VAL step of the same arm, scaled by the window count ratio; no TEST or VAL_SELECT number changes it",
+    "3dhp": "1,038 windows of 48 frames at 12.5 fps, one random VNect camera each, bone directions as supervision (no SMPL ground truth exists for them)"
+   },
+   "qwen_lm_layer": "layers 8 / 16 / 24 are compared by the same linear readout as below; the best one on VAL_FIT becomes V_qwen_lm",
+   "linear_readout": "for every encoder: ridge regression from the 16 x 12 x 384 tokens of one frame (PCA over the flattened grid fitted on TRAIN) to root-relative joints and root orientation, regularisation chosen on VAL_FIT, reported on VAL_SELECT; a probe of recoverability only, never reported as understanding",
+   "extra_reference": "NLF-L (TorchScript, downloaded) may be added as a further human-specific single-frame reference in task 3 if it runs in the image; it is not part of any endpoint"
+  }
+ ]
+}

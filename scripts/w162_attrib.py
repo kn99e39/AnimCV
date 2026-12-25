@@ -3,7 +3,9 @@
     python w162_attrib.py rule                          evidence quality or evidence use: rule-based hand lift (A)
     python w162_attrib.py replay --stage finetune|pretrain --alpha ...     controlled replays (B), one GPU, small batches
     python w162_attrib.py correction                    applied correction against needed correction (B)
+    python w162_attrib.py model2d                       stored W161 replays on the frames of the rule baseline (A)
     python w162_attrib.py jitter                        stability per stage (C)
+    python w162_attrib.py gtspikes                      where the high-frequency energy of the ground truth sits (C)
     python w162_attrib.py dist                          synthetic against real initial errors (D)
 
 Reads W161 stores, predictions and checkpoints; writes only below W2 (results/attrib_*.json, attrib/).  No training.
@@ -275,6 +277,79 @@ def cmd_correction(a):
             print(k, {q: round(x, 2) for q, x in v.items()})
 
 
+# --------------------------------------------------------------------------------------- A, second part -----------
+CONDS_A = ("main", "ev_removed", "gt2d", "ev_other_clip", "oracle_assoc", "gt_init")
+
+
+def model_case(args):
+    """Hand error (T,2) of every stored W161 replay of one track, with the frame masks of the rule baseline."""
+    sp, seq, k = args
+    z = EV.load_rec(sp, seq, k)
+    gp = EV.gt_pts(sp, seq, k)["hand"]
+    err = lambda R: (np.linalg.norm(hands_in_chest(R, z) - gp, axis=-1) * 100).astype(np.float32)               # noqa: E731
+    out = {"seq": seq, "av": z["init_stitched_avail"] & z["valid"], "act": EV.hand_masks(z)[0], "WHAM": err(wham_R(z))}
+    for cond in CONDS_A:
+        for arm in ARMS:
+            e = [err(R) for R in (pred_R(sp, cond, arm, sd, seq, k) for sd in SEEDS) if R is not None]
+            if e:
+                out[f"{arm}|{cond}"] = np.mean(e, 0)
+    return out
+
+
+def cmd_model2d(a):
+    from multiprocessing import Pool
+    with Pool(a.workers) as p:
+        cs = p.map(model_case, cases("test", ("TEST_U", "TEST_I")), chunksize=1)
+    out = {}
+    for st, seqs in (("TEST_U", C.TEST_U), ("TEST_I", C.TEST_I)):
+        for sub, fn in (("all", lambda c: np.repeat(c["av"][:, None], 2, 1)), ("active", lambda c: c["act"] & c["av"][:, None]), ("wham_error_gt15", lambda c: c["av"][:, None] & (c["WHAM"] > 15)),
+                        ("wham_error_lt5", lambda c: c["av"][:, None] & (c["WHAM"] < 5))):
+            per = {}
+            for c in cs:
+                m = fn(c)
+                if c["seq"] in seqs and m.any():
+                    for q, e in c.items():
+                        if q not in ("seq", "av", "act"):
+                            per.setdefault(q, {}).setdefault(c["seq"], []).append((e[m].sum(), m.sum()))
+            tab = {q: {s: sum(x for x, _ in v) / sum(n for _, n in v) for s, v in d.items()} for q, d in per.items()}
+            row = {q: W.seq_mean_ci(list(d.values())) for q, d in tab.items()}
+            dif = lambda x, y: W.seq_mean_ci([tab[x][s] - tab[y][s] for s in tab[x] if s in tab[y]])            # noqa: E731
+            for arm in ARMS:
+                for cond in ("main", "gt2d"):
+                    if f"{arm}|{cond}" in tab:
+                        row[f"{arm}|{cond} - WHAM"] = dif(f"{arm}|{cond}", "WHAM")
+                        if f"{arm}|ev_removed" in tab:
+                            row[f"{arm}|{cond} - {arm}|ev_removed"] = dif(f"{arm}|{cond}", f"{arm}|ev_removed")
+                        if arm != "M0":
+                            row[f"{arm}|{cond} - M0|main"] = dif(f"{arm}|{cond}", "M0|main")
+            out[f"{st}|{sub}"] = row
+    (RES / "attrib_model2d.json").write_text(json.dumps(out, indent=1, default=float))
+    for k, v in out.items():
+        print(k, {q: (round(x["mean"], 2), [round(y, 2) for y in x["ci"]]) for q, x in v.items() if " - " in q or q == "WHAM"})
+
+
+def cmd_gtspikes(a):
+    """Is the high-frequency energy of the GT a property of the motion or of a few annotation jumps?"""
+    out = {}
+    for sp, seq, k in cases("test", ("TEST_U", "TEST_I")):
+        z = EV.load_rec(sp, seq, k)
+        m = z["valid"] & z["init_stitched_avail"]
+        r = {}
+        for nm, R in (("GT", rot6d_np(z["R_gt"])), ("WHAM", wham_R(z))):
+            w = np.linalg.norm(G.so3_log(np.swapaxes(R[:-1], -1, -2) @ R[1:]), axis=-1) * 30                    # rad/s
+            acc = np.abs(np.diff(w, axis=0)) * 30
+            ok = m[2:] & m[1:-1] & m[:-2]
+            for part, j in (("root", [0]), ("local", list(range(1, 22)))):
+                x = acc[ok][:, j].ravel()
+                if len(x):
+                    r[f"{nm}_{part}"] = {"mean_sq": float((x ** 2).mean()), "share_top1pct": float(np.sort(x ** 2)[::-1][:max(1, len(x) // 100)].sum() / max((x ** 2).sum(), 1e-9)), "median": float(np.median(x)), "p99": float(np.percentile(x, 99))}
+        out[f"{seq}__a{k}"] = r
+    keys = ("GT_root", "WHAM_root", "GT_local", "WHAM_local")
+    out["summary"] = {q: {s: float(np.median([v[q][s] for n, v in out.items() if n != "summary" and q in v])) for s in ("mean_sq", "share_top1pct", "median", "p99")} for q in keys}
+    (RES / "attrib_gtspikes.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out["summary"], indent=0))
+
+
 # --------------------------------------------------------------------------------------------- C: jitter ---------
 def band_energy(x, lo, hi, fps=30.0):
     """Mean squared amplitude of x (T,...) between lo and hi Hz (Hann window, mean removed), summed over components."""
@@ -464,7 +539,7 @@ def cmd_dist(a):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for n in ("rule", "correction", "jitter", "dist"):
+    for n in ("rule", "model2d", "correction", "jitter", "gtspikes", "dist"):
         p = sub.add_parser(n)
         p.add_argument("--workers", type=int, default=6)
         p.add_argument("--n", type=int, default=300)

@@ -402,3 +402,48 @@ def test_inference_windows_cover_every_crop_frame():
     assert cov.all()
     w = E.infer_windows(fr, 90, 180)
     assert [(int(fr[s]), n) for s, n in w] == [(90, 45)]
+
+
+# ------------------------------------------------------------------------------------------------ scoring --------
+def test_scoring_bootstrap_matches_the_plain_statistics():
+    import w162_score as S
+    rng = np.random.default_rng(0)
+    s = np.array([f"s{i}" for i in rng.integers(0, 8, 200)])
+    y, p = rng.integers(0, 3, 200), rng.integers(0, 3, 200)
+    B = S.Boot(s, 400)
+    k, b = B.kappa(y, p, s, 3)
+    assert abs(k - W.kappa(y, p, 3)) < 1e-6 and b.shape == (400,) and np.percentile(b, 2.5) < k < np.percentile(b, 97.5)
+    w = B.W[0].astype(int)
+    idx = np.concatenate([np.repeat(np.flatnonzero(s == q), w[i]) for i, q in enumerate(B.seqs)])
+    assert abs(b[0] - W.kappa(y[idx], p[idx], 3)) < 1e-5
+    x, z = rng.normal(1, 1, 40), rng.normal(0, 1, 50)
+    a, _ = B.auc(x, z, s[:40], s[40:90])
+    assert abs(a - (x[:, None] > z[None]).mean()) < 1e-9
+
+
+def test_option_rotation_average_is_unbiased():
+    import w162_vlm as V
+    n = 3
+    pref, letter = np.array([2.0, 0.0, -1.0]), np.array([5.0, 0.0, 0.0])           # a strong preference for the letter A
+    raw = np.full((n, 4), -9.0)
+    for r in range(n):
+        for i in range(n):
+            raw[r, i] = pref[(i + r) % n] + letter[i]
+    lp = V.rotate_scores(raw, n)
+    assert lp.argmax() == 0 and np.allclose(np.diff(lp), np.diff(pref), atol=1e-6)
+    t = V.fill("Q?", ["a", "b", "c"], 1)
+    assert "A. b" in t and "C. a" in t
+
+
+def test_projection_judge_prefers_the_true_pose():
+    import w162_score as S
+    R = arms_down(pose(6))
+    K = np.array([[1000.0, 0, 540], [0, 1000, 960], [0, 0, 1]])
+    X, _ = joints(R)
+    uv = X[..., :2] / X[..., 2:] * 1000 + K[:2, 2]
+    c, h = (uv.min(1) + uv.max(1)) / 2, (uv.max(1) - uv.min(1)).max(1, keepdims=True) * 0.6
+    box, w = np.concatenate([c - h, c + h], 1), np.ones((6, 24))
+    e = lambda Q: np.linalg.norm(S.refit(S.align_projection(joints(Q)[0] - X[:, :1], box, K), uv, w) - uv, axis=-1).mean()      # noqa: E731
+    Q = R.copy()
+    Q[:, 16] = C.rodrigues(np.array([0, 0, 0.8]))
+    assert e(R) < 2.0 and e(Q) > 5 * e(R)

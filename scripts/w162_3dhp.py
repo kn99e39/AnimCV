@@ -2,6 +2,7 @@
 
     python w162_3dhp.py pack  --repo-data <repo>/datasets/mpi_inf_3dhp --out <dir>      local: annotations -> 3dhp_windows.npz
     python w162_3dhp.py crops                                                            server: videos -> W2/data/crops/3dhp/*.npz
+    python w162_3dhp.py kp                                                               server, GPU, W161 image: DWPose + depth -> W2/data/3dhp_kp.npz
 
 One window = 48 frames at 12.5 fps (3.84 s).  Every subject and sequence is cut into consecutive windows; each window uses one of the
 eight VNect cameras drawn at random, so a moment of the recording is never seen twice.
@@ -132,6 +133,58 @@ def cmd_crops(a):
                 print(f"S{s} Seq{q} cam {c} windows {len(buf)}", flush=True)
 
 
+def cmd_kp(a):
+    """Keypoint evidence of the 3DHP windows with the W161 DWPose and depth models, in the channel order of the G arm:
+    u, v (crop coordinates), score, in-mask, near-other, depth relative to the torso, present.  One person per video: in-mask = 1, near-other = 0."""
+    import onnxruntime as ort
+    import torch
+    from concurrent.futures import ThreadPoolExecutor
+    from transformers import AutoImageProcessor, AutoModelForDepthEstimation
+    import w161_common as C
+    import w161_geom as G
+    import w161_perceive as P
+    from w162_data import crop_norm
+    from w162_feat import CROP_HW, CROP_SCALE, CROPS, Track
+    sess = ort.InferenceSession(str(P.WEIGHTS / "dw-ll_ucoco_384.onnx"), providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
+    print(sess.get_providers(), flush=True)
+    name = "depth-anything/Depth-Anything-V2-Small-hf"
+    proc, net = AutoImageProcessor.from_pretrained(name), AutoModelForDepthEstimation.from_pretrained(name).cuda().eval()
+    half = CROP_HW[0] / CROP_SCALE / 2
+    box = np.array([CROP_HW[1] / 2 - half, CROP_HW[0] / 2 - half, CROP_HW[1] / 2 + half, CROP_HW[0] / 2 + half])            # subject box in the crop
+    eye = np.tile(np.array([[1.0, 0, 0], [0, 1.0, 0]]), (T_WIN, 1, 1))
+    ev, idx = [], []
+    import cv2
+    with ThreadPoolExecutor(6) as pool:
+        for fn in sorted((CROPS / "3dhp").glob("w*.npz")):
+            tr = Track(fn)
+            M, c, s = P.dw_affine(box)
+
+            def prep(i):
+                im = tr.image(i)
+                x = cv2.warpAffine(im, M, (P.DW_W, P.DW_H), flags=cv2.INTER_LINEAR)
+                return im, ((x.astype(np.float32) - P.MEAN) / P.STD).transpose(2, 0, 1)
+            it = list(pool.map(prep, range(len(tr))))
+            sx, sy = sess.run(None, {"input": np.stack([i[1] for i in it])})
+            kp, sc = P.dw_decode(sx, sy, np.repeat(c[None], len(it), 0), np.repeat(s[None], len(it), 0))
+            xy, sc = C.wholebody_to_k35(kp.astype(np.float64), sc.astype(np.float64))
+            D = []
+            for i in range(0, len(it), 8):
+                with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+                    d = net(**proc(images=[x[0] for x in it[i:i + 8]], return_tensors="pt").to("cuda")).predicted_depth.float()
+                g = torch.from_numpy(np.clip((xy[i:i + 8] + 0.5) / [CROP_HW[1], CROP_HW[0]] * 2 - 1, -1, 1)).float().cuda()
+                D.append(torch.nn.functional.grid_sample(d[:, None], g[:, None], mode="bilinear", align_corners=False)[:, 0, 0].cpu().numpy())
+            inside = (xy[..., 0] >= 0) & (xy[..., 1] >= 0) & (xy[..., 0] < CROP_HW[1]) & (xy[..., 1] < CROP_HW[0])
+            dk = np.where(inside, np.concatenate(D), np.nan)
+            f = G.evidence_features(xy, sc, np.repeat(box[None], len(it), 0), np.eye(3), np.ones_like(sc), np.zeros_like(sc), dk)
+            pres = f[..., 8]
+            ev.append(np.concatenate([np.clip(crop_norm(xy, eye[:len(it)]), -1.5, 1.5) * pres[..., None], np.stack([sc * pres, pres, 0 * pres, f[..., 7], pres], -1)], -1).astype(np.float32))
+            idx.append(int(fn.stem[1:]))
+            if len(idx) % 50 == 0:
+                print(len(idx), fn.stem, "score", round(float(sc.mean()), 2), flush=True)
+    np.savez_compressed("/ssd/nd/animcv-w162/data/3dhp_kp.npz", ev=np.stack(ev), index=np.array(idx))
+    print("saved", len(idx), flush=True)
+
+
 def window_boxes(uv, i):
     """Square person box per frame as for 3DPW TRAIN in W161: 1.2 x joint extent, one random scale and shift per window, smoothed."""
     rng = np.random.default_rng(10_000 + int(i))
@@ -152,9 +205,10 @@ def main():
     p.add_argument("--info", required=True)
     p.add_argument("--out", required=True)
     sub.add_parser("crops")
+    sub.add_parser("kp")
     a = ap.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    {"pack": cmd_pack, "crops": cmd_crops}[a.cmd](a)
+    {"pack": cmd_pack, "crops": cmd_crops, "kp": cmd_kp}[a.cmd](a)
 
 
 if __name__ == "__main__":

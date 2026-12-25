@@ -3,6 +3,7 @@
     python w162_score.py readers --split test            WHAM / W161 / HMR2.0a head motions -> results/mfb/<split>__<reader>.json
     python w162_score.py judges  --split test|train      candidate distances to WHAM and to DWPose -> results/mfb/<split>__judge_<name>.json
     python w162_score.py part1   --split test            -> results/score_part1_<split>.json
+    python w162_score.py errors  --split test            -> results/score_errors_<split>.json
     python w162_score.py part2   --split test            -> results/score_part2_<split>.json
 
 k = chance-corrected balanced accuracy.  CIs: 10,000 resamples of sequences, one resample matrix for all readers, so differences are paired.
@@ -326,7 +327,21 @@ def cmd_part1(a):
             for c in ("ev_mism", "ev_rev"):
                 dif(f"{m}|ev", f"{m}|{c}", qs + list("CD"))
             dif(f"{m}|wham", "WHAM|native", qs + list("CD"))
-        out[st] = {"questions": tab, "categories": cats, "differences": diff}
+        comp = {}                                                                # does a reader know what the baseline motion gets wrong?
+        w = ans.get("WHAM|native", {})
+        for r, d in ans.items():
+            x = [i for i in it if i["id"] in d and i["id"] in w]
+            if not x or r == "WHAM|native":
+                continue
+            bad = [i for i in x if w[i["id"]] != i["label"]]
+            good = [i for i in x if w[i["id"]] == i["label"]]
+            c = {"n_wham_wrong": len(bad), "n_wham_right": len(good)}
+            for n, g, v in (("right_where_wham_wrong", bad, 1), ("wrong_where_wham_right", good, 0)):
+                if g:
+                    k, b = B.mean([float((d[i["id"]] == i["label"]) == bool(v)) for i in g], [i["seq"] for i in g])
+                    c[n], c[n + "_ci"] = k, ci(b)
+            comp[r] = c
+        out[st] = {"questions": tab, "categories": cats, "differences": diff, "against_wham": comp}
     RES.mkdir(exist_ok=True)
     (RES / f"score_part1_{a.split}.json").write_text(json.dumps(out, indent=1))
     show = [r for r in ans if a.show in r]
@@ -334,6 +349,70 @@ def cmd_part1(a):
         print(q, {r: (round(v["k"], 2), [round(x, 2) if x is not None else None for x in v["ci"]], v["n"]) for r, v in out["ALL"]["questions"][q].items() if r in show})
     for c, d in out["ALL"]["categories"].items():
         print("CATEGORY", c, {r: (round(v["k"], 2), [round(x, 2) for x in v["ci"]], v["level"]) for r, v in d.items() if r in show})
+    for r, c in out["ALL"]["against_wham"].items():
+        if r in show:
+            print("AGAINST WHAM", r, {k: (round(v, 2) if isinstance(v, float) else v) for k, v in c.items() if "ci" not in k})
+
+
+# ------------------------------------------------------------------------------------------------ error types ----
+SIDES = {"C1_facing": (2, 3), "C2_higher_hand": (0, 1), "C3_closer_hand": (0, 1), "C7_front_foot": (0, 1), "D1_turn": (0, 1), "D5_more_active_hand": (0, 1)}      # options that differ by left / right only
+
+
+def cmd_errors(a):
+    """Kinds of errors and confidence of every reader with the correct video: confusion matrices, left / right exchanges, preferred option, confidence of right and wrong answers."""
+    items, ans = load_answers(a.split)
+    raw = {}
+    for f in sorted(VLM.glob(f"*/{a.split}_part1*.jsonl")):
+        tag = f.stem.replace(f"{a.split}_part1", "")
+        for r in map(json.loads, f.read_text().splitlines()):
+            if r["cond"] == "correct":
+                raw.setdefault(f"{f.parent.name}{tag}|correct", {})[r["id"]] = r["lp"]
+    out = {}
+    for r, d in ans.items():
+        if r.rsplit("|", 1)[1] not in ("correct", "native", "ev", "wham"):
+            continue
+        o = out[r] = {"questions": {}}
+        conf = {"p": [], "ok": [], "seq": []}
+        for q in W.QUESTIONS:
+            x = [i for i in items if i["q"] == q and i["id"] in d]
+            if len(x) < 10:
+                continue
+            n = 4 if q == "B1_activity" else len(W.QUESTIONS[q][1])
+            M = np.zeros((n, n), int)
+            for i in x:
+                M[i["label"], d[i["id"]]] += 1
+            e = {"confusion": M.tolist(), "answer_share": (M.sum(0) / M.sum()).round(3).tolist(), "label_share": (M.sum(1) / M.sum()).round(3).tolist()}
+            if q in SIDES:                                                       # of the items whose label is a side: right side, exchanged side, another option
+                u, v = SIDES[q]
+                t = M[u].sum() + M[v].sum()
+                e["side"] = {"right": float((M[u, u] + M[v, v]) / max(t, 1)), "exchanged": float((M[u, v] + M[v, u]) / max(t, 1)), "n": int(t)}
+            if r in raw:
+                P = [np.exp(np.array(raw[r][i["id"]]) - np.max(raw[r][i["id"]])) for i in x]
+                c = np.array([v.max() / v.sum() for v in P])
+                ok = np.array([d[i["id"]] == i["label"] for i in x])
+                e["confidence_right"], e["confidence_wrong"] = (float(c[m].mean()) if m.any() else None for m in (ok, ~ok))
+                ch = 1 / n
+                conf["p"] += ((c - ch) / (1 - ch)).tolist()
+                conf["ok"] += ok.tolist()
+                conf["seq"] += [i["seq"] for i in x]
+            o["questions"][q] = e
+        if conf["p"]:
+            p, ok, sq = np.array(conf["p"]), np.array(conf["ok"]), np.array(conf["seq"])
+            B = Boot(sq)
+            v, b = B.auc(p[ok], p[~ok], sq[ok], sq[~ok])
+            cut = np.quantile(p, [0.25, 0.5, 0.75])
+            g = np.digitize(p, cut)
+            o["confidence"] = {"auroc_right_vs_wrong": v, "ci": ci(b), "accuracy_by_confidence_quarter": [float(ok[g == j].mean()) for j in range(4)], "n": len(p)}
+        sd = [e["side"] for e in o["questions"].values() if "side" in e]
+        if sd:
+            n = sum(e["n"] for e in sd)
+            o["side_all"] = {"right": sum(e["right"] * e["n"] for e in sd) / n, "exchanged": sum(e["exchanged"] * e["n"] for e in sd) / n, "n": n}
+    (RES / f"score_errors_{a.split}.json").write_text(json.dumps(out, indent=1))
+    for r, o in out.items():
+        print(r, "sides right / exchanged", {k: round(v, 2) for k, v in o.get("side_all", {}).items()}, "confidence", o.get("confidence"))
+        if a.show and a.show in r:
+            for q, e in o["questions"].items():
+                print("   ", q, e)
 
 
 # ------------------------------------------------------------------------------------------------ part 2 ---------
@@ -461,7 +540,7 @@ def cmd_part2(a):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for n in ("readers", "judges", "part1", "part2"):
+    for n in ("readers", "judges", "part1", "errors", "part2"):
         p = sub.add_parser(n)
         p.add_argument("--split", required=True)
         p.add_argument("--show", default="")

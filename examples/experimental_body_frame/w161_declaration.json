@@ -225,6 +225,22 @@
     "proportions": "TEST_U tertiles of GT arm length (actor bootstrap); AMASS HOLDOUT beta_0 set to -2, 0, +2 on every 4th window",
     "phase_recovery": "accuracy of the phase head on GT approach / release frames inside the artificial gaps"
    }
+  },
+  {
+   "id": "A3",
+   "time": "2026-12-25 17:59",
+   "scope": "Evaluation-code corrections toward the declared rules, found in the VAL_SELECT dry run. No change of label definitions, thresholds, gates, strata, endpoints, exclusions, baseline configurations, the subject-prompt rule, or any trained weight.",
+   "state_of_evidence": "All 9 runs trained with the A2 settings. Every inference condition and evaluation command run on VAL_SELECT (3 sequences); its numbers were seen. No TEST output of any trained arm exists.",
+   "corrections": {
+    "B1_bootstrap": "was 1,000 resamples counting a repeated sequence once; now the declared 10,000-resample sequence-cluster bootstrap with repeats weighted",
+    "residual_gain": "numerator and denominator now use the same sequences (the other-actor intervention exists only for two-actor sequences)",
+    "added_declared_outputs": "wrist and elbow error, signed bias toward the nearest active reference, support counts (frames, sequences), per-seed macro AP for the seed-sign rule"
+   },
+   "diagnosis_before_TEST": {
+    "input_parity": "training loader and evaluation path give identical inputs on 7 VAL_FIT windows (max difference 0)",
+    "evidence_validity": "wrist image offset vs GT camera-frame offset: correlation 0.96 / 0.95 (AMASS HOLDOUT synthetic, u / v) and 0.98 / 0.98 (3DPW TRAIN real)",
+    "evidence_use": "seed 0, 160 AMASS HOLDOUT windows, hand error cm: init 15.98; M0 10.65; NOR 10.91; NOR with evidence zeroed 11.21. With the init removed: M0 52.78, NOR 34.96. After pretraining alone NOR 12.92 vs 12.81 with evidence zeroed. The trained evidence arm hardly uses its evidence when an init is present, on synthetic data of its own training distribution."
+   }
   }
  ]
 }

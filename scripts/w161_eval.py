@@ -20,6 +20,7 @@ Conditions (inputs changed by each; everything else identical to `main`):
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
@@ -49,7 +50,9 @@ def stratum_seqs(split, strata):
     return sorted(out)
 
 
+@functools.lru_cache(maxsize=None)
 def load_rec(split, seq, k):
+    """Stored actor record; cached and shared, so callers must not write into its arrays."""
     return dict(np.load(S / split / f"{seq}__a{k}.npz", allow_pickle=False))
 
 
@@ -241,6 +244,11 @@ def gt_points(z):
     return thorax_frame_points(rot6d_np(z["R_gt"]), J, vr, w)
 
 
+@functools.lru_cache(maxsize=None)
+def gt_pts(split, seq, k):
+    return gt_points(load_rec(split, seq, k))
+
+
 def pred_points(R, z):
     J, vr, w = G.landmark_rest(body(), z["init_stitched_betas"])
     return thorax_frame_points(R, J, vr, w)
@@ -269,6 +277,44 @@ def average_precision(score, y):
     return float((prec * y).sum() / y.sum())
 
 
+def ap_resampled(score, y, grp, W):
+    """AP of a sequence-cluster bootstrap: frame weight = number of times its sequence was drawn, W (n_boot, n_seq).
+    Copies of a frame are ties, evaluated at the end of the tie; W = 1 reproduces average_precision."""
+    o = np.argsort(-score, kind="stable")
+    y, grp = np.asarray(y, bool)[o], np.asarray(grp)[o]
+    pos = np.flatnonzero(y)
+    if not len(pos):
+        return np.full(len(W), np.nan)
+    one = np.zeros((W.shape[1], len(y)), np.float32)
+    one[grp, np.arange(len(y))] = 1
+    cn = np.cumsum(one, 1, dtype=np.float32)[:, pos]
+    ct = np.cumsum(one * y, 1, dtype=np.float32)[:, pos]
+    out = np.empty(len(W))
+    for i in range(0, len(W), 500):
+        w = W[i:i + 500].astype(np.float32)
+        wp = w[:, grp[pos]]
+        den = wp.sum(1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            prec = np.where(wp > 0, (w @ ct) / (w @ cn), 0.0)
+            out[i:i + 500] = np.where(den > 0, (wp * prec).sum(1) / den, np.nan)
+    return out
+
+
+def residual_gain(x, m, mo):
+    """(intervened - M0) / (matched - M0) of per-sequence errors, on the sequences where the intervention exists."""
+    ok = np.isfinite(x) & np.isfinite(m) & np.isfinite(mo)
+    if not ok.any():
+        return {"residual_gain": None, "intervened_minus_M0": None, "matched_minus_M0": None, "n_seq": 0}
+    num, den = float((x - mo)[ok].mean()), float((m - mo)[ok].mean())
+    return {"residual_gain": num / den if abs(den) > 1e-9 else None, "intervened_minus_M0": num, "matched_minus_M0": den, "n_seq": int(ok.sum())}
+
+
+def ref_points_np(P, LM, h, r):
+    """Reference point of class (h, r) on numpy FK output (T,24,3), (T,L,3)."""
+    from w161_train import ref_point
+    return ref_point(P[None], LM[None], h, r)[0]
+
+
 def label_function(R, betas):
     """Declared label rules on predicted geometry (neutral body, init betas) -> d (T,14), active (T,14)."""
     samples, _ = LB.load_regions()
@@ -286,23 +332,44 @@ def boot_ci(per_seq, n=10000, seed=161):
     return {"mean": float(v.mean()), "ci": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))], "n_seq": int(len(v))}
 
 
-def seq_metric(split, seq, method_R, subset):
-    """Mean hand-centre error (cm) over all actors' frames x hands of `seq` in `subset` for a dict actor->R (None = absent)."""
+def hand_terms(split, seq, k, R):
+    """Per frame and hand (T,2), cm: hand / wrist / elbow error and the signed bias of the hand centre toward the nearest
+    active GT reference point (positive = toward it; nan where no relation is active)."""
+    z = load_rec(split, seq, k)
+    gp, pp = gt_pts(split, seq, k), pred_points(R, z)
+    out = errors(pp, gp)
+    bias = np.full(out["hand"].shape, np.nan)
+    G9, P9 = gp["G"][:, 9], gp["P"][:, 9]
+    d = np.where(z["active_primary"], z["dist"], np.inf)
+    for h in (0, 1):
+        dh = d[:, 7 * h:7 * h + 7]
+        near = dh.argmin(1)
+        for c in range(7):
+            fr = np.flatnonzero((near == c) & np.isfinite(dh.min(1)))
+            if not len(fr):
+                continue
+            ref = ref_points_np(gp["P"], gp["LM"], *C.CLASSES[7 * h + c].split(":"))
+            ref = np.einsum("tji,tj->ti", G9, ref - P9)
+            u = (ref - gp["hand"][:, h])[fr]
+            u /= np.maximum(np.linalg.norm(u, axis=-1, keepdims=True), 1e-9)
+            bias[fr, h] = ((pp["hand"] - gp["hand"])[fr, h] * u).sum(-1) * 100
+    out["bias"] = bias
+    return out
+
+
+def seq_metric(split, seq, terms, subset, key="hand"):
+    """Mean of `key` (cm) over all actors' frames x hands of `seq` in `subset`; terms: actor -> (hand_terms, avail)."""
     vals, nfr = [], 0
     for k in actors(split, seq):
-        z = load_rec(split, seq, k)
-        R = method_R.get(k)
-        if R is None:
+        if k not in terms:
             continue
-        R, avail = R
-        gp = gt_points(z)
-        pp = pred_points(R, z)
-        e = errors(pp, gp)["hand"]
+        z = load_rec(split, seq, k)
+        e, avail = terms[k]
         act, hn = hand_masks(z)
         v = z["valid"] & avail
         m = {"all": np.stack([v, v], 1), "active": act & v[:, None], "hardneg": hn & v[:, None]}[subset]
-        vals.append(e[m])
-        nfr += int(m.sum())
+        vals.append(e[key][m])
+        nfr += int(m.any(1).sum())
     if nfr == 0:
         return np.nan, 0
     return float(np.concatenate(vals).mean()), nfr
@@ -326,28 +393,29 @@ def cmd_metrics(a):
             z = load_rec(split, seq, k)
             T = len(z["valid"])
             st_av = z["init_stitched_avail"]
-            methods.setdefault(("WHAM_stitched", None), {}).setdefault(seq, {})[k] = (rot6d_np(z["init_stitched_6d"]), st_av)
-            methods.setdefault(("WHAM_oracle", None), {}).setdefault(seq, {})[k] = (rot6d_np(z["init_oracle_6d"]), z["init_oracle_avail"])
-            methods.setdefault(("WHAM_longest", None), {}).setdefault(seq, {})[k] = (rot6d_np(z["init_longest_6d"]), z["init_longest_avail"])
-            methods.setdefault(("interp", None), {}).setdefault(seq, {})[k] = (G.slerp_fill(rot6d_np(z["init_stitched_6d"]), st_av, max_gap=MAX_GAP), np.ones(T, bool))
+            ht = functools.partial(hand_terms, split, seq, k)
+            methods.setdefault(("WHAM_stitched", None), {}).setdefault(seq, {})[k] = (ht(rot6d_np(z["init_stitched_6d"])), st_av)
+            methods.setdefault(("WHAM_oracle", None), {}).setdefault(seq, {})[k] = (ht(rot6d_np(z["init_oracle_6d"])), z["init_oracle_avail"])
+            methods.setdefault(("WHAM_longest", None), {}).setdefault(seq, {})[k] = (ht(rot6d_np(z["init_longest_6d"])), z["init_longest_avail"])
+            methods.setdefault(("interp", None), {}).setdefault(seq, {})[k] = (ht(G.slerp_fill(rot6d_np(z["init_stitched_6d"]), st_av, max_gap=MAX_GAP)), np.ones(T, bool))
             for arm in ("M0", "NOR", "FULL"):
                 for seed in a.seeds:
                     p = load_pred("main", arm, seed, seq, k)
                     if p is not None:
-                        methods.setdefault((arm, seed), {}).setdefault(seq, {})[k] = (rot6d_np(p["R6"]), np.ones(T, bool))
+                        methods.setdefault((arm, seed), {}).setdefault(seq, {})[k] = (ht(rot6d_np(p["R6"])), np.ones(T, bool))
 
-    def per_seq(name, seed, subset, common_with=None):
+    def per_seq(name, seed, subset, common_with=None, key="hand"):
         res = []
         for seq in seqs:
             md = dict(methods.get((name, seed), {}).get(seq, {}))
             if common_with is not None:
                 cw = methods[(common_with, None)].get(seq, {})
                 md = {k: (R, av & cw[k][1]) for k, (R, av) in md.items() if k in cw}
-            res.append(seq_metric(split, seq, md, subset)[0])
+            res.append(seq_metric(split, seq, md, subset, key)[0])
         return np.array(res)
 
-    def seed_avg(arm, subset, common_with=None):
-        return np.nanmean(np.stack([per_seq(arm, s, subset, common_with) for s in a.seeds]), 0)
+    def seed_avg(arm, subset, common_with=None, key="hand"):
+        return np.nanmean(np.stack([per_seq(arm, s, subset, common_with, key) for s in a.seeds]), 0)
 
     tab = {}
     for subset in ("all", "active", "hardneg"):
@@ -357,6 +425,21 @@ def cmd_metrics(a):
         for base in ("WHAM_stitched", "WHAM_oracle", "WHAM_longest", "interp"):
             tab[f"{base}|{subset}"] = per_seq(base, None, subset).tolist()
     out["per_sequence_hand_error_cm"] = tab
+    sup = {}
+    for subset in ("all", "active", "hardneg"):
+        for nm in ("interp", "WHAM_stitched"):
+            n = [seq_metric(split, seq, methods[(nm, None)].get(seq, {}), subset)[1] for seq in seqs]
+            sup[f"{subset}|{'all_valid' if nm == 'interp' else 'common_stitched'}"] = {"n_seq": int(np.sum(np.array(n) > 0)), "n_frames": int(np.sum(n)), "per_sequence": n}
+    out["support"] = sup
+    out["secondary_cm_common_stitched"] = {}
+    for key, subset in (("wrist", "all"), ("elbow", "all"), ("wrist", "active"), ("elbow", "active"), ("bias", "active")):
+        w = per_seq("WHAM_stitched", None, subset, "WHAM_stitched", key)
+        row = {"WHAM_stitched": boot_ci(w)}
+        for arm in ("M0", "NOR", "FULL"):
+            x = seed_avg(arm, subset, "WHAM_stitched", key)
+            row[arm] = boot_ci(x)
+            row[f"{arm}_minus_WHAM_stitched"] = boot_ci(x - w)
+        out["secondary_cm_common_stitched"][f"{key}|{subset}"] = row
 
     def contrast(x, y, subset, common_with=None):
         d = seed_avg(x, subset, common_with) - (seed_avg(y, subset, common_with) if y in ("M0", "NOR", "FULL") else per_seq(y, None, subset, common_with))
@@ -455,42 +538,54 @@ def cmd_endpoints(a):
                 per[C.CLASSES[c]] = average_precision(np.concatenate(d[c][0]), np.concatenate(d[c][1]).astype(bool))
         ap[name] = {"per_class": per, "macro_AP": float(np.nanmean(list(per.values()))) if per else None}
     out["B1_macro_AP"] = ap
-    # sequence bootstrap of macro-AP differences FULL - comparator
-    rng = np.random.default_rng(161)
-    rows = np.array(seq_rows)
+    # sequence-cluster bootstrap (declared: 10,000 resamples) of macro-AP differences FULL - comparator
     useqs = sorted(set(seq_rows))
-    def macro(name, sel_seqs):
-        vals = []
+    rng = np.random.default_rng(161)
+    draw = rng.integers(0, len(useqs), (10000, len(useqs)))
+    W_ = np.stack([(draw == i).sum(1) for i in range(len(useqs))], 1)
+    macro = {}
+    for name in ("FULL", "M0", "NOR", "LF_WHAM", "LF_FULL"):
+        if not pooled[name][qi[0]][0]:
+            continue
+        per_c = []
         for c in qi:
             sc_, y_ = pooled[name][c]
-            if not sc_:
-                return np.nan
-            msk = np.isin(rows, sel_seqs)
-            s_ = np.concatenate([sc_[i] for i in np.where(msk)[0]]) if msk.any() else np.zeros(0)
-            yy = np.concatenate([y_[i] for i in np.where(msk)[0]]).astype(bool) if msk.any() else np.zeros(0, bool)
-            vals.append(average_precision(s_, yy) if len(s_) else np.nan)
-        return float(np.nanmean(vals))
-    bd = {}
-    for comp in ("M0", "LF_WHAM", "LF_FULL"):
-        diffs = []
-        for _ in range(1000):
-            sel = list(rng.choice(useqs, len(useqs), replace=True))
-            sel_rep = []
-            for s_ in sel:
-                sel_rep.append(s_)
-            diffs.append(macro("FULL", sel_rep) - macro(comp, sel_rep))
-        bd[comp] = {"diff": macro("FULL", useqs) - macro(comp, useqs), "ci": [float(np.nanpercentile(diffs, 2.5)), float(np.nanpercentile(diffs, 97.5))],
-                    "resamples": 1000, "note": "sequence bootstrap (set-membership resampling; duplicates counted once)"}
+            grp = np.concatenate([np.full(len(v), useqs.index(q)) for v, q in zip(sc_, seq_rows)])
+            per_c.append(ap_resampled(np.concatenate(sc_), np.concatenate(y_), grp, W_))
+        per_c = np.stack(per_c)
+        ok = np.isfinite(per_c)
+        macro[name] = np.where(ok, per_c, 0).sum(0) / np.maximum(ok.sum(0), 1)
+    bd = {comp: {"diff": ap["FULL"]["macro_AP"] - ap[comp]["macro_AP"],
+                 "ci": [float(x) for x in np.percentile(macro["FULL"] - macro[comp], [2.5, 97.5])], "resamples": 10000, "n_seq": len(useqs)}
+          for comp in ("M0", "NOR", "LF_WHAM", "LF_FULL") if comp in macro}
+    out["B1_support"] = {C.CLASSES[c]: {"positive_frames": int(sum(v.sum() for v in pooled["LF_WHAM"][c][1])),
+                                        "positive_sequences": len({q for v, q in zip(pooled["LF_WHAM"][c][1], seq_rows) if v.any()})} for c in qi}
+    # per-seed macro AP for the seed-sign rule
+    out["B1_macro_AP_per_seed"] = {}
+    for arm in ("FULL", "NOR", "M0"):
+        for s in seeds:
+            sc_, y_ = [], []
+            for seq in seqs_u:
+                for k in actors(split, seq):
+                    p_, z = pred("main", arm, s, seq, k), load_rec(split, seq, k)
+                    m = z["valid"] & z["init_stitched_avail"]
+                    sc_.append(p_["rel_u" if arm == "FULL" else "rel"].astype(np.float32)[m])
+                    y_.append(z["active_primary"][m])
+            sc_, y_ = np.concatenate(sc_), np.concatenate(y_)
+            out["B1_macro_AP_per_seed"][f"{arm}_s{s}"] = float(np.nanmean([average_precision(sc_[:, c], y_[:, c].astype(bool)) for c in qi]))
     out["B1_FULL_minus"] = bd
 
-    # ---------------- E interventions and D1 / 6.3 / preservation (hand error on TEST_U)
-    def herr(R, z, subset="active"):
-        gp, pp = gt_points(z), pred_points(R, z)
-        e = errors(pp, gp)["hand"]
-        act, hn = hand_masks(z)
+    # ---------------- E interventions and 6.3 attribution (hand error on TEST_U)
+    @functools.lru_cache(maxsize=None)
+    def herr(cond, arm, s, seq, k):
+        p_ = pred(cond, arm, s, seq, k)
+        if p_ is None:
+            return None
+        z = load_rec(split, seq, k)
+        e = errors(pred_points(rot6d_np(p_["R6"]), z), gt_pts(split, seq, k))["hand"]
+        act, _ = hand_masks(z)
         v = z["valid"]
-        msk = {"all": np.stack([v, v], 1), "active": act & v[:, None]}[subset]
-        return e, msk
+        return {q: (float(e[mm].sum()), int(mm.sum())) for q, mm in (("all", np.stack([v, v], 1)), ("active", act & v[:, None]))}
 
     conds = ("main", "ev_removed", "ev_other_actor", "ev_other_clip", "ev_shift", "ev_shuffle", "r_gt", "r_zero", "r_swap",
              "oracle_assoc", "gt2d", "gt_init")
@@ -504,13 +599,11 @@ def cmd_endpoints(a):
                     for s in seeds:
                         num, den = 0.0, 0
                         for k in actors(split, seq):
-                            p_ = pred(cond, arm, s, seq, k)
-                            if p_ is None:
+                            r_ = herr(cond, arm, s, seq, k)
+                            if r_ is None:
                                 continue
-                            z = load_rec(split, seq, k)
-                            e, msk = herr(rot6d_np(p_["R6"]), z, subset)
-                            num += float(e[msk].sum())
-                            den += int(msk.sum())
+                            num += r_[subset][0]
+                            den += r_[subset][1]
                         if den:
                             acc.append(num / den)
                     vals.append(float(np.mean(acc)) if acc else np.nan)
@@ -519,8 +612,7 @@ def cmd_endpoints(a):
 
     def rg(cond, arm, subset):
         x, m, mo = (np.array(per_seq[f"{c}|{ar}|{subset}"]) for c, ar in ((cond, arm), ("main", arm), ("main", "M0")))
-        num, den = np.nanmean(x - mo), np.nanmean(m - mo)
-        return {"residual_gain": float(num / den) if abs(den) > 1e-9 else None, "intervened_minus_M0": float(num), "matched_minus_M0": float(den)}
+        return residual_gain(x, m, mo)
     out["E_interventions"] = {f"{arm}|{cond}|{subset}": rg(cond, arm, subset) for arm in ("NOR", "FULL")
                               for cond in ("ev_removed", "ev_other_actor", "ev_other_clip", "ev_shift", "ev_shuffle") for subset in ("active", "all")}
     out["attribution_6_3"] = {f"{cond}|{arm}|{subset}": boot_ci(np.array(per_seq[f"{cond}|{arm}|{subset}"]) - np.array(per_seq[f"main|{arm}|{subset}"]))
@@ -574,7 +666,7 @@ def cmd_endpoints2(a):
             ovl = v & (box_iou(gb[k], gb[other]) >= 0.1)
             # overlap-frame hand error FULL (seed mean) vs WHAM_oracle on common frames
             Rs = seed_R("main", "FULL", seq, k)
-            gp = gt_points(z)
+            gp = gt_pts(split, seq, k)
             m = ovl & z["init_oracle_avail"]
             eF = np.mean([errors(pred_points(R, z), gp)["hand"][m].mean() for R in Rs]) if Rs and m.any() else np.nan
             eO = errors(pred_points(rot6d_np(z["init_oracle_6d"]), z), gp)["hand"][m].mean() if m.any() else np.nan
@@ -618,7 +710,7 @@ def cmd_endpoints2(a):
                 gm = gaps_mask(T, L_) & z["valid"]
                 if not gm.any():
                     continue
-                gp = gt_points(z)
+                gp = gt_pts(split, seq, k)
                 Jg = G.landmark_rest(body(str(z["gender"])), z["betas"])[0]
                 Pg, _ = G.fk_local(rot6d_np(z["R_gt"]), Jg)
                 sp = np.zeros(T)
@@ -995,7 +1087,7 @@ def cmd_endpoints3(a):
             z = load_rec(split, seq, k)
             iv = census_actor(split, seq, k, z)
             ivs[f"{seq}__a{k}"] = iv
-            gp = gt_points(z)
+            gp = gt_pts(split, seq, k)
             E_ = {}
             E_["interp:None"] = errors(pred_points(G.slerp_fill(rot6d_np(z["init_stitched_6d"]), z["init_stitched_avail"], max_gap=MAX_GAP), z), gp)["hand"]
             for m, c in methods[1:]:
@@ -1132,7 +1224,7 @@ def cmd_endpoints3(a):
     for seq in seqs:
         for k in actors(split, seq):
             z = load_rec(split, seq, k)
-            gp = gt_points(z)
+            gp = gt_pts(split, seq, k)
             v = z["valid"]
             Ri = G.slerp_fill(rot6d_np(z["init_stitched_6d"]), z["init_stitched_avail"])
             ip = pred_points(Ri, z)["hand"]
@@ -1156,7 +1248,7 @@ def cmd_endpoints3(a):
             z = load_rec(split, seq, k)
             Jg = G.landmark_rest(body(str(z["gender"])), z["betas"])[0]
             al.append(np.mean([np.linalg.norm(Jg[ARM[h][0]] - Jg[ARM[h][1]]) + np.linalg.norm(Jg[ARM[h][1]] - Jg[ARM[h][2]]) for h in (0, 1)]))
-            gp = gt_points(z)
+            gp = gt_pts(split, seq, k)
             v = z["valid"] & z["init_stitched_avail"]
             eW = errors(pred_points(rot6d_np(z["init_stitched_6d"]), z), gp)["hand"][v].mean()
             eF = [errors(pred_points(rot6d_np(p_["R6"]), z), gp)["hand"][v].mean() for p_ in (pred("main", "FULL", s_, seq, k) for s_ in seeds) if p_ is not None]
@@ -1179,7 +1271,7 @@ def cmd_endpoints3(a):
                 m = z["valid"] & z["init_stitched_avail"] & z["active_primary"][:, c]
                 if not m.any():
                     continue
-                gp = gt_points(z)
+                gp = gt_pts(split, seq, k)
                 eW = errors(pred_points(rot6d_np(z["init_stitched_6d"]), z), gp)["hand"][m, h]
                 eF = [errors(pred_points(rot6d_np(p_["R6"]), z), gp)["hand"][m, h] for p_ in (pred("main", "FULL", s_, seq, k) for s_ in seeds) if p_ is not None]
                 if eF:

@@ -260,3 +260,28 @@ def test_rotations_stay_float32_under_autocast():
         R = m(b, r_mode="pred")["R"]
     assert R.dtype == torch.float32
     assert torch.allclose(R @ R.transpose(-1, -2), torch.eye(3).expand_as(R), atol=1e-5)
+
+
+def test_ap_resampled_matches_plain_ap_and_repeats_sequences():
+    import w161_eval as EV
+    rng = np.random.default_rng(0)
+    n = 400
+    grp = rng.integers(0, 4, n)
+    y = rng.random(n) < 0.2
+    s = rng.random(n) + 0.4 * y
+    one = EV.ap_resampled(s, y, grp, np.ones((1, 4), int))[0]
+    assert abs(one - EV.average_precision(s, y)) < 1e-5
+    w = np.array([[2, 0, 1, 1]])
+    idx = np.concatenate([np.flatnonzero(grp == g) for g in (0, 0, 2, 3)])
+    o = np.argsort(-s[idx], kind="stable")
+    ys, ss = y[idx][o], s[idx][o]
+    ends = np.searchsorted(-ss, -ss, side="right") - 1                    # ties evaluated at their last copy
+    ref = ((np.cumsum(ys) / np.arange(1, len(ys) + 1))[ends] * ys).sum() / ys.sum()
+    assert abs(EV.ap_resampled(s, y, grp, w)[0] - ref) < 1e-5
+    assert np.isnan(EV.ap_resampled(s, np.zeros(n, bool), grp, w)[0])
+
+
+def test_residual_gain_uses_only_sequences_with_the_intervention():
+    import w161_eval as EV
+    r = EV.residual_gain(np.array([4.0, np.nan]), np.array([3.0, 0.0]), np.array([5.0, 10.0]))
+    assert r["n_seq"] == 1 and abs(r["residual_gain"] - 0.5) < 1e-12

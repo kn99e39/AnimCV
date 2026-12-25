@@ -198,6 +198,7 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--overfit", type=int, default=0, help="smoke test: train on this many windows, no dropout")
     ap.add_argument("--min-steps", type=int, default=8000)
+    ap.add_argument("--no-compile", action="store_true")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")          # CPU: smoke tests only
     torch.manual_seed(a.seed)
@@ -227,6 +228,7 @@ def main():
     model = MRD(evid, drop=drop, mean6=mean_pose(ds)).to(dev)
     ema = MRD(evid, drop=drop, mean6=mean_pose(ds)).to(dev).eval()
     ema.load_state_dict(model.state_dict())
+    fwd = model if a.no_compile or dev.type != "cuda" else torch.compile(model)          # same operations, fused kernels
     no_wd = [p for n, p in model.named_parameters() if p.ndim < 2 or "emb" in n or n in ("no_cand", "null")]
     ids = {id(p) for p in no_wd}
     opt = torch.optim.AdamW([{"params": [p for p in model.parameters() if id(p) not in ids], "weight_decay": a.wd}, {"params": no_wd, "weight_decay": 0.0}], lr=a.lr, betas=(0.9, 0.98), fused=True)
@@ -252,7 +254,7 @@ def main():
             g_["lr"] = a.lr * min(1, (step + 1) / warm)
         model.train()
         with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
-            o = model(b)
+            o = fwd(b)
         L = losses(o, b)
         loss = sum(W_LOSS[q] * v for q, v in L.items())
         opt.zero_grad(set_to_none=True)

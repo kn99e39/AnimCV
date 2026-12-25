@@ -251,7 +251,7 @@ def load_panel(split, cid, key):
     if f"{key}__data" not in z.files:
         return None
     d, o = z[f"{key}__data"], z[f"{key}__offs"]
-    return [cv2.imdecode(d[o[i]:o[i + 1]], 1)[:, :, ::-1] for i in range(len(o) - 1)]
+    return [cv2.imdecode(d[o[i]:o[i + 1]], 1)[:, :, ::-1].copy() for i in range(len(o) - 1)]
 
 
 def main():

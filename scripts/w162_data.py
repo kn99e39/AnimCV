@@ -359,7 +359,8 @@ class Windows:
                 self.feat[key] = ray_corrected(z["R"].astype(float), t.cam)
             else:
                 z = np.load(FEAT / self.text_dir / t.split / f"{t.name}.npz")
-                self.feat[key] = {int(s): (z["tok"][i], int(z["n"][i])) for i, s in enumerate(z["start"])}
+                x, m = z["tok"], z["n"]
+                self.feat[key] = {int(s): (x[i], int(m[i])) for i, s in enumerate(z["start"])}
         return self.feat[key]
 
     def sample(self, w, rng, cand=None, ev=None, override=None):
@@ -473,7 +474,8 @@ class HP3D:
         self.kp = {}
         if kp and (W2 / "data/3dhp_kp.npz").exists():
             k = np.load(W2 / "data/3dhp_kp.npz")
-            self.kp = {int(i): k["ev"][j] for j, i in enumerate(k["index"])}
+            ev = k["ev"]                                                              # read once: indexing the archive in the loop kept one full copy per window
+            self.kp = {int(i): ev[j] for j, i in enumerate(k["index"])}
         self.meta = {}
         self.J = C.Body("neutral").rest(np.zeros(10))[1].astype(np.float32)
 

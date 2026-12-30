@@ -345,6 +345,22 @@
     "part 2: geometry judges solve every edited candidate (E2 >= 0.99), so an ability beyond existing geometry can show only in the pairs of ground truth against real WHAM / W161 output; reference there is the DWPose reprojection judge"
    ],
    "training": "the forward pass of the decoder is compiled (same operations). If an arm does not fit into 12 GB, the evidence embedding is recomputed in the backward pass; batch, steps and losses stay as declared"
+  },
+  {
+   "id": "A5",
+   "time": "2026-12-30 16:1x KST (server clock)",
+   "evidence_seen": "all VLM answers on VAL (part 1 of three models, diagnostic questions and part 2 of the two Qwen models, answers from their own text); VAL curves of P0, G, Gh, V_hmr2, V_vjepa, V_sapiens2, V_qwen_vision, V_qwen_lm8 with seed 0; linear readouts; motion readouts and judge scores of these arms on VAL. No TEST answer of any VLM and no TEST output of any W162 decoder existed.",
+   "choices_by_declared_rules": {
+    "qwen_lm_layer": "8 (VAL_FIT MPJPE 13.96 cm against 15.54 and 15.69)",
+    "best_V": "V_hmr2 (VAL evidence-only MPJPE 5.74 cm; sapiens2 6.28, vjepa 6.32, qwen_vision 8.83, qwen_lm8 8.91); GV = GV_hmr2",
+    "S3a": "condition met: 5.74 cm against 4.57 cm of WHAM, mismatched evidence 26.3 cm",
+    "S3b": "condition met for Qwen3.5-9B: spatial k 0.19 and temporal k 0.17 in text against 0.86 and 0.89 for the motion readout of V_qwen_vision",
+    "S4": "condition met on VAL by V_hmr2: hand error 10.43 cm against 10.84 cm of P0, mismatched evidence 15.4 cm; the guard on a correct candidate is NOT met on VAL (GT hand change 5.0 cm, limit 2 cm). S4 does not contain the guard, so TEST is run; the guard is judged there as declared"
+   },
+   "S3b_model": "Qwen3.5-9B instead of the VLM with the highest VAL score (mean k over C and D items: Molmo2 0.219, Qwen3-VL 0.191, Qwen3.5 0.117). Reason: the condition of S3b compares a VLM with the readout from its OWN features, and this readout exists only for Qwen3.5; the tuning code is written and measured only for the Qwen models (9.4 of 12 GB). Consequence: the result says whether the language path of this one model can be taught, not what the best VLM would reach. Molmo2 stays in all tables as the best untuned model",
+   "S3a_batch": "16 windows per update instead of 32, and 12 random frames of each window carry image tokens in training (all 48 frames in evaluation); blocks 25-32 do not fit into 12 GB otherwise. All other settings as in A2",
+   "molmo2_text": "descriptions are written with 1 to 2 clips per batch (memory); same prompt and greedy decoding",
+   "unchanged": "stop rule, final length rule (best VAL step of the arm x 616 / 458 windows), seeds, endpoints, guards, splits"
   }
  ]
 }

@@ -90,14 +90,19 @@ def infer_windows(frames, lo=None, hi=None):
 
 
 # ------------------------------------------------------------------------------------------------- model ---------
+def checkpoint(name):
+    """Runs on TRAIN: the best VAL checkpoint.  Final runs have a fixed length: always the last weights, because VAL_SELECT must not choose (declaration "final_length")."""
+    best = W2 / "ckpt" / f"{name}_best.pt"
+    return best if best.exists() and not name.endswith("_final") else W2 / "ckpt" / f"{name}_last.pt"
+
+
 class Dec:
     def __init__(self, name, dev=None):
         import torch
         from w162_model import MRD
         dev = dev or ("cuda" if torch.cuda.is_available() else "cpu")
         self.t, self.dev, self.name = torch, dev, name
-        f = W2 / "ckpt" / f"{name}_best.pt"
-        ck = torch.load(f if f.exists() else W2 / "ckpt" / f"{name}_last.pt", map_location="cpu", weights_only=False)
+        ck = torch.load(checkpoint(name), map_location="cpu", weights_only=False)
         self.evid, self.kw, self.step = ck["evidence"], ck["kw"], ck["step"]
         self.net = MRD(self.evid, drop=0.0).to(dev).eval()
         self.net.load_state_dict(ck["model"])

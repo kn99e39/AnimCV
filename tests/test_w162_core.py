@@ -519,3 +519,14 @@ def test_diagnostic_items_name_the_same_limb_by_its_picture_side(monkeypatch):
     assert it["X2_higher_hand"]["label"] == 1 and it["X3_closer_hand"]["label"] == 0
     assert it["X4_hand_height"]["label"] == 2 and "right in the image" in it["X4_hand_height"]["text"]
     assert it["X5_elbow"]["label"] == 1 and "X7_front_foot" not in it
+
+
+def test_final_runs_use_the_last_weights(tmp_path, monkeypatch):
+    import w162_eval as E
+    monkeypatch.setattr(E, "W2", tmp_path)
+    (tmp_path / "ckpt").mkdir()
+    for n in ("A_s0_train_best", "A_s0_train_last", "A_s0_final_best", "A_s0_final_last", "B_s0_train_last"):
+        (tmp_path / "ckpt" / f"{n}.pt").write_bytes(b"")
+    assert E.checkpoint("A_s0_train").name == "A_s0_train_best.pt"
+    assert E.checkpoint("A_s0_final").name == "A_s0_final_last.pt"
+    assert E.checkpoint("B_s0_train").name == "B_s0_train_last.pt"
